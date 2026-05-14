@@ -81,7 +81,8 @@ namespace MusicApp.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("LevelId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "ExerciseTypeId", "CreatedAt")
+                        .HasDatabaseName("IX_Attempts_UserExerciseCreated");
 
                     b.ToTable("attempts", null, t =>
                         {
@@ -260,9 +261,10 @@ namespace MusicApp.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ChatId");
-
                     b.HasIndex("SenderId");
+
+                    b.HasIndex("ChatId", "CreatedAt")
+                        .HasDatabaseName("IX_ChatMessages_ChatCreated");
 
                     b.ToTable("chat_messages", (string)null);
                 });
@@ -436,9 +438,11 @@ namespace MusicApp.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("SlotId");
 
-                    b.HasIndex("StudentId");
+                    b.HasIndex("StudentId", "Stato")
+                        .HasDatabaseName("IX_LessonBookings_StudentStato");
 
-                    b.HasIndex("TeacherId");
+                    b.HasIndex("TeacherId", "Stato")
+                        .HasDatabaseName("IX_LessonBookings_TeacherStato");
 
                     b.ToTable("lesson_bookings", (string)null);
                 });
@@ -790,7 +794,8 @@ namespace MusicApp.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "IsArchived", "CreatedAt")
+                        .HasDatabaseName("IX_Notifications_UserArchivedCreated");
 
                     b.ToTable("notifications", (string)null);
                 });
@@ -1011,7 +1016,8 @@ namespace MusicApp.Infrastructure.Persistence.Migrations
                     b.HasIndex("Token")
                         .IsUnique();
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "ExpiresAt")
+                        .HasDatabaseName("IX_Sessions_UserExpiry");
 
                     b.ToTable("sessions", (string)null);
                 });
