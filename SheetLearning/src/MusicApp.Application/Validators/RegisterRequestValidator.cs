@@ -37,5 +37,9 @@ public class RegisterRequestValidator : AbstractValidator<RegisterRequest>
         RuleFor(x => x.Strumento)
             .MaximumLength(100)
             .When(x => !string.IsNullOrWhiteSpace(x.Strumento));
+
+        RuleFor(x => x.Ruolo)
+            .Must(r => r is "Studente" or "Insegnante")
+            .WithMessage("Il ruolo deve essere 'Studente' o 'Insegnante'.");
     }
 }

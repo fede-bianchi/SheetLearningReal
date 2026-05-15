@@ -64,7 +64,7 @@ public class RegisterUserHandler
             PasswordHash = _passwordHasher.Hash(request.Password),
             DataNascita = request.DataNascita,
             Strumento = request.Strumento,
-            RoleId = 4,
+            RoleId = request.Ruolo == "Insegnante" ? 2 : 4,
             PlanId = 1,
             IsActive = true
         };

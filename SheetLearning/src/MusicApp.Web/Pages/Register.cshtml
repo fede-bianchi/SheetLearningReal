@@ -1,0 +1,159 @@
+@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "SheetLearning - Registrati";
+    Layout = "_LayoutPublic";
+}
+
+<main class="flex-grow flex items-center justify-center p-margin-mobile md:p-margin-desktop mt-14">
+  <div class="w-full max-w-[480px] bg-surface-container-lowest border border-surface-variant rounded-xl shadow-[0px_4px_6px_rgba(27,31,59,0.04),0px_10px_15px_rgba(27,31,59,0.08)] p-6 md:p-8">
+    <div class="text-center mb-8">
+      <h1 class="font-headline-md text-headline-md text-on-surface mb-2">Crea il tuo account</h1>
+      <p class="font-body-md text-body-md text-on-surface-variant">Inizia il tuo percorso musicale con SheetLearning.</p>
+    </div>
+
+    <div id="error-message" class="hidden mb-4 p-3 bg-error-container/30 border border-error/30 rounded-lg text-on-error-container font-body-md text-body-md"></div>
+    <div id="success-message" class="hidden mb-4 p-3 bg-primary-container/30 border border-primary/30 rounded-lg text-on-primary-container font-body-md text-body-md"></div>
+
+    <form id="register-form" class="flex flex-col gap-4">
+      <div>
+        <label class="block font-label-md text-label-md text-on-surface mb-1" for="nome">Nome</label>
+        <input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/20 transition-all" id="nome" name="Nome" placeholder="Marco" required type="text" />
+      </div>
+      <div>
+        <label class="block font-label-md text-label-md text-on-surface mb-1" for="cognome">Cognome</label>
+        <input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/20 transition-all" id="cognome" name="Cognome" placeholder="Rossi" required type="text" />
+      </div>
+      <div>
+        <label class="block font-label-md text-label-md text-on-surface mb-1" for="nickname">Nickname</label>
+        <input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/20 transition-all" id="nickname" name="Nickname" placeholder="marco_rossi" required type="text" />
+      </div>
+      <div>
+        <label class="block font-label-md text-label-md text-on-surface mb-1" for="email">Email</label>
+        <input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/20 transition-all" id="email" name="Email" placeholder="maestro@example.com" required type="email" />
+      </div>
+      <div>
+        <label class="block font-label-md text-label-md text-on-surface mb-1" for="password">Password</label>
+        <div class="relative">
+          <input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3 pr-10 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/20 transition-all" id="password" name="Password" placeholder="Minimo 8 caratteri" required type="password" minlength="8" />
+          <button type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface transition-colors focus:outline-none" onclick="togglePassword()">
+            <span class="material-symbols-outlined text-[20px]" id="visibility-icon">visibility</span>
+          </button>
+        </div>
+      </div>
+      <div>
+        <label class="block font-label-md text-label-md text-on-surface mb-1" for="dataNascita">Data di Nascita</label>
+        <input class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/20 transition-all" id="dataNascita" name="DataNascita" required type="date" />
+      </div>
+      <div>
+        <label class="block font-label-md text-label-md text-on-surface mb-1" for="strumento">Strumento (opzionale)</label>
+        <select class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/20 transition-all" id="strumento" name="Strumento">
+          <option value="">-- Seleziona il tuo strumento --</option>
+          <option value="Pianoforte">Pianoforte</option>
+          <option value="Chitarra">Chitarra</option>
+          <option value="Violino">Violino</option>
+          <option value="Basso">Basso</option>
+          <option value="Batteria">Batteria</option>
+          <option value="Canto">Canto</option>
+          <option value="Flauto">Flauto</option>
+          <option value="Sassofono">Sassofono</option>
+          <option value="Tromba">Tromba</option>
+          <option value="Altro">Altro</option>
+        </select>
+      </div>
+      <div>
+        <label class="block font-label-md text-label-md text-on-surface mb-2">Ruolo</label>
+        <div class="flex gap-4">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input class="w-4 h-4 text-primary focus:ring-primary" type="radio" name="Ruolo" value="Studente" checked />
+            <span class="font-body-md text-body-md text-on-surface">Studente</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input class="w-4 h-4 text-primary focus:ring-primary" type="radio" name="Ruolo" value="Insegnante" />
+            <span class="font-body-md text-body-md text-on-surface">Insegnante</span>
+          </label>
+        </div>
+      </div>
+
+      <button class="w-full bg-primary-container text-on-primary-container font-body-lg text-body-lg py-3 px-4 rounded-lg hover:brightness-110 active:scale-[0.98] transition-all shadow-sm flex items-center justify-center mt-2" type="button" id="submit-btn" onclick="handleRegister()">
+        <span id="submit-text">Registrati</span>
+        <span id="submit-spinner" class="hidden material-symbols-outlined animate-spin text-[20px] ml-2">progress_activity</span>
+      </button>
+    </form>
+
+    <div class="mt-8 text-center">
+      <p class="font-body-md text-body-md text-on-surface-variant">
+        Hai gia un account?
+        <a class="text-primary font-bold hover:underline" href="/login">Login</a>
+      </p>
+    </div>
+  </div>
+</main>
+
+@section Scripts {
+  <script>
+    function togglePassword() {
+      const input = document.getElementById('password');
+      const icon = document.getElementById('visibility-icon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility_off';
+      } else {
+        input.type = 'password';
+        icon.textContent = 'visibility';
+      }
+    }
+
+    async function handleRegister() {
+
+      const errorEl = document.getElementById('error-message');
+      const submitBtn = document.getElementById('submit-btn');
+      const submitText = document.getElementById('submit-text');
+      const submitSpinner = document.getElementById('submit-spinner');
+
+      errorEl.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitText.textContent = 'Registrazione in corso...';
+      submitSpinner.classList.remove('hidden');
+
+      const formData = {
+        nome: document.getElementById('nome').value.trim(),
+        cognome: document.getElementById('cognome').value.trim(),
+        nickname: document.getElementById('nickname').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        password: document.getElementById('password').value,
+        dataNascita: document.getElementById('dataNascita').value,
+        strumento: document.getElementById('strumento').value || null,
+        ruolo: document.querySelector('input[name="Ruolo"]:checked')?.value || 'Studente'
+      };
+
+      try {
+        const response = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData)
+        });
+
+        if (!response.ok) {
+          const err = await response.json();
+          let msg = err.message || err.title || 'Errore durante la registrazione';
+          if (err.errors) {
+            msg += ': ' + Object.entries(err.errors).map(([k, v]) => k + ': ' + (Array.isArray(v) ? v.join(', ') : v)).join('; ');
+          }
+          throw new Error(msg);
+        }
+
+        const data = await response.json();
+        SheetAuth.saveAuth(data.accessToken, data.user);
+        window.location.href = '/dashboard';
+      } catch (err) {
+        errorEl.textContent = err.message;
+        errorEl.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitText.textContent = 'Registrati';
+        submitSpinner.classList.add('hidden');
+      }
+    }
+  </script>
+}

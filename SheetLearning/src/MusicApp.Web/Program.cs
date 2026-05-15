@@ -1,6 +1,7 @@
 using System.Threading.RateLimiting;
 using System.Text;
 using FluentValidation.AspNetCore;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -106,24 +107,29 @@ builder.Services.PostConfigure<ApplicationJwtOptions>(options =>
     }
 });
 
+var tokenValidationParams = new TokenValidationParameters
+{
+    ValidateIssuer = true,
+    ValidateAudience = true,
+    ValidateLifetime = true,
+    ValidateIssuerSigningKey = true,
+    ValidIssuer = jwtOptions.Issuer,
+    ValidAudience = jwtOptions.Audience,
+    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.Secret)),
+    ClockSkew = TimeSpan.Zero
+};
+
 builder.Services
-    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddAuthentication(options =>
+    {
+        options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+        options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+    })
     .AddJwtBearer(options =>
     {
         options.MapInboundClaims = false;
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ValidIssuer = jwtOptions.Issuer,
-            ValidAudience = jwtOptions.Audience,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.Secret)),
-            ClockSkew = TimeSpan.Zero
-        };
+        options.TokenValidationParameters = tokenValidationParams;
 
-        // Phase 6 — Accept JWT from query string for SignalR
         options.Events = new JwtBearerEvents
         {
             OnMessageReceived = context =>
@@ -136,6 +142,13 @@ builder.Services
                      || path.StartsWithSegments("/hubs/notifications")))
                 {
                     context.Token = accessToken;
+                    return Task.CompletedTask;
+                }
+
+                if (context.Request.Cookies.TryGetValue("access_token", out var cookieToken)
+                    && !string.IsNullOrEmpty(cookieToken))
+                {
+                    context.Token = cookieToken;
                 }
 
                 return Task.CompletedTask;
@@ -209,7 +222,15 @@ builder.Services.AddAuthorization(options =>
 });
 
 builder.Services.AddFluentValidationAutoValidation();
-builder.Services.AddRazorPages();
+builder.Services.AddRazorPages(options =>
+{
+    options.Conventions.AuthorizeFolder("/");
+    options.Conventions.AllowAnonymousToPage("/Index");
+    options.Conventions.AllowAnonymousToPage("/Login");
+    options.Conventions.AllowAnonymousToPage("/Register");
+    options.Conventions.AllowAnonymousToPage("/Error");
+    options.Conventions.AllowAnonymousToPage("/Privacy");
+});
 builder.Services.AddControllers();
 
 // Phase 6 — SignalR
@@ -292,17 +313,19 @@ if (!app.Environment.IsDevelopment())
 
 using (var scope = app.Services.CreateScope())
 {
-    var sessionRepository = scope.ServiceProvider.GetRequiredService<ISessionRepository>();
-    await sessionRepository.DeleteExpiredAsync();
-}
-
-using (var scope = app.Services.CreateScope())
-{
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await DbSeeder.SeedAsync(context);
 }
 
+using (var scope = app.Services.CreateScope())
+{
+    var sessionRepository = scope.ServiceProvider.GetRequiredService<ISessionRepository>();
+    await sessionRepository.DeleteExpiredAsync();
+}
+
 app.UseHttpsRedirection();
+
+app.UseStaticFiles();
 
 // Phase 6 — CORS for SignalR WebSocket
 app.UseCors();
@@ -319,6 +342,18 @@ app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.Use(async (context, next) =>
+{
+    await next();
+
+    if (context.Response.StatusCode == 401
+        && !context.Request.Path.StartsWithSegments("/api")
+        && !context.Request.Path.StartsWithSegments("/hubs"))
+    {
+        context.Response.Redirect("/login");
+    }
+});
 
 app.MapControllers();
 app.MapRazorPages();

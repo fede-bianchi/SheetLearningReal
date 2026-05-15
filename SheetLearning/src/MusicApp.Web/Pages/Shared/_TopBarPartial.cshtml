@@ -1,3 +1,8 @@
+@{
+    var nickname = User.FindFirst("nickname")?.Value ?? "?";
+    var initial = nickname.Length > 0 ? nickname[0].ToString().ToUpper() : "?";
+}
+
 <header class="bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center h-16 px-margin-mobile md:px-margin-desktop sticky top-0 z-40">
   <div class="flex items-center gap-4 flex-1">
     <button class="md:hidden text-on-surface-variant hover:text-primary transition-colors p-1" onclick="document.getElementById('mobile-sidebar')?.classList.toggle('hidden')">
@@ -16,11 +21,22 @@
     <button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary-container hover:bg-surface-container-low transition-colors">
       <span class="material-symbols-outlined">settings</span>
     </button>
-    <button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary-container hover:bg-surface-container-low transition-colors">
-      <span class="material-symbols-outlined">help</span>
-    </button>
-    <div class="w-10 h-10 rounded-full bg-surface-variant overflow-hidden border border-outline-variant cursor-pointer">
-      <div class="w-full h-full flex items-center justify-center text-on-surface-variant font-label-md">M</div>
+    <div class="relative group">
+      <button class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container overflow-hidden border border-outline-variant cursor-pointer flex items-center justify-center font-label-md font-bold hover:ring-2 hover:ring-primary-container transition-all">
+        @initial
+      </button>
+      <div class="absolute right-0 top-12 w-48 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-lg py-2 hidden group-hover:block hover:block z-50">
+        <div class="px-4 py-2 border-b border-outline-variant/30">
+          <p class="font-body-md text-body-md text-on-surface font-semibold">@nickname</p>
+          <p class="font-label-md text-label-md text-on-surface-variant">@(User.FindFirst("role")?.Value ?? "")</p>
+        </div>
+        <a href="/profile" class="flex items-center gap-2 px-4 py-2 font-body-md text-body-md text-on-surface-variant hover:bg-surface-container-low transition-colors">
+          <span class="material-symbols-outlined text-[18px]">person</span> Profile
+        </a>
+        <button onclick="SheetAuth.logout()" class="w-full flex items-center gap-2 px-4 py-2 font-body-md text-body-md text-error hover:bg-error-container/20 transition-colors">
+          <span class="material-symbols-outlined text-[18px]">logout</span> Logout
+        </button>
+      </div>
     </div>
   </div>
 </header>

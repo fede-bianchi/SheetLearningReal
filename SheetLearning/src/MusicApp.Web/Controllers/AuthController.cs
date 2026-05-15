@@ -21,6 +21,7 @@ public class AuthController : ControllerBase
     private readonly LogoutHandler _logoutHandler;
     private readonly LogoutAllHandler _logoutAllHandler;
     private readonly IRefreshCookieHelper _refreshCookieHelper;
+    private readonly bool _isDevelopment;
 
     public AuthController(
         RegisterUserHandler registerUserHandler,
@@ -28,7 +29,8 @@ public class AuthController : ControllerBase
         RefreshTokenHandler refreshTokenHandler,
         LogoutHandler logoutHandler,
         LogoutAllHandler logoutAllHandler,
-        IRefreshCookieHelper refreshCookieHelper)
+        IRefreshCookieHelper refreshCookieHelper,
+        IWebHostEnvironment env)
     {
         _registerUserHandler = registerUserHandler;
         _loginUserHandler = loginUserHandler;
@@ -36,6 +38,7 @@ public class AuthController : ControllerBase
         _logoutHandler = logoutHandler;
         _logoutAllHandler = logoutAllHandler;
         _refreshCookieHelper = refreshCookieHelper;
+        _isDevelopment = env.IsDevelopment();
     }
 
     [HttpPost("register")]
@@ -64,6 +67,7 @@ public class AuthController : ControllerBase
 
         var payload = result.Value!;
         _refreshCookieHelper.SetRefreshCookie(Response, payload.RefreshToken, payload.RefreshTokenExpiry);
+        SetAccessTokenCookie(payload.Response.AccessToken, payload.Response.ExpiresIn);
         return Ok(payload.Response);
     }
 
@@ -90,6 +94,7 @@ public class AuthController : ControllerBase
 
         var payload = result.Value!;
         _refreshCookieHelper.SetRefreshCookie(Response, payload.RefreshToken, payload.RefreshTokenExpiry);
+        SetAccessTokenCookie(payload.Response.AccessToken, payload.Response.ExpiresIn);
         return Ok(payload.Response);
     }
 
@@ -132,6 +137,7 @@ public class AuthController : ControllerBase
 
         var payload = result.Value!;
         _refreshCookieHelper.SetRefreshCookie(Response, payload.RefreshToken, payload.RefreshTokenExpiry);
+        SetAccessTokenCookie(payload.Response.AccessToken, payload.Response.ExpiresIn);
         return Ok(payload.Response);
     }
 
@@ -142,11 +148,13 @@ public class AuthController : ControllerBase
         var token = _refreshCookieHelper.ReadRefreshToken(Request);
         if (string.IsNullOrWhiteSpace(token))
         {
+            ClearAccessTokenCookie();
             return NoContent();
         }
 
         await _logoutHandler.HandleAsync(token);
         _refreshCookieHelper.ClearRefreshCookie(Response);
+        ClearAccessTokenCookie();
         return NoContent();
     }
 
@@ -158,6 +166,30 @@ public class AuthController : ControllerBase
 
         await _logoutAllHandler.HandleAsync(userId);
         _refreshCookieHelper.ClearRefreshCookie(Response);
+        ClearAccessTokenCookie();
         return NoContent();
+    }
+
+    private void SetAccessTokenCookie(string token, int expiresInSeconds)
+    {
+        Response.Cookies.Append("access_token", token, new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = !_isDevelopment,
+            SameSite = _isDevelopment ? SameSiteMode.Lax : SameSiteMode.Strict,
+            Expires = DateTimeOffset.UtcNow.AddSeconds(expiresInSeconds),
+            Path = "/"
+        });
+    }
+
+    private void ClearAccessTokenCookie()
+    {
+        Response.Cookies.Delete("access_token", new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = !_isDevelopment,
+            SameSite = _isDevelopment ? SameSiteMode.Lax : SameSiteMode.Strict,
+            Path = "/"
+        });
     }
 }
