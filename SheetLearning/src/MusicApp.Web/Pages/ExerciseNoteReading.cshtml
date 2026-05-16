@@ -1,99 +1,578 @@
-@page
+@page "/exercises/note-reading"
 @model ExerciseNoteReadingModel
 @{
     ViewData["Title"] = "Lettura Note - SheetLearning";
 }
 
-<div class="max-w-4xl mx-auto flex flex-col gap-6 min-h-[calc(100vh-200px)]">
-  <!-- Header -->
+<div class="max-w-4xl mx-auto flex flex-col gap-4 min-h-[calc(100vh-200px)] pb-6">
   <header class="flex items-center justify-between">
     <div class="flex items-center gap-4">
       <a href="/exercises" class="p-2 rounded-full hover:bg-surface-variant transition-colors text-on-surface-variant">
         <span class="material-symbols-outlined">arrow_back</span>
       </a>
-      <h2 class="font-headline-md text-headline-md text-on-surface">Lettura Note - Chiave di Violino</h2>
+      <h2 class="font-headline-md text-headline-md text-on-surface">Lettura Note</h2>
     </div>
-    <div class="bg-surface-tint/10 text-surface-tint px-3 py-1 rounded-full font-label-md text-label-md flex items-center gap-1 border border-surface-tint/20">
-      <span class="material-symbols-outlined text-[16px]">emoji_events</span>
-      New Record!
+    <div class="flex items-center gap-3">
+      <div id="new-record-badge" class="hidden bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full font-label-md text-label-md flex items-center gap-1 border border-yellow-300">
+        <span class="material-symbols-outlined text-[16px]">emoji_events</span> Nuovo Record!
+      </div>
+      <div id="level-badge" class="px-3 py-1 rounded-full font-label-md text-label-md bg-primary-container/10 text-primary">
+        Livello <span id="level-num">1</span>
+      </div>
     </div>
   </header>
 
-  <!-- Stats Overlay Row -->
+  <!-- Slider -->
+  <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4">
+    <div class="flex items-center justify-between mb-1">
+      <span class="font-label-md text-label-md text-on-surface-variant">Difficolta</span>
+      <span class="font-headline-sm text-headline-sm text-on-surface" id="diff-label">1 - Base</span>
+    </div>
+    <input type="range" id="diff-slider" min="1" max="20" value="1" class="w-full h-2 bg-surface-variant rounded-full appearance-none cursor-pointer slider"
+      oninput="onLevelChange(this.value)" onchange="onLevelChange(this.value)" />
+    <div class="flex justify-between text-[10px] text-on-surface-variant mt-1">
+      <span>1</span><span>5</span><span>10</span><span>15</span><span>20</span>
+    </div>
+  </div>
+
   <div class="flex justify-between items-center gap-4 py-2 border-b border-outline-variant/30">
     <div class="flex flex-col items-center flex-1">
-      <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Timer</span>
-      <span class="font-headline-sm text-headline-sm text-on-surface font-mono">1.2s</span>
+      <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Tempo</span>
+      <div class="w-full max-w-[120px] h-2 bg-surface-container rounded-full overflow-hidden mt-1">
+        <div id="timer-bar" class="h-full bg-primary rounded-full transition-all duration-100" style="width:100%"></div>
+      </div>
+      <span id="timer-display" class="font-headline-sm text-headline-sm text-on-surface font-mono mt-0.5">5.0</span>
     </div>
-    <div class="w-px h-8 bg-outline-variant/30"></div>
+    <div class="w-px h-10 bg-outline-variant/30"></div>
     <div class="flex flex-col items-center flex-1">
       <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Streak</span>
-      <span class="font-headline-sm text-headline-sm text-surface-tint font-mono">14 🔥</span>
+      <span id="streak-display" class="font-headline-sm text-headline-sm text-surface-tint font-mono">0</span>
     </div>
-    <div class="w-px h-8 bg-outline-variant/30"></div>
+    <div class="w-px h-10 bg-outline-variant/30"></div>
+    <div class="flex flex-col items-center flex-1">
+      <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Note</span>
+      <span id="progress-display" class="font-headline-sm text-headline-sm text-on-surface font-mono">0 / 30</span>
+    </div>
+    <div class="w-px h-10 bg-outline-variant/30"></div>
     <div class="flex flex-col items-center flex-1">
       <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Accuracy</span>
-      <span class="font-headline-sm text-headline-sm text-on-surface font-mono">98%</span>
+      <span id="accuracy-display" class="font-headline-sm text-headline-sm text-on-surface font-mono">--%</span>
+    </div>
+    <div class="w-px h-10 bg-outline-variant/30"></div>
+    <div class="flex flex-col items-center flex-1">
+      <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Armatura</span>
+      <span id="armatura-display" class="font-headline-sm text-headline-sm text-on-surface font-mono">0</span>
     </div>
   </div>
 
-  <!-- Central Exercise Card -->
-  <div class="flex-1 bg-white border border-[#E0E4F0] rounded-xl flex flex-col relative overflow-hidden shadow-[0px_4px_6px_rgba(27,31,59,0.04)] hover:shadow-[0px_10px_15px_rgba(27,31,59,0.08)] transition-shadow duration-300">
-    <!-- Staff Area -->
-    <div class="flex-1 flex items-center justify-center p-8 bg-surface-bright relative">
-      <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMCIgaGVpZ2h0PSIyMCI+PHRlY3Qgd2lkdGg9IjIwIiBoZWlnaHQ9IjIwIiBmaWxsPSJub25lIj48L3JlY3Q+PHBhdGggZD0iTSAyMCAwIEwgMCAwIDAgMjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2UwZTRmMCIgc3Ryb2tlLXdpZHRoPSIwLjUiPjwvcGF0aD48L3N2Zz4=')] opacity-50"></div>
-      <div class="relative z-10 w-full max-w-lg aspect-[2/1] border border-outline-variant/20 rounded-lg bg-white shadow-sm flex items-center justify-center overflow-hidden">
-        <div class="w-[80%] h-32 flex flex-col justify-between py-4 relative">
-          <div class="w-full h-px bg-on-surface"></div>
-          <div class="w-full h-px bg-on-surface"></div>
-          <div class="w-full h-px bg-on-surface"></div>
-          <div class="w-full h-px bg-on-surface"></div>
-          <div class="w-full h-px bg-on-surface"></div>
-          <div class="absolute left-0 top-1/2 -translate-y-1/2 text-[80px] font-serif leading-none">𝄞</div>
-          <div class="absolute left-1/2 top-1/2 -translate-y-[calc(50%+8px)] w-4 h-4 bg-on-surface rounded-full"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Virtual Piano Keyboard -->
-    <div class="h-48 bg-surface-container-low border-t border-[#E0E4F0] p-4 flex justify-center items-end pb-0">
-      <div class="relative flex h-full pb-4">
-        <div class="w-12 h-full piano-key-white relative hover:bg-surface-variant transition-colors cursor-pointer"></div>
-        <div class="w-8 h-2/3 piano-key-black absolute left-[32px] cursor-pointer hover:bg-inverse-surface transition-colors"></div>
-        <div class="w-12 h-full piano-key-white relative hover:bg-surface-variant transition-colors cursor-pointer"></div>
-        <div class="w-8 h-2/3 piano-key-black absolute left-[80px] cursor-pointer hover:bg-inverse-surface transition-colors"></div>
-        <div class="w-12 h-full piano-key-white relative hover:bg-surface-variant transition-colors cursor-pointer"></div>
-        <div class="w-12 h-full piano-key-white relative hover:bg-surface-variant transition-colors cursor-pointer"></div>
-        <div class="w-8 h-2/3 piano-key-black absolute left-[176px] cursor-pointer hover:bg-inverse-surface transition-colors"></div>
-        <div class="w-12 h-full piano-key-white relative hover:bg-surface-variant transition-colors cursor-pointer piano-key-active"></div>
-        <div class="w-8 h-2/3 piano-key-black absolute left-[224px] cursor-pointer hover:bg-inverse-surface transition-colors"></div>
-        <div class="w-12 h-full piano-key-white relative hover:bg-surface-variant transition-colors cursor-pointer"></div>
-        <div class="w-8 h-2/3 piano-key-black absolute left-[272px] cursor-pointer hover:bg-inverse-surface transition-colors"></div>
-        <div class="w-12 h-full piano-key-white relative hover:bg-surface-variant transition-colors cursor-pointer"></div>
-        <div class="w-12 h-full piano-key-white relative hover:bg-surface-variant transition-colors cursor-pointer border-l-0"></div>
-        <div class="w-8 h-2/3 piano-key-black absolute left-[368px] cursor-pointer hover:bg-inverse-surface transition-colors"></div>
-        <div class="w-12 h-full piano-key-white relative hover:bg-surface-variant transition-colors cursor-pointer"></div>
-        <div class="w-8 h-2/3 piano-key-black absolute left-[416px] cursor-pointer hover:bg-inverse-surface transition-colors"></div>
-        <div class="w-12 h-full piano-key-white relative hover:bg-surface-variant transition-colors cursor-pointer"></div>
-        <div class="w-12 h-full piano-key-white relative hover:bg-surface-variant transition-colors cursor-pointer"></div>
-        <div class="w-8 h-2/3 piano-key-black absolute left-[512px] cursor-pointer hover:bg-inverse-surface transition-colors"></div>
-        <div class="w-12 h-full piano-key-white relative hover:bg-surface-variant transition-colors cursor-pointer"></div>
-        <div class="w-8 h-2/3 piano-key-black absolute left-[560px] cursor-pointer hover:bg-inverse-surface transition-colors"></div>
-        <div class="w-12 h-full piano-key-white relative hover:bg-surface-variant transition-colors cursor-pointer"></div>
-        <div class="w-8 h-2/3 piano-key-black absolute left-[608px] cursor-pointer hover:bg-inverse-surface transition-colors"></div>
-        <div class="w-12 h-full piano-key-white relative hover:bg-surface-variant transition-colors cursor-pointer border-r"></div>
+  <div id="completion-overlay" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center">
+    <div class="bg-surface-container-lowest rounded-2xl p-8 max-w-sm w-full mx-4 text-center shadow-2xl">
+      <span id="completion-icon" class="material-symbols-outlined text-[64px] mb-4 block">military_tech</span>
+      <h3 id="completion-title" class="font-headline-md text-headline-md text-on-surface mb-2">Esercizio Completato!</h3>
+      <p class="font-body-lg text-body-lg text-on-surface-variant mb-2">Livello: <span id="final-level" class="font-headline-sm text-on-surface">1</span></p>
+      <p class="font-body-lg text-body-lg text-on-surface-variant mb-6">Score: <span id="final-score" class="font-headline-md text-primary">0</span>/30</p>
+      <div class="flex gap-3">
+        <button onclick="location.href='/exercises'" class="flex-1 px-4 py-2.5 rounded-lg border border-outline-variant font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low transition-colors">Esci</button>
+        <button onclick="restartExercise()" class="flex-1 px-4 py-2.5 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md hover:opacity-90 transition-opacity">Riprova</button>
       </div>
     </div>
   </div>
 
-  <!-- Bottom Action Row -->
-  <div class="flex justify-between items-center pt-2">
-    <button class="px-6 py-2 rounded-lg bg-surface-variant text-on-surface-variant hover:bg-outline-variant/30 transition-colors font-body-md text-body-md flex items-center gap-2">
-      <span class="material-symbols-outlined text-[20px]">pause</span>
-      Pause
+  <div class="flex-1 bg-white border border-[#E0E4F0] rounded-xl flex flex-col relative overflow-hidden shadow-[0px_4px_6px_rgba(27,31,59,0.04)]">
+    <div class="flex-1 flex items-center justify-center p-6 bg-surface-bright relative overflow-hidden" id="staff-area">
+      <svg id="staff-svg" viewBox="0 0 900 240" class="w-full h-full max-w-[900px]">
+        <defs>
+          <filter id="glow"><feGaussianBlur stdDeviation="3" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        <line x1="40" y1="60" x2="860" y2="60" stroke="#c4c9d4" stroke-width="1"/>
+        <line x1="40" y1="85" x2="860" y2="85" stroke="#c4c9d4" stroke-width="1"/>
+        <line x1="40" y1="110" x2="860" y2="110" stroke="#c4c9d4" stroke-width="1"/>
+        <line x1="40" y1="135" x2="860" y2="135" stroke="#c4c9d4" stroke-width="1"/>
+        <line x1="40" y1="160" x2="860" y2="160" stroke="#c4c9d4" stroke-width="1"/>
+        <text x="55" y="148" font-size="100" font-family="serif" fill="#1B1F3B">𝄞</text>
+        <g id="key-signature-layer"></g>
+        <line id="barline" x1="130" y1="60" x2="130" y2="160" stroke="#1B1F3B" stroke-width="1.5"/>
+        <line id="center-guide" x1="450" y1="55" x2="450" y2="165" stroke="#6C5CE7" stroke-width="2" stroke-dasharray="6,3" opacity="0.35"/>
+        <g id="notes-layer"></g>
+        <circle id="highlight-ring" cx="450" cy="110" r="22" fill="none" stroke="#6C5CE7" stroke-width="3" opacity="0" filter="url(#glow)"/>
+      </svg>
+    </div>
+    <div class="h-40 bg-surface-container-low border-t border-[#E0E4F0] p-2 flex justify-center items-end overflow-x-auto">
+      <div id="piano" class="relative flex h-full pb-3 min-w-[380px]" style="width:fit-content"></div>
+    </div>
+  </div>
+
+  <div class="flex justify-between items-center">
+    <button id="pause-btn" class="px-6 py-2 rounded-lg bg-surface-variant text-on-surface-variant hover:bg-outline-variant/30 transition-colors font-body-md text-body-md flex items-center gap-2" onclick="togglePause()">
+      <span class="material-symbols-outlined text-[20px]" id="pause-icon">pause</span>
+      <span id="pause-text">Pausa</span>
     </button>
-    <button class="px-8 py-3 rounded-lg bg-primary-container text-on-primary-container hover:shadow-[0_0_15px_rgba(108,92,231,0.5)] transition-all font-body-md text-body-md font-semibold">
-      Next Exercise
-    </button>
+    <div class="text-on-surface-variant font-label-md text-label-md">
+      <kbd class="px-2 py-0.5 bg-surface-container rounded border border-outline-variant/50 text-[10px]">A</kbd>-<kbd class="px-2 py-0.5 bg-surface-container rounded border border-outline-variant/50 text-[10px]">K</kbd> tastiera &nbsp;|&nbsp;
+      <span class="material-symbols-outlined text-[14px] align-middle">touch_app</span> touch
+    </div>
   </div>
 </div>
+
+@section Scripts {
+  <script>
+    // ── Keyboard mapping ──
+    var DEFAULT_KEYS = {
+      'Do':'a','Do#':'w','Re':'s','Re#':'e','Mi':'d','Fa':'f','Fa#':'t','Sol':'g',
+      'Sol#':'y','La':'h','La#':'u','Si':'j','Do5':'k','Do5#':'o','Re5':'l','Re5#':'p',
+      'Mi5':';','Fa5':'z','Fa5#':'x'
+    };
+    function getKeyMapping() {
+      try { var s=localStorage.getItem('keyboard_mapping'); if(s) return JSON.parse(s); } catch(e){}
+      return Object.assign({}, DEFAULT_KEYS);
+    }
+    var keyMapping = getKeyMapping();
+
+    // ── All notes (chromatic Do3–Fa5) ──
+    var ALL_NOTES = [
+      {name:'Do',  y:185,  ledger:true,  isBlack:false},
+      {name:'Do#', y:185,  ledger:true,  isBlack:true},
+      {name:'Re',  y:172.5, ledger:false, isBlack:false},
+      {name:'Re#', y:172.5, ledger:false, isBlack:true},
+      {name:'Mi',  y:160,  ledger:false, isBlack:false},
+      {name:'Fa',  y:147.5, ledger:false, isBlack:false},
+      {name:'Fa#', y:147.5, ledger:false, isBlack:true},
+      {name:'Sol', y:135,  ledger:false, isBlack:false},
+      {name:'Sol#',y:135,  ledger:false, isBlack:true},
+      {name:'La',  y:122.5, ledger:false, isBlack:false},
+      {name:'La#', y:122.5, ledger:false, isBlack:true},
+      {name:'Si',  y:110,  ledger:false, isBlack:false},
+      {name:'Do5', y:97.5,  ledger:false, isBlack:false},
+      {name:'Do5#',y:97.5,  ledger:false, isBlack:true},
+      {name:'Re5', y:85,   ledger:false, isBlack:false},
+      {name:'Re5#',y:85,   ledger:false, isBlack:true},
+      {name:'Mi5', y:72.5,  ledger:false, isBlack:false},
+      {name:'Fa5', y:60,   ledger:false, isBlack:false},
+      {name:'Fa5#',y:60,   ledger:false, isBlack:true},
+    ];
+
+    // ── Key signature definitions ──
+    var KEY_SIGS = [
+      null,
+      {sharps:0, flats:0, desc:''},
+      {sharps:0, flats:0, desc:''},
+      {sharps:0, flats:0, desc:''},
+      {sharps:0, flats:0, desc:''},
+      {sharps:0, flats:0, desc:''},
+      {sharps:1, flats:0, desc:'1# (G)'},
+      {sharps:0, flats:1, desc:'1b (F)'},
+      {sharps:1, flats:0, desc:'1# (G)'},
+      {sharps:2, flats:0, desc:'2# (D)'},
+      {sharps:0, flats:2, desc:'2b (Bb)'},
+      {sharps:2, flats:0, desc:'2# (D)'},
+      {sharps:0, flats:2, desc:'2b (Bb)'},
+      {sharps:3, flats:0, desc:'3# (A)'},
+      {sharps:0, flats:3, desc:'3b (Eb)'},
+      {sharps:3, flats:0, desc:'3# (A)'},
+      {sharps:4, flats:0, desc:'4# (E)'},
+      {sharps:0, flats:4, desc:'4b (Ab)'},
+      {sharps:4, flats:0, desc:'4# (E)'},
+      {sharps:5, flats:0, desc:'5# (B)'},
+      {sharps:0, flats:5, desc:'5b (Db)'}
+    ];
+
+    // Sharps order on treble clef: F# C# G# D# A#
+    var SHARP_POS = [60,97.5,47.5,85,122.5];
+    // Flats order on treble clef: Bb Eb Ab Db Gb
+    var FLAT_POS = [110,72.5,122.5,85,135];
+
+    // Notes altered by each sharp (in order)
+    var SHARP_NOTES = ['Fa','Do','Sol','Re','La'];
+    var FLAT_NOTES = ['Si','Mi','La','Re','Sol'];
+
+    // ── Level definitions ──
+    function getLevelConfig(lv) {
+      var cfg = { level: lv, timePerNote: 5.0, poolNames: [], ks: KEY_SIGS[lv], allowAccidentals: false, allowNaturals: false, desc: '' };
+
+      if (lv <= 1)      { cfg.timePerNote=5.0; cfg.poolNames=['Do','Re','Mi']; cfg.desc='Base'; }
+      else if (lv <= 2) { cfg.timePerNote=4.7; cfg.poolNames=['Do','Re','Mi','Fa','Sol']; cfg.desc='+Fa Sol'; }
+      else if (lv <= 3) { cfg.timePerNote=4.3; cfg.poolNames=['Do','Re','Mi','Fa','Sol','La','Si','Do5']; cfg.desc='Scala'; }
+      else if (lv <= 4) { cfg.timePerNote=4.0; cfg.poolNames=['Do','Re','Mi','Fa','Fa#','Sol','La','Si','Do5']; cfg.allowAccidentals=true; cfg.desc='+Fa\u266F'; }
+      else if (lv <= 5) { cfg.timePerNote=3.7; cfg.poolNames=['Do','Do#','Re','Re#','Mi','Fa','Sol','La','Si','Do5']; cfg.allowAccidentals=true; cfg.desc='+Do# Re#'; }
+      else if (lv <= 6) { cfg.timePerNote=3.4; cfg.poolNames=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si','Do5']; cfg.allowAccidentals=true; cfg.desc='Tutti #'; }
+      else if (lv <= 7) { cfg.timePerNote=3.1; cfg.poolNames=['Do','Re','Mi','Fa','Sol','La','Si','Do5']; cfg.desc='G Maj: Fa#'; }
+      else if (lv <= 8) { cfg.timePerNote=2.9; cfg.poolNames=['Do','Re','Mi','Fa','Sol','La','Si','Do5']; cfg.desc='F Maj: Sib'; }
+      else if (lv <= 9) { cfg.timePerNote=2.7; cfg.poolNames=['Do','Re','Mi','Fa','Sol','La','Si','Do5']; cfg.desc='1#/1b alt.'; }
+      else if (lv <=10) { cfg.timePerNote=2.5; cfg.poolNames=['Do','Re','Mi','Fa','Sol','La','Si','Do5']; cfg.desc='D Maj: 2#'; }
+      else if (lv <=11) { cfg.timePerNote=2.3; cfg.poolNames=['Do','Re','Mi','Fa','Sol','La','Si','Do5']; cfg.desc='Bb Maj: 2b'; }
+      else if (lv <=12) { cfg.timePerNote=2.2; cfg.poolNames=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si','Do5']; cfg.allowNaturals=true; cfg.desc='2alt +♮ '; }
+      else if (lv <=13) { cfg.timePerNote=2.0; cfg.poolNames=['Do','Re','Mi','Fa','Sol','La','Si','Do5']; cfg.allowNaturals=true; cfg.desc='A Maj: 3#'; }
+      else if (lv <=14) { cfg.timePerNote=1.8; cfg.poolNames=['Do','Re','Mi','Fa','Sol','La','Si','Do5']; cfg.allowNaturals=true; cfg.desc='Eb Maj: 3b'; }
+      else if (lv <=15) { cfg.timePerNote=1.7; cfg.poolNames=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si','Do5']; cfg.allowAccidentals=true; cfg.allowNaturals=true; cfg.desc='3alt +acc +♮'; }
+      else if (lv <=16) { cfg.timePerNote=1.5; cfg.poolNames=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si','Do5','Do5#','Re5','Re5#','Mi5']; cfg.allowAccidentals=true; cfg.allowNaturals=true; cfg.desc='E Maj: 4# chrom.'; }
+      else if (lv <=17) { cfg.timePerNote=1.3; cfg.poolNames=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si','Do5','Do5#','Re5','Re5#','Mi5']; cfg.allowAccidentals=true; cfg.allowNaturals=true; cfg.desc='Ab Maj: 4b chrom.'; }
+      else if (lv <=18) { cfg.timePerNote=1.2; cfg.poolNames=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si','Do5','Do5#','Re5','Re5#','Mi5','Fa5','Fa5#']; cfg.allowAccidentals=true; cfg.allowNaturals=true; cfg.desc='4alt chroma'; }
+      else if (lv <=19) { cfg.timePerNote=1.1; cfg.poolNames=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si','Do5','Do5#','Re5','Re5#','Mi5','Fa5','Fa5#']; cfg.allowAccidentals=true; cfg.allowNaturals=true; cfg.desc='5alt chroma'; }
+      else               { cfg.timePerNote=1.0; cfg.poolNames=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si','Do5','Do5#','Re5','Re5#','Mi5','Fa5','Fa5#']; cfg.allowAccidentals=true; cfg.allowNaturals=true; cfg.desc='Max'; }
+
+      return cfg;
+    }
+
+    // Map pool names to ALL_NOTES indices
+    function buildPool(poolNames) {
+      return poolNames.map(function(n){ return ALL_NOTES.findIndex(function(x){return x.name===n;}); }).filter(function(i){return i>=0;});
+    }
+
+    function isInKeySignature(noteName, levelConfig) {
+      var ks = levelConfig.ks;
+      if (!ks) return false;
+      var count = ks.sharps || ks.flats || 0;
+      if (count === 0) return false;
+      var altered = ks.sharps > 0 ? SHARP_NOTES.slice(0, ks.sharps) : FLAT_NOTES.slice(0, ks.flats);
+      var base = noteName.replace(/[0-9]/g,'').replace(/[#b]/g,'');
+      return altered.indexOf(base) >= 0;
+    }
+
+    function getAlteredName(noteName, levelConfig) {
+      var ks = levelConfig.ks;
+      if (!ks) return noteName;
+      var base = noteName.replace(/[0-9]/g,'').replace(/[#b]/g,'');
+      var suffix = noteName.match(/[0-9]+/) ? noteName.match(/[0-9]+/)[0] : '';
+      if (ks.sharps > 0 && SHARP_NOTES.slice(0, ks.sharps).indexOf(base) >= 0) return base + '#' + suffix;
+      if (ks.flats > 0 && FLAT_NOTES.slice(0, ks.flats).indexOf(base) >= 0) return base + 'b' + suffix;
+      return noteName;
+    }
+
+    function renderKeySignature(levelConfig) {
+      var layer = document.getElementById('key-signature-layer');
+      layer.innerHTML = '';
+      var ks = levelConfig.ks;
+      if (!ks || (ks.sharps === 0 && ks.flats === 0)) {
+        document.getElementById('barline').setAttribute('x1','130');
+        document.getElementById('barline').setAttribute('x2','130');
+        return;
+      }
+
+      var count = ks.sharps > 0 ? ks.sharps : ks.flats;
+      var positions = ks.sharps > 0 ? SHARP_POS : FLAT_POS;
+      var symbol = ks.sharps > 0 ? '\u266F' : '\u266D';
+      var startX = 140;
+
+      for (var i = 0; i < count; i++) {
+        var t = document.createElementNS('http://www.w3.org/2000/svg','text');
+        t.setAttribute('x', startX + i * 8);
+        t.setAttribute('y', positions[i] + 4);
+        t.setAttribute('font-size','14');
+        t.setAttribute('font-family','serif');
+        t.setAttribute('fill','#1B1F3B');
+        t.textContent = symbol;
+        layer.appendChild(t);
+      }
+      var barX = startX + count * 8 + 10;
+      document.getElementById('barline').setAttribute('x1', barX);
+      document.getElementById('barline').setAttribute('x2', barX);
+    }
+
+    function getAccidentalForNote(noteName, levelConfig) {
+      var base = noteName.replace(/[0-9]/g,'');
+      var hasSharp = base.indexOf('#') >= 0;
+      var hasFlat = base.indexOf('b') >= 0;
+      var isNatural = !hasSharp && !hasFlat;
+      var inKS = isInKeySignature(noteName, levelConfig);
+
+      if (isNatural && inKS && levelConfig.allowNaturals) return '\u266E';
+      if (isNatural && inKS && !levelConfig.allowNaturals) return null;
+      if (isNatural && !inKS) return null;
+      if (hasSharp && levelConfig.allowAccidentals) return '\u266F';
+      if (hasFlat && levelConfig.allowAccidentals) return '\u266D';
+      if (hasSharp && !inKS && !levelConfig.allowAccidentals) return '\u266F';
+      if (hasFlat && !inKS && !levelConfig.allowAccidentals) return '\u266D';
+      return null;
+    }
+
+    function getAnswerNoteName(noteName, levelConfig) {
+      var base = noteName.replace(/[0-9]/g,'');
+      var suffix = noteName.match(/[0-9]+/) ? noteName.match(/[0-9]+/)[0] : '';
+      var hasSharp = base.indexOf('#') >= 0;
+      var hasFlat = base.indexOf('b') >= 0;
+      var inKS = isInKeySignature(noteName, levelConfig);
+
+      if (inKS && !hasSharp && !hasFlat) return getAlteredName(noteName, levelConfig);
+      if (inKS && hasSharp && levelConfig.allowNaturals) {
+        var nat = base.replace('#','') + suffix;
+        if (Math.random() < 0.4) return nat;
+      }
+      if (hasSharp) return noteName;
+      if (hasFlat) return noteName;
+      return noteName;
+    }
+
+    // ── State ──
+    var levelConfig = getLevelConfig(1);
+    var notePool = buildPool(levelConfig.poolNames);
+    var sequence = [];
+    var currentIndex = 0;
+    var correctCount = 0;
+    var streakCount = 0;
+    var totalNotes = 30;
+    var timerStart = 0;
+    var timerInterval = null;
+    var isPaused = false;
+    var isFinished = false;
+    var answers = [];
+    var noteElements = [];
+    var NOTE_SPACING = 72;
+    var CENTER_X = 450;
+    var WHITE_KEYS = ['Do','Re','Mi','Fa','Sol','La','Si','Do5','Re5','Mi5','Fa5'];
+    var BLACK_MAP = {0:'Do#',1:'Re#',3:'Fa#',4:'Sol#',5:'La#',7:'Do5#',8:'Re5#',10:'Fa5#'};
+
+    document.addEventListener('DOMContentLoaded', function () {
+      buildPiano();
+      var startLv = @Model.StartLevel;
+      if (startLv < 1 || startLv > 20) startLv = 1;
+      applyLevel(startLv);
+      document.addEventListener('keydown', handleKeyboard);
+    });
+
+    function onLevelChange(v) {
+      if (!isFinished && currentIndex > 0 && !confirm('Cambiare livello resetta l\'esercizio. Continuare?')) {
+        document.getElementById('diff-slider').value = levelConfig.level;
+        return;
+      }
+      applyLevel(parseInt(v));
+    }
+
+    function applyLevel(lv) {
+      levelConfig = getLevelConfig(lv);
+      notePool = buildPool(levelConfig.poolNames);
+      document.getElementById('level-num').textContent = lv;
+      document.getElementById('diff-slider').value = lv;
+      document.getElementById('diff-label').textContent = lv + ' - ' + levelConfig.desc;
+
+      var ks = levelConfig.ks;
+      document.getElementById('armatura-display').textContent = (ks && ks.sharps+ks.flats > 0) ? (ks.sharps > 0 ? ks.sharps+'#' : ks.flats+'b') : '0';
+      renderKeySignature(levelConfig);
+
+      currentIndex = 0; correctCount = 0; streakCount = 0;
+      isPaused = false; isFinished = false; answers = [];
+      updateStats();
+      document.getElementById('completion-overlay').classList.add('hidden');
+      document.getElementById('timer-bar').style.width = '100%';
+      document.getElementById('timer-bar').style.backgroundColor = 'var(--color-primary)';
+      document.getElementById('timer-display').textContent = levelConfig.timePerNote.toFixed(1);
+      noteElements.forEach(function(ne){ne.g.remove();});
+      noteElements = [];
+      document.getElementById('notes-layer').innerHTML = '';
+      generateSequence();
+      renderAllNotes();
+      startNote();
+    }
+
+    function buildPiano() {
+      var piano = document.getElementById('piano');
+      var ww = 40, bw = 26, gap = 2;
+      var wp = [];
+
+      WHITE_KEYS.forEach(function(name,i){
+        var k = document.createElement('div');
+        k.className = 'piano-key-white relative cursor-pointer flex items-end justify-center pb-2 font-label-md text-[10px] text-on-surface-variant select-none rounded-b';
+        k.style.width=ww+'px'; k.style.marginRight=i<WHITE_KEYS.length-1?gap+'px':'0'; k.style.height='100%';
+        k.dataset.note=name;
+        k.appendChild(document.createTextNode(name.length>2?name.substring(0,2):name));
+        k.addEventListener('pointerdown',function(e){e.preventDefault(); answerNote(name);});
+        piano.appendChild(k);
+        wp.push(i===0?0:wp[i-1]+ww+gap);
+      });
+
+      Object.keys(BLACK_MAP).forEach(function(wi){ wi=parseInt(wi);
+        var name=BLACK_MAP[wi];
+        var k = document.createElement('div');
+        k.className = 'piano-key-black absolute cursor-pointer z-10 flex items-end justify-center pb-1 font-label-md text-[8px] text-white select-none rounded-b';
+        k.style.width=bw+'px'; k.style.height='58%';
+        k.style.left=(wp[wi]+ww-bw/2)+'px'; k.style.top='0';
+        k.dataset.note=name;
+        k.appendChild(document.createTextNode(name));
+        k.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation(); answerNote(this.dataset.note);});
+        piano.appendChild(k);
+      });
+    }
+
+    function generateSequence() {
+      sequence = [];
+      for (var i=0;i<totalNotes;i++) {
+        var idx = notePool[Math.floor(Math.random()*notePool.length)];
+        sequence.push(idx);
+      }
+    }
+
+    function renderAllNotes() {
+      var layer = document.getElementById('notes-layer');
+      layer.innerHTML = '';
+      noteElements = [];
+
+      sequence.forEach(function(noteIdx, i){
+        var note = ALL_NOTES[noteIdx];
+        var x = CENTER_X + i*NOTE_SPACING - currentIndex*NOTE_SPACING;
+        var g = document.createElementNS('http://www.w3.org/2000/svg','g');
+        g.setAttribute('transform','translate('+x+','+note.y+')');
+
+        var circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
+        circle.setAttribute('r','7'); circle.setAttribute('cx','0'); circle.setAttribute('cy','0');
+        circle.setAttribute('fill', i===0?'#6C5CE7':'#1B1F3B');
+        circle.setAttribute('stroke', i===0?'#6C5CE7':'none');
+        circle.setAttribute('stroke-width', i===0?'2':'0');
+        g.appendChild(circle);
+
+        if (note.ledger) {
+          var l = document.createElementNS('http://www.w3.org/2000/svg','line');
+          l.setAttribute('x1','-15'); l.setAttribute('y1','0');
+          l.setAttribute('x2','15'); l.setAttribute('y2','0');
+          l.setAttribute('stroke','#1B1F3B'); l.setAttribute('stroke-width','1.2');
+          g.appendChild(l);
+        }
+
+        // Accidental
+        var acc = getAccidentalForNote(note.name, levelConfig);
+        if (acc) {
+          var at = document.createElementNS('http://www.w3.org/2000/svg','text');
+          at.setAttribute('x','-18'); at.setAttribute('y','5');
+          at.setAttribute('font-size','14'); at.setAttribute('font-family','serif');
+          at.setAttribute('fill','#1B1F3B'); at.textContent = acc;
+          g.appendChild(at);
+        }
+
+        layer.appendChild(g);
+        noteElements.push({g:g, circle:circle, noteIdx:noteIdx});
+      });
+    }
+
+    function updateNotePositions(animate) {
+      noteElements.forEach(function(ne,i){
+        var tx = CENTER_X + (i-currentIndex)*NOTE_SPACING;
+        ne.g.style.transition = animate?'transform 0.25s ease-out':'none';
+        ne.g.setAttribute('transform','translate('+tx+','+ALL_NOTES[ne.noteIdx].y+')');
+        var ahead = i-currentIndex;
+        ne.circle.setAttribute('opacity', ahead < -2 ? '0' : ahead < 0 ? '0.4' : '1');
+        ne.circle.setAttribute('fill', i===currentIndex?'#6C5CE7':'#1B1F3B');
+        ne.circle.setAttribute('stroke', i===currentIndex?'#6C5CE7':'none');
+        ne.circle.setAttribute('stroke-width', i===currentIndex?'2':'0');
+        ne.circle.setAttribute('r', i===currentIndex?'8':'7');
+      });
+    }
+
+    function startNote() {
+      if (isPaused||isFinished) return;
+      updateNotePositions(true);
+      timerStart = Date.now();
+      clearInterval(timerInterval);
+      timerInterval = setInterval(updateTimer, 50);
+    }
+
+    function updateTimer() {
+      var remaining = Math.max(0, levelConfig.timePerNote*1000 - (Date.now()-timerStart));
+      var pct = (remaining/(levelConfig.timePerNote*1000))*100;
+      document.getElementById('timer-bar').style.width = pct+'%';
+      document.getElementById('timer-bar').style.backgroundColor = pct>30?'var(--color-primary)':'#ef4444';
+      document.getElementById('timer-display').textContent = (remaining/1000).toFixed(1);
+      if (remaining<=0) { clearInterval(timerInterval); answerNote(null); }
+    }
+
+    function answerNote(clickedName) {
+      if (isPaused||isFinished||currentIndex>=totalNotes) return;
+      clearInterval(timerInterval);
+
+      var noteObj = ALL_NOTES[sequence[currentIndex]];
+      var expectedAnswer = getAnswerNoteName(noteObj.name, levelConfig);
+      var isCorrect = clickedName && clickedName.toLowerCase() === expectedAnswer.toLowerCase();
+
+      if (isCorrect) { correctCount++; streakCount++;
+        noteElements[currentIndex].circle.setAttribute('fill','#10b981');
+        noteElements[currentIndex].circle.setAttribute('stroke','#10b981');
+      } else { streakCount=0;
+        noteElements[currentIndex].circle.setAttribute('fill','#ef4444');
+        noteElements[currentIndex].circle.setAttribute('stroke','#ef4444');
+      }
+
+      answers.push({ note: noteObj.name, expectedAnswer: expectedAnswer, answered: clickedName||'timeout', correct: isCorrect });
+      flashKey(clickedName, isCorrect);
+      updateStats();
+      currentIndex++;
+      if (currentIndex>=totalNotes) { finishExercise(); return; }
+      setTimeout(function(){ startNote(); }, 150);
+    }
+
+    function flashKey(noteName, correct) {
+      if (!noteName) return;
+      var keys = document.getElementById('piano').querySelectorAll('[data-note]');
+      var color = correct ? '#10b981' : '#ef4444';
+      keys.forEach(function(k){
+        if (k.dataset.note.toLowerCase() === noteName.toLowerCase()) {
+          k.style.backgroundColor=color;
+          k.style.boxShadow='0 0 20px '+color;
+          k.style.transition='background-color 0.1s ease, box-shadow 0.1s ease';
+          setTimeout(function(){
+            k.style.backgroundColor='';
+            k.style.boxShadow='';
+          }, 250);
+        }
+      });
+      if (!correct) {
+        var a=document.getElementById('staff-area');
+        a.style.backgroundColor='rgba(239,68,68,0.06)';
+        setTimeout(function(){a.style.backgroundColor='';},200);
+      }
+    }
+
+    function handleKeyboard(e) {
+      if (isPaused||isFinished) return;
+      var note = ALL_NOTES.find(function(n){ return keyMapping[n.name]===e.key.toLowerCase(); });
+      if (note) { e.preventDefault(); answerNote(note.name); }
+    }
+
+    function updateStats() {
+      document.getElementById('progress-display').textContent = Math.min(currentIndex,totalNotes)+' / '+totalNotes;
+      var acc = currentIndex>0?Math.round((correctCount/currentIndex)*100):0;
+      document.getElementById('accuracy-display').textContent = acc+'%';
+      document.getElementById('streak-display').textContent = streakCount + (streakCount>3?' \uD83D\uDD25':'');
+    }
+
+    function finishExercise() {
+      isFinished=true; clearInterval(timerInterval); updateStats(); submitAttempt();
+      var doneAll = correctCount >= totalNotes * 0.8;
+      document.getElementById('completion-icon').textContent = doneAll?'military_tech':'school';
+      document.getElementById('completion-title').textContent = doneAll?'Ottimo lavoro!':'Continua ad allenarti!';
+      document.getElementById('final-score').textContent = correctCount;
+      document.getElementById('final-level').textContent = levelConfig.level;
+      document.getElementById('completion-overlay').classList.remove('hidden');
+    }
+
+    function restartExercise() {
+      applyLevel(levelConfig.level);
+    }
+
+    function togglePause() {
+      isPaused=!isPaused;
+      var icon=document.getElementById('pause-icon'), text=document.getElementById('pause-text');
+      if(isPaused){ icon.textContent='play_arrow'; text.textContent='Riprendi'; clearInterval(timerInterval); if(!isFinished)submitAttempt(); }
+      else { icon.textContent='pause'; text.textContent='Pausa'; if(!isFinished)startNote(); }
+    }
+
+    async function submitAttempt() {
+      if (answers.length===0) return;
+      var correct = answers.filter(function(a){return a.correct;}).length;
+      var errors = answers.filter(function(a){return !a.correct;}).map(function(a){
+        return { elementType:'nota', rispostaData:a.answered, rispostaCorretta:a.expectedAnswer, posizioneNelPattern:null };
+      });
+
+      try {
+        var res = await SheetAuth.apiFetch('/api/attempts', {
+          method:'POST',
+          body:JSON.stringify({ exerciseTypeId:1, levelId:null, difficolta:levelConfig.level, punteggio:correct,
+            tempoRispostaMs:null, exerciseSubtype:null, toleranceWindowMs:null, errori:errors, inputSource:'piano' })
+        });
+        if (res.ok) {
+          var result = await res.json();
+          if (result.isNewRecord) {
+            document.getElementById('new-record-badge').classList.remove('hidden');
+            setTimeout(function(){ document.getElementById('new-record-badge').classList.add('hidden'); }, 4000);
+          }
+        }
+      } catch(err){}
+    }
+  </script>
+}

@@ -18,9 +18,9 @@
       <span class="material-symbols-outlined">notifications</span>
       <span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full border-2 border-surface-container-lowest"></span>
     </button>
-    <button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary-container hover:bg-surface-container-low transition-colors">
+    <a href="/settings" class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary-container hover:bg-surface-container-low transition-colors">
       <span class="material-symbols-outlined">settings</span>
-    </button>
+    </a>
     <div class="relative group">
       <button class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container overflow-hidden border border-outline-variant cursor-pointer flex items-center justify-center font-label-md font-bold hover:ring-2 hover:ring-primary-container transition-all">
         @initial
@@ -32,6 +32,9 @@
         </div>
         <a href="/profile" class="flex items-center gap-2 px-4 py-2 font-body-md text-body-md text-on-surface-variant hover:bg-surface-container-low transition-colors">
           <span class="material-symbols-outlined text-[18px]">person</span> Profile
+        </a>
+        <a href="/settings" class="flex items-center gap-2 px-4 py-2 font-body-md text-body-md text-on-surface-variant hover:bg-surface-container-low transition-colors">
+          <span class="material-symbols-outlined text-[18px]">settings</span> Impostazioni
         </a>
         <button onclick="SheetAuth.logout()" class="w-full flex items-center gap-2 px-4 py-2 font-body-md text-body-md text-error hover:bg-error-container/20 transition-colors">
           <span class="material-symbols-outlined text-[18px]">logout</span> Logout

@@ -1,0 +1,218 @@
+@page "/exercises"
+@model MusicApp.Web.Pages.Exercises.IndexModel
+@{
+    ViewData["Title"] = "Esercizi - SheetLearning";
+}
+
+<header class="flex items-center justify-between mb-10">
+  <div>
+    <h2 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface mb-2">Esercizi</h2>
+    <p class="font-body-lg text-body-lg text-on-surface-variant">Scegli un esercizio e allena la tua lettura musicale.</p>
+  </div>
+  <a href="/exercises/best-scores" class="p-3 rounded-xl bg-surface-container-lowest border border-outline-variant hover:bg-surface-variant transition-colors text-on-surface-variant flex items-center gap-2 font-label-md text-label-md">
+    <span class="material-symbols-outlined text-[20px]">military_tech</span>
+    <span class="hidden sm:inline">Migliori Punteggi</span>
+  </a>
+</header>
+
+<div id="error-message" class="hidden mb-6 p-4 bg-error-container/30 border border-error/30 rounded-lg text-on-error-container font-body-md text-body-md"></div>
+
+<div id="loading" class="text-center py-16 text-on-surface-variant font-body-md text-body-md">
+  <span class="material-symbols-outlined animate-spin text-[28px] mb-3 block">progress_activity</span>
+  Caricamento esercizi...
+</div>
+
+<div id="exercises-grid" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+</div>
+
+<!-- Difficulty Modal -->
+<div id="diff-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center">
+  <div class="bg-surface-container-lowest rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
+    <h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">Scegli la difficolta</h3>
+    <p id="diff-modal-desc" class="font-body-md text-body-md text-on-surface-variant mb-6">Livello 1 - Base</p>
+    <input type="range" id="diff-slider-modal" min="1" max="20" value="1" class="w-full h-2 bg-surface-variant rounded-full appearance-none cursor-pointer mb-4"
+      oninput="updateDiffLabel(this.value)" />
+    <div class="flex justify-between text-[10px] text-on-surface-variant mb-6">
+      <span>1</span><span>5</span><span>10</span><span>15</span><span>20</span>
+    </div>
+    <div class="flex gap-3">
+      <button onclick="closeDiffModal()" class="flex-1 px-4 py-2.5 rounded-lg border border-outline-variant font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low transition-colors">Annulla</button>
+      <button onclick="startWithDiff()" class="flex-1 px-4 py-2.5 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md hover:opacity-90 transition-opacity">Inizia</button>
+    </div>
+  </div>
+</div>
+
+<!-- Countdown overlay -->
+<div id="countdown-overlay" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center">
+  <span id="countdown-num" class="font-display-lg text-display-lg text-white text-[120px] animate-pulse">3</span>
+</div>
+
+@section Scripts {
+  <script>
+    var chosenLevel = 1;
+    var chosenPage = '/exercises/note-reading';
+
+    var levelDescs = [
+      '1 - Base','2 - +Fa Sol','3 - Scala','4 - +Fa♯','5 - +Do♯ Re♯','6 - Tutti ♯',
+      '7 - 1♯ (G)','8 - 1♭ (F)','9 - 1♯/1♭ alt.','10 - 2♯ (D)','11 - 2♭ (B♭)',
+      '12 - 2alt +♮','13 - 3♯ (A)','14 - 3♭ (E♭)','15 - 3alt +acc','16 - 4♯ chroma',
+      '17 - 4♭ chroma','18 - 4alt chroma','19 - 5alt chroma','20 - Max'
+    ];
+
+    document.addEventListener('DOMContentLoaded', loadExercises);
+
+    function updateDiffLabel(v) {
+      chosenLevel = parseInt(v);
+      document.getElementById('diff-modal-desc').textContent = 'Livello ' + v + ' - ' + (levelDescs[v-1] || '');
+    }
+
+    function openDiffModal(page) {
+      chosenPage = page;
+      chosenLevel = 1;
+      document.getElementById('diff-slider-modal').value = 1;
+      updateDiffLabel(1);
+      document.getElementById('diff-modal').classList.remove('hidden');
+    }
+
+    function closeDiffModal() {
+      document.getElementById('diff-modal').classList.add('hidden');
+    }
+
+    function startWithDiff() {
+      closeDiffModal();
+      var overlay = document.getElementById('countdown-overlay');
+      var num = document.getElementById('countdown-num');
+      overlay.classList.remove('hidden');
+      var count = 3;
+      num.textContent = count;
+      var interval = setInterval(function () {
+        count--;
+        if (count <= 0) {
+          clearInterval(interval);
+          window.location.href = chosenPage + '?level=' + chosenLevel;
+          return;
+        }
+        num.textContent = count;
+      }, 700);
+    }
+
+    async function loadExercises() {
+      var loading = document.getElementById('loading');
+      var grid = document.getElementById('exercises-grid');
+      var errorEl = document.getElementById('error-message');
+
+      try {
+        var headers = {};
+        var token = SheetAuth.getToken();
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+
+        var [typesRes, progressRes] = await Promise.all([
+          fetch('/api/exercise-types', { headers: headers }),
+          fetch('/api/users/me/progress', { headers: headers })
+        ]);
+
+        if (!typesRes.ok || !progressRes.ok) throw new Error('Errore nel caricamento');
+
+        var types = await typesRes.json();
+        var progress = await progressRes.json();
+
+        loading.classList.add('hidden');
+        grid.classList.remove('hidden');
+
+        var progressMap = {};
+        if (progress.eserciziProgress) {
+          progress.eserciziProgress.forEach(function (p) {
+            progressMap[p.exerciseTypeId] = p;
+          });
+        }
+
+        types.forEach(function (t) {
+          grid.appendChild(createExerciseCard(t, progressMap[t.id]));
+        });
+      } catch (err) {
+        loading.classList.add('hidden');
+        errorEl.textContent = err.message;
+        errorEl.classList.remove('hidden');
+      }
+    }
+
+    function createExerciseCard(type, prog) {
+      var card = document.createElement('div');
+      card.className = 'bg-surface-container-lowest border border-outline-variant rounded-xl p-6 hover:shadow-[0_4px_6px_rgba(27,31,59,0.04),0_10px_15px_rgba(27,31,59,0.08)] transition-all group flex flex-col';
+
+      var iconMap = {
+        'Lettura Note': 'music_note',
+        'Lettura Accordi': 'piano',
+        'Ritmo': 'routine'
+      };
+      var colorMap = {
+        'Lettura Note': 'bg-primary-container/10 text-primary-container',
+        'Lettura Accordi': 'bg-secondary-container/20 text-secondary',
+        'Ritmo': 'bg-tertiary-container/20 text-tertiary'
+      };
+
+      var icon = iconMap[type.nome] || 'exercise';
+      var colorClass = colorMap[type.nome] || 'bg-surface-variant text-on-surface-variant';
+
+      var iconDiv = document.createElement('div');
+      iconDiv.className = 'w-14 h-14 rounded-xl ' + colorClass + ' flex items-center justify-center mb-5 group-hover:scale-105 transition-transform';
+      iconDiv.innerHTML = '<span class="material-symbols-outlined text-[28px]">' + icon + '</span>';
+      card.appendChild(iconDiv);
+
+      var title = document.createElement('h3');
+      title.className = 'font-headline-sm text-headline-sm text-on-surface mb-1';
+      title.textContent = type.nome;
+      card.appendChild(title);
+
+      var desc = document.createElement('p');
+      desc.className = 'font-body-md text-body-md text-on-surface-variant mb-5 flex-1';
+      desc.textContent = type.descrizione || 'Allena la tua capacita di lettura musicale con esercizi progressivi.';
+      card.appendChild(desc);
+
+      if (prog) {
+        var totalLevels = prog.livelli ? prog.livelli.length : 0;
+        var completed = prog.livelli ? prog.livelli.filter(function (l) { return l.completato; }).length : 0;
+        var bestScore = prog.punteggioMigliore || 0;
+
+        var statsRow = document.createElement('div');
+        statsRow.className = 'flex gap-4 mb-5';
+
+        var levelStat = document.createElement('div');
+        levelStat.innerHTML = '<div class="font-headline-sm text-headline-sm text-on-surface">' + completed + '/' + totalLevels + '</div><div class="font-label-md text-label-md text-on-surface-variant">Livelli</div>';
+        statsRow.appendChild(levelStat);
+
+        var scoreStat = document.createElement('div');
+        scoreStat.innerHTML = '<div class="font-headline-sm text-headline-sm text-on-surface">' + bestScore + '</div><div class="font-label-md text-label-md text-on-surface-variant">Best Score</div>';
+        statsRow.appendChild(scoreStat);
+
+        // Perfect count
+        if (totalLevels > 0) {
+          var perfectCount = prog.livelli ? prog.livelli.filter(function(l){return l.completato;}).length : 0;
+          var perfectEl = document.createElement('div');
+          perfectEl.innerHTML = '<div class="font-headline-sm text-headline-sm" style="color:#f59e0b">' + perfectCount + '</div><div class="font-label-md text-label-md text-on-surface-variant">100%</div>';
+          statsRow.appendChild(perfectEl);
+        }
+
+        card.appendChild(statsRow);
+
+        if (totalLevels > 0) {
+          var bar = document.createElement('div');
+          bar.className = 'w-full h-2 bg-surface-container rounded-full overflow-hidden mb-4';
+          var fill = document.createElement('div');
+          fill.className = 'h-full bg-primary-container rounded-full transition-all';
+          fill.style.width = Math.round((completed / totalLevels) * 100) + '%';
+          bar.appendChild(fill);
+          card.appendChild(bar);
+        }
+      }
+
+      var btn = document.createElement('button');
+      btn.className = 'w-full bg-primary-container text-on-primary-container font-label-md text-label-md px-5 py-2.5 rounded-lg flex items-center justify-center gap-2 hover:opacity-90 transition-opacity mt-auto';
+      btn.onclick = function () { openDiffModal('/exercises/note-reading'); };
+      btn.innerHTML = 'Inizia <span class="material-symbols-outlined text-[18px]">arrow_forward</span>';
+      card.appendChild(btn);
+
+      return card;
+    }
+  </script>
+}

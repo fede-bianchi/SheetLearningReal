@@ -4,5 +4,6 @@ public record PublicUserDto(
     int Id,
     string Nickname,
     string? Strumento,
-    string? Descrizione
+    string? Descrizione,
+    string Ruolo
 );

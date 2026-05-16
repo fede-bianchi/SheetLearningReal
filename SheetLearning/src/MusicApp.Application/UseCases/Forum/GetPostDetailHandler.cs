@@ -1,6 +1,8 @@
 using MusicApp.Application.Common;
 using MusicApp.Application.DTOs;
+using MusicApp.Application.Helpers;
 using MusicApp.Application.Interfaces;
+using MusicApp.Domain.Entities;
 
 namespace MusicApp.Application.UseCases.Forum;
 
@@ -37,8 +39,8 @@ public class GetPostDetailHandler
             postUserVote = existingVote?.Voto;
         }
 
-        var topLevelComments = await _commentRepository.GetTopLevelByPostAsync(postId);
-        var commentIds = topLevelComments.Select(comment => comment.Id).ToList();
+        var allComments = await _commentRepository.GetAllByPostAsync(postId);
+        var commentIds = allComments.Select(comment => comment.Id).ToList();
 
         var voteCountsByCommentId = commentIds.Count > 0
             ? await _voteRepository.GetCountsBatchAsync("comment", commentIds)
@@ -48,27 +50,23 @@ public class GetPostDetailHandler
             ? await _voteRepository.GetUserVotesBatchAsync(currentUserId.Value, "comment", commentIds)
             : new Dictionary<int, string>();
 
-        var topLevelCommentDtos = topLevelComments
-            .Select(comment =>
-            {
-                var counts = voteCountsByCommentId.TryGetValue(comment.Id, out var item)
-                    ? item
-                    : (Upvotes: 0, Downvotes: 0);
+        CommentDto MapComment(Comment comment, IReadOnlyList<CommentDto> risposte)
+        {
+            var counts = voteCountsByCommentId.TryGetValue(comment.Id, out var item)
+                ? item
+                : (Upvotes: 0, Downvotes: 0);
 
-                userVotesByCommentId.TryGetValue(comment.Id, out var userVote);
+            userVotesByCommentId.TryGetValue(comment.Id, out var userVote);
 
-                return comment.ToCommentDto(
-                    counts.Upvotes,
-                    counts.Downvotes,
-                    userVote,
-                    []);
-            })
-            .ToList();
+            return comment.ToCommentDto(counts.Upvotes, counts.Downvotes, userVote, risposte);
+        }
+
+        var commentTree = CommentTreeBuilder.Build(allComments, MapComment);
 
         return Result<PostDetailDto>.Ok(post.ToPostDetailDto(
             postUpvotes,
             postDownvotes,
             postUserVote,
-            topLevelCommentDtos));
+            commentTree));
     }
 }

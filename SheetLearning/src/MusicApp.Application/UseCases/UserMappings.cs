@@ -44,7 +44,8 @@ internal static class UserMappings
             user.Id,
             user.Nickname,
             user.Strumento,
-            user.Descrizione
+            user.Descrizione,
+            user.Role?.Nome ?? ResolveRoleName(user.RoleId)
         );
     }
 
