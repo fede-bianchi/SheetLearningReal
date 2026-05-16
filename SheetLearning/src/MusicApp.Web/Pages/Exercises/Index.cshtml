@@ -150,6 +150,11 @@
         'Lettura Accordi': 'bg-secondary-container/20 text-secondary',
         'Ritmo': 'bg-tertiary-container/20 text-tertiary'
       };
+      var pageMap = {
+        'Lettura Note': '/exercises/note-reading',
+        'Lettura Accordi': '/exercises/chord-reading',
+        'Ritmo': '/exercises/note-reading'
+      };
 
       var icon = iconMap[type.nome] || 'exercise';
       var colorClass = colorMap[type.nome] || 'bg-surface-variant text-on-surface-variant';
@@ -208,7 +213,8 @@
 
       var btn = document.createElement('button');
       btn.className = 'w-full bg-primary-container text-on-primary-container font-label-md text-label-md px-5 py-2.5 rounded-lg flex items-center justify-center gap-2 hover:opacity-90 transition-opacity mt-auto';
-      btn.onclick = function () { openDiffModal('/exercises/note-reading'); };
+      var targetPage = pageMap[type.nome] || '/exercises/note-reading';
+      btn.onclick = function () { openDiffModal(targetPage); };
       btn.innerHTML = 'Inizia <span class="material-symbols-outlined text-[18px]">arrow_forward</span>';
       card.appendChild(btn);
 

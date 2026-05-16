@@ -151,6 +151,35 @@
       {name:'Fa5#',y:60,   ledger:false, isBlack:true},
     ];
 
+    var NOTE_FREQS = {
+      'Do':261.63,'Do#':277.18,'Re':293.66,'Re#':311.13,'Mi':329.63,'Fa':349.23,
+      'Fa#':369.99,'Sol':392.00,'Sol#':415.30,'La':440.00,'La#':466.16,'Si':493.88,
+      'Do5':523.25,'Do5#':554.37,'Re5':587.33,'Re5#':622.25,'Mi5':659.25,
+      'Fa5':698.46,'Fa5#':739.99
+    };
+    var audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      return audioCtx;
+    }
+    function playNote(noteName) {
+      var freq = NOTE_FREQS[noteName];
+      if (!freq) return;
+      try {
+        var ctx = getAudioCtx();
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.4);
+      } catch(e) {}
+    }
+
     // ── Key signature definitions ──
     var KEY_SIGS = [
       null,
@@ -480,7 +509,12 @@
       var expectedAnswer = getAnswerNoteName(noteObj.name, levelConfig);
       var isCorrect = clickedName && clickedName.toLowerCase() === expectedAnswer.toLowerCase();
 
-      if (isCorrect) { correctCount++; streakCount++;
+      playNote(clickedName);
+      if (!isCorrect) {
+        setTimeout(function(){ playNote(expectedAnswer); }, 300);
+      }
+
+      if (isCorrect) { correctCount++; streakCount++; 
         noteElements[currentIndex].circle.setAttribute('fill','#10b981');
         noteElements[currentIndex].circle.setAttribute('stroke','#10b981');
       } else { streakCount=0;

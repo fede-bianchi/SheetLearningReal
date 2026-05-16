@@ -1,0 +1,502 @@
+@page "/exercises/chord-reading"
+@model MusicApp.Web.Pages.Exercises.ChordsModel
+@{
+    ViewData["Title"] = "Lettura Accordi - SheetLearning";
+}
+
+<div class="max-w-3xl mx-auto flex flex-col gap-4 min-h-[calc(100vh-200px)] pb-6">
+  <header class="flex items-center justify-between">
+    <div class="flex items-center gap-4">
+      <a href="/exercises" class="p-2 rounded-full hover:bg-surface-variant transition-colors text-on-surface-variant">
+        <span class="material-symbols-outlined">arrow_back</span>
+      </a>
+      <h2 class="font-headline-md text-headline-md text-on-surface">Lettura Accordi</h2>
+    </div>
+    <div class="px-3 py-1 rounded-full font-label-md text-label-md bg-primary-container/10 text-primary">
+      Livello <span id="level-num">1</span>
+    </div>
+  </header>
+
+  <div class="flex justify-between items-center gap-4 py-2 border-b border-outline-variant/30">
+    <div class="flex flex-col items-center flex-1">
+      <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Tempo</span>
+      <span id="timer-display" class="font-headline-sm text-headline-sm text-on-surface font-mono">0.0s</span>
+    </div>
+    <div class="w-px h-10 bg-outline-variant/30"></div>
+    <div class="flex flex-col items-center flex-1">
+      <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Streak</span>
+      <span id="streak-display" class="font-headline-sm text-headline-sm text-surface-tint font-mono">0 🔥</span>
+    </div>
+    <div class="w-px h-10 bg-outline-variant/30"></div>
+    <div class="flex flex-col items-center flex-1">
+      <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Accordo</span>
+      <span id="progress-display" class="font-headline-sm text-headline-sm text-on-surface font-mono">1 / 10</span>
+    </div>
+    <div class="w-px h-10 bg-outline-variant/30"></div>
+    <div class="flex flex-col items-center flex-1">
+      <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Score</span>
+      <span id="score-display" class="font-headline-sm text-headline-sm text-on-surface font-mono">0/0</span>
+    </div>
+  </div>
+
+  <div id="completed-overlay" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center">
+    <div class="bg-surface-container-lowest rounded-2xl p-8 max-w-md w-full mx-4 text-center shadow-2xl max-h-[90vh] overflow-y-auto">
+      <span id="comp-icon" class="material-symbols-outlined text-[56px] text-primary mb-3 block">military_tech</span>
+      <h3 id="comp-title" class="font-headline-sm text-headline-sm text-on-surface mb-1">Sessione completata!</h3>
+      <p class="font-body-md text-body-md text-on-surface-variant mb-4">Livello <span id="final-level">1</span></p>
+      <div class="grid grid-cols-2 gap-3 mb-4">
+        <div class="bg-surface-container rounded-lg p-3"><div class="font-headline-sm text-headline-sm text-on-surface" id="final-score">0</div><div class="font-label-md text-label-md text-on-surface-variant">/10</div></div>
+        <div class="bg-surface-container rounded-lg p-3"><div class="font-headline-sm text-headline-sm text-on-surface" id="final-time">0s</div><div class="font-label-md text-label-md text-on-surface-variant">Tempo medio</div></div>
+        <div class="bg-surface-container rounded-lg p-3"><div class="font-headline-sm text-headline-sm text-on-surface" id="final-streak">0</div><div class="font-label-md text-label-md text-on-surface-variant">Max streak</div></div>
+        <div class="bg-surface-container rounded-lg p-3"><div class="font-headline-sm text-headline-sm text-on-surface" id="final-first">0</div><div class="font-label-md text-label-md text-on-surface-variant">1° tentativo</div></div>
+      </div>
+      <div id="worst-chords" class="text-left mb-4"></div>
+      <div class="flex gap-3">
+        <button onclick="location.href='/exercises'" class="flex-1 px-4 py-2.5 rounded-lg border border-outline-variant font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low transition-colors">Esci</button>
+        <button onclick="restartSession()" class="flex-1 px-4 py-2.5 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md hover:opacity-90 transition-opacity">Riprova</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex-1 bg-white border border-[#E0E4F0] rounded-xl flex flex-col relative overflow-hidden shadow-[0px_4px_6px_rgba(27,31,59,0.04)]">
+    <div class="flex-1 flex items-center justify-center p-4 bg-surface-bright relative overflow-hidden" id="staff-area">
+      <svg id="staff-svg" viewBox="0 0 600 240" class="w-full h-full max-w-[600px]">
+        <line x1="60" y1="60" x2="540" y2="60" stroke="#c4c9d4" stroke-width="1"/>
+        <line x1="60" y1="85" x2="540" y2="85" stroke="#c4c9d4" stroke-width="1"/>
+        <line x1="60" y1="110" x2="540" y2="110" stroke="#c4c9d4" stroke-width="1"/>
+        <line x1="60" y1="135" x2="540" y2="135" stroke="#c4c9d4" stroke-width="1"/>
+        <line x1="60" y1="160" x2="540" y2="160" stroke="#c4c9d4" stroke-width="1"/>
+        <text x="70" y="148" font-size="90" font-family="serif" fill="#1B1F3B">𝄞</text>
+        <line x1="150" y1="55" x2="150" y2="165" stroke="#1B1F3B" stroke-width="1.2"/>
+        <g id="chord-layer"></g>
+        <g id="feedback-layer"></g>
+      </svg>
+    </div>
+    <div id="feedback-text" class="hidden text-center py-2 font-body-md text-body-md border-t border-outline-variant/30"></div>
+    <div id="hint-row" class="hidden text-center py-1 font-label-md text-label-md text-on-surface-variant bg-surface-container-low border-t border-outline-variant/30"></div>
+  </div>
+
+  <div id="options-row" class="grid grid-cols-3 gap-3"></div>
+
+  <div id="piano-row" class="h-32 bg-surface-container-low border border-outline-variant rounded-xl p-2 flex justify-center items-end overflow-x-auto hidden">
+    <div id="piano-small" class="relative flex h-full pb-2" style="width:fit-content"></div>
+  </div>
+</div>
+
+@section Scripts {
+  <script>
+    // ── Note positions on treble clef (same as note reading) ──
+    var STAFF_POS = {
+      'Fa5':60,'Mi5':72.5,'Re5':85,'Do5':97.5,'Si':110,'La':122.5,'Sol':135,'Fa':147.5,'Mi':160,'Re':172.5,'Do':185,
+      'Sol_1':47.5
+    };
+    function staffY(noteName) {
+      return STAFF_POS[noteName] || 110;
+    }
+
+    // ── All chords database ──
+    var CHORDS = [
+      // Major triads
+      {id:'DoM',  name:'Do Maggiore',  notes:['Do','Mi','Sol'], type:'M', root:'Do'},
+      {id:'ReM',  name:'Re Maggiore',  notes:['Re','Fa#','La'], type:'M', root:'Re'},
+      {id:'MiM',  name:'Mi Maggiore',  notes:['Mi','Sol#','Si'], type:'M', root:'Mi'},
+      {id:'FaM',  name:'Fa Maggiore',  notes:['Fa','La','Do5'], type:'M', root:'Fa'},
+      {id:'SolM', name:'Sol Maggiore', notes:['Sol','Si','Re5'], type:'M', root:'Sol'},
+      {id:'LaM',  name:'La Maggiore',  notes:['La','Do5#','Mi5'], type:'M', root:'La'},
+      {id:'SiM',  name:'Si Maggiore',  notes:['Si','Re5#','Fa5#'], type:'M', root:'Si'},
+      // Minor triads
+      {id:'Dom',  name:'Do minore',  notes:['Do','Mi♭','Sol'], type:'m', root:'Do'},
+      {id:'Rem',  name:'Re minore',  notes:['Re','Fa','La'], type:'m', root:'Re'},
+      {id:'Mim',  name:'Mi minore',  notes:['Mi','Sol','Si'], type:'m', root:'Mi'},
+      {id:'Fam',  name:'Fa minore',  notes:['Fa','La♭','Do5'], type:'m', root:'Fa'},
+      {id:'Solm', name:'Sol minore', notes:['Sol','Si♭','Re5'], type:'m', root:'Sol'},
+      {id:'Lam',  name:'La minore',  notes:['La','Do5','Mi5'], type:'m', root:'La'},
+      {id:'Sim',  name:'Si minore',  notes:['Si','Re5','Fa5#'], type:'m', root:'Si'},
+      // Diminished
+      {id:'Sidim',name:'Si diminuito',notes:['Si','Re5','Fa5'], type:'dim', root:'Si'},
+      {id:'Do#dim',name:'Do♯ dim',notes:['Do#','Mi','Sol'], type:'dim', root:'Do#'},
+      // Augmented
+      {id:'Do+',  name:'Do Aumentato',notes:['Do','Mi','Sol#'], type:'aug', root:'Do'},
+      {id:'Fa+',  name:'Fa Aumentato',notes:['Fa','La','Do5#'], type:'aug', root:'Fa'},
+      // maj7
+      {id:'DoM7', name:'Do maj7',   notes:['Do','Mi','Sol','Si'], type:'maj7', root:'Do'},
+      {id:'FaM7', name:'Fa maj7',   notes:['Fa','La','Do5','Mi5'], type:'maj7', root:'Fa'},
+      {id:'SolM7',name:'Sol maj7',  notes:['Sol','Si','Re5','Fa5#'], type:'maj7', root:'Sol'},
+      // dom7
+      {id:'Sol7', name:'Sol 7',     notes:['Sol','Si','Re5','Fa5'], type:'dom7', root:'Sol'},
+      {id:'Do7',  name:'Do 7',      notes:['Do','Mi','Sol','Si♭'], type:'dom7', root:'Do'},
+      {id:'Re7',  name:'Re 7',      notes:['Re','Fa#','La','Do5'], type:'dom7', root:'Re'},
+      // Inversions (same notes, different bass = reordered)
+      {id:'DoM_1',name:'Do M 1° riv',notes:['Mi','Sol','Do5'], type:'M', root:'Do', inv:1},
+      {id:'DoM_2',name:'Do M 2° riv',notes:['Sol','Do5','Mi5'], type:'M', root:'Do', inv:2},
+      {id:'FaM_1',name:'Fa M 1° riv',notes:['La','Do5','Fa5'], type:'M', root:'Fa', inv:1},
+      {id:'SolM_1',name:'Sol M 1° riv',notes:['Si','Re5','Sol_1'], type:'M', root:'Sol', inv:1},
+    ];
+
+    // ── Level configs ──
+    function getLevelConfig(lv) {
+      var c = {level:lv, pool:[], hasLabels:false, showInversions:false, timePerChord:10};
+           if(lv<=1){c.pool=['DoM','FaM','SolM']; c.hasLabels=true; c.timePerChord=10;}
+      else if(lv<=2){c.pool=['DoM','FaM','SolM','Lam','Rem','Mim']; c.hasLabels=true; c.timePerChord=9;}
+      else if(lv<=3){c.pool=['DoM','ReM','MiM','FaM','SolM','LaM','SiM','Lam','Rem','Mim','Sidim']; c.hasLabels=true; c.timePerChord=8;}
+      else if(lv<=4){c.pool=['DoM','FaM','SolM']; c.timePerChord=8;}
+      else if(lv<=5){c.pool=['DoM','FaM','SolM','Lam','Rem','Mim']; c.timePerChord=7;}
+      else if(lv<=6){c.pool=['DoM','ReM','MiM','FaM','SolM','LaM','SiM','Dom','Rem','Mim','Fam','Solm','Lam','Sim','Sidim']; c.timePerChord=6;}
+      else if(lv<=7){c.pool=['DoM','ReM','MiM','FaM','SolM','LaM','SiM','Dom','Rem','Mim','Fam','Solm','Lam','Sim','Sidim']; c.timePerChord=6;}
+      else if(lv<=8){c.pool=['DoM','FaM','SolM','Do+','Fa+','Sol+']; c.timePerChord=5.5;}
+      else if(lv<=9){c.pool=['Do#dim','Sidim','Dom','Fam']; c.timePerChord=5.5;}
+      else if(lv<=10){c.pool=['DoM','ReM','MiM','FaM','SolM','LaM','SiM','Dom','Rem','Mim','Fam','Solm','Lam','Sim','Do#dim','Sidim','Do+','Fa+','Sol+']; c.timePerChord=5;}
+      else if(lv<=11){c.pool=['DoM','FaM','SolM','DoM7','FaM7','SolM7']; c.timePerChord=5;}
+      else if(lv<=12){c.pool=['DoM','FaM','SolM','Sol7','Do7','Re7']; c.timePerChord=4.5;}
+      else if(lv<=13){c.pool=['DoM7','FaM7','SolM7','Sol7','Do7','Re7']; c.timePerChord=4.5;}
+      else if(lv<=14){c.pool=['DoM','ReM','MiM','FaM','SolM','LaM','SiM','Dom','Rem','Mim','Fam','Solm','Lam','Sim','DoM7','FaM7','SolM7','Sol7','Do7','Re7']; c.timePerChord=4;}
+      else if(lv<=15){c.pool=['DoM','FaM','SolM','Dom','Fam','Solm','DoM_1','FaM_1','SolM_1']; c.showInversions=true; c.timePerChord=5;}
+      else if(lv<=16){c.pool=['DoM','FaM','SolM','Dom','Fam','Solm','DoM_1','FaM_1','SolM_1','DoM_2']; c.showInversions=true; c.timePerChord=4.5;}
+      else if(lv<=17){c.pool=['DoM','ReM','MiM','FaM','SolM','LaM','Dom','Rem','Mim','Fam','Solm','DoM_1','FaM_1','SolM_1','DoM_2']; c.showInversions=true; c.timePerChord=4;}
+      else if(lv<=18){c.pool=['DoM7','FaM7','SolM7','Sol7','Do7','Re7','DoM_1','FaM_1','SolM_1']; c.showInversions=true; c.timePerChord=4;}
+      else if(lv<=19){c.pool=['DoM','ReM','MiM','FaM','SolM','LaM','SiM','Dom','Rem','Mim','Fam','Solm','Lam','Sim','DoM7','FaM7','SolM7','Sol7','Do7','Re7','DoM_1','FaM_1','SolM_1','DoM_2']; c.showInversions=true; c.timePerChord=3.5;}
+      else            {c.pool=['DoM','ReM','MiM','FaM','SolM','LaM','SiM','Dom','Rem','Mim','Fam','Solm','Lam','Sim','DoM7','FaM7','SolM7','Sol7','Do7','Re7','DoM_1','FaM_1','SolM_1','DoM_2']; c.showInversions=true; c.timePerChord=3;}
+      return c;
+    }
+
+    function getChord(id) { return CHORDS.find(function(c){return c.id===id;}); }
+    function poolChords(ids) { return ids.map(function(id){return getChord(id);}).filter(Boolean); }
+
+    // ── Distractor generator ──
+    function generateDistractors(correct, pool) {
+      var others = pool.filter(function(c){return c.id!==correct.id;});
+      var result = [];
+      // Same root different mode
+      var sameRoot = others.filter(function(c){return c.root===correct.root && c.type!==correct.type;});
+      if(sameRoot.length>0){result.push(sameRoot[0]); sameRoot[0]._used=true;}
+      // Same type fifth apart
+      var sameType = others.filter(function(c){return c.type===correct.type && c.root!==correct.root && !c._used;});
+      if(sameType.length>0){result.push(sameType[Math.floor(Math.random()*sameType.length)]);}
+      // Random
+      var rest = others.filter(function(c){return !c._used && result.indexOf(c)<0;});
+      while(result.length<2 && rest.length>0){
+        var r = rest.splice(Math.floor(Math.random()*rest.length),1)[0];
+        if(result.indexOf(r)<0) result.push(r);
+      }
+      // Fallback
+      while(result.length<2){ result.push(others[Math.floor(Math.random()*others.length)]); }
+      // Cleanup
+      others.forEach(function(c){delete c._used;});
+      return result.slice(0,2);
+    }
+
+    // ── State ──
+    var levelConfig = getLevelConfig(1);
+    var pool = poolChords(levelConfig.pool);
+    var sequence = [];
+    var currentIdx = 0;
+    var totalChords = 10;
+    var firstTryCorrect = 0;
+    var totalCorrect = 0;
+    var streakCount = 0;
+    var maxStreak = 0;
+    var timerStart = 0;
+    var chordTimer = 0;
+    var timerInt = null;
+    var isPaused = false;
+    var isFinished = false;
+    var sessionData = [];
+
+    document.addEventListener('DOMContentLoaded', function () {
+      buildSmallPiano();
+      var sl = @Model.StartLevel;
+      if(sl<1||sl>20) sl=1;
+      applyLevel(sl);
+    });
+
+    function applyLevel(lv) {
+      levelConfig = getLevelConfig(lv);
+      pool = poolChords(levelConfig.pool);
+      document.getElementById('level-num').textContent = lv;
+      currentIdx=0; firstTryCorrect=0; totalCorrect=0;
+      streakCount=0; maxStreak=0; sessionData=[];
+      isFinished=false; isPaused=false;
+      updateStats();
+      document.getElementById('completed-overlay').classList.add('hidden');
+      document.getElementById('feedback-layer').innerHTML='';
+      document.getElementById('feedback-text').classList.add('hidden');
+      document.getElementById('hint-row').classList.add('hidden');
+      generateSequence();
+      showChord();
+    }
+
+    function generateSequence() {
+      sequence = [];
+      for(var i=0;i<totalChords;i++) sequence.push(pool[Math.floor(Math.random()*pool.length)]);
+    }
+
+    function showChord() {
+      if(isFinished||currentIdx>=totalChords) return;
+      var chord = sequence[currentIdx];
+      var layer = document.getElementById('chord-layer');
+      layer.innerHTML = '';
+      document.getElementById('feedback-layer').innerHTML='';
+      document.getElementById('feedback-text').classList.add('hidden');
+      document.getElementById('hint-row').classList.add('hidden');
+
+      // Draw notes
+      chord.notes.forEach(function(noteName){
+        var y = staffY(noteName.replace(/[#♯♭]/g,'').replace(/_\d+/,''));
+        var g = document.createElementNS('http://www.w3.org/2000/svg','g');
+        g.setAttribute('transform','translate(280,'+y+')');
+        var c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+        c.setAttribute('r','7'); c.setAttribute('cx','0'); c.setAttribute('cy','0');
+        c.setAttribute('fill','#1B1F3B');
+        g.appendChild(c);
+        // Ledger lines
+        if(noteName==='Do'){ var l=document.createElementNS('http://www.w3.org/2000/svg','line'); l.setAttribute('x1','-15');l.setAttribute('y1','0');l.setAttribute('x2','15');l.setAttribute('y2','0');l.setAttribute('stroke','#1B1F3B');l.setAttribute('stroke-width','1.2');g.appendChild(l); }
+        if(noteName==='Sol_1'){ var l2=document.createElementNS('http://www.w3.org/2000/svg','line'); l2.setAttribute('x1','-15');l2.setAttribute('y1','0');l2.setAttribute('x2','15');l2.setAttribute('y2','0');l2.setAttribute('stroke','#1B1F3B');l2.setAttribute('stroke-width','1.2');g.appendChild(l2); }
+        // Accidentals
+        if(noteName.indexOf('♯')>=0||noteName.indexOf('#')>=0){ var at=document.createElementNS('http://www.w3.org/2000/svg','text'); at.setAttribute('x','-16');at.setAttribute('y','5');at.setAttribute('font-size','13');at.setAttribute('font-family','serif');at.setAttribute('fill','#1B1F3B');at.textContent='♯';g.appendChild(at); }
+        if(noteName.indexOf('♭')>=0){ var at2=document.createElementNS('http://www.w3.org/2000/svg','text'); at2.setAttribute('x','-16');at2.setAttribute('y','5');at2.setAttribute('font-size','13');at2.setAttribute('font-family','serif');at2.setAttribute('fill','#1B1F3B');at2.textContent='♭';g.appendChild(at2); }
+        layer.appendChild(g);
+      });
+
+      // Labels for levels 1-3
+      if(levelConfig.hasLabels) {
+        var hint = chord.notes.join(' - ');
+        document.getElementById('hint-row').textContent = hint;
+        document.getElementById('hint-row').classList.remove('hidden');
+      }
+
+      // Options
+      renderOptions(chord);
+
+      // Timer
+      chordTimer = 0;
+      timerStart = Date.now();
+      clearInterval(timerInt);
+      timerInt = setInterval(function(){
+        chordTimer = (Date.now()-timerStart)/1000;
+        document.getElementById('timer-display').textContent = chordTimer.toFixed(1)+'s';
+        if(chordTimer >= levelConfig.timePerChord){
+          clearInterval(timerInt);
+          handleAnswer(null, 2);
+        }
+      }, 100);
+    }
+
+    function renderOptions(chord) {
+      var row = document.getElementById('options-row');
+      var distractors = generateDistractors(chord, pool);
+      var opts = [chord].concat(distractors);
+      // Shuffle
+      for(var i=opts.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var tmp=opts[i];opts[i]=opts[j];opts[j]=tmp; }
+
+      row.innerHTML = '';
+      opts.forEach(function(o){
+        var btn = document.createElement('button');
+        btn.className = 'px-4 py-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-body-md text-body-md hover:bg-surface-variant hover:border-primary transition-all font-semibold';
+        btn.textContent = o.name;
+        btn.onclick = function(){ handleAnswer(o, 1); };
+        row.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(answered, attempt) {
+      if(isFinished) return;
+      var chord = sequence[currentIdx];
+      var isCorrect = answered && answered.id === chord.id;
+
+      if(attempt===1 && isCorrect) {
+        firstTryCorrect++;
+        totalCorrect++;
+        streakCount++;
+        if(streakCount>maxStreak) maxStreak=streakCount;
+        clearInterval(timerInt);
+        sessionData.push({chord:chord, firstTry:true, correct:true, time:chordTimer});
+        highlightFeedback(chord, null);
+        setTimeout(nextChord, 600);
+        return;
+      }
+
+      if(attempt===1 && !isCorrect) {
+        streakCount=0;
+        showFeedback(chord, answered);
+        // Disable wrong option, enable 2nd attempt
+        disableWrongOption(answered);
+        return;
+      }
+
+      if(attempt===2) {
+        if(isCorrect) totalCorrect++;
+        clearInterval(timerInt);
+        sessionData.push({chord:chord, firstTry:false, correct:isCorrect, time:chordTimer});
+        if(!isCorrect) showCorrectAnswer(chord);
+        setTimeout(nextChord, isCorrect?600:1200);
+      }
+    }
+
+    function showFeedback(correct, answered) {
+      var layer = document.getElementById('feedback-layer');
+      layer.innerHTML = '';
+      // Find differentiating note
+      var correctNotes = correct.notes.map(function(n){return n.replace(/[#♯♭]/g,'').replace(/_\d+/,'');});
+      var answeredNotes = answered.notes.map(function(n){return n.replace(/[#♯♭]/g,'').replace(/_\d+/,'');});
+      // Highlight different notes
+      correct.notes.forEach(function(noteName, i){
+        var base = noteName.replace(/[#♯♭]/g,'').replace(/_\d+/,'');
+        var y = staffY(base);
+        var isDiff = i >= answeredNotes.length || answeredNotes[i] !== base;
+        if(isDiff && answeredNotes.indexOf(base)<0) {
+          var g = document.createElementNS('http://www.w3.org/2000/svg','g');
+          g.setAttribute('transform','translate(280,'+y+')');
+          var c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+          c.setAttribute('r','9'); c.setAttribute('cx','0'); c.setAttribute('cy','0');
+          c.setAttribute('fill','none'); c.setAttribute('stroke','#ef4444'); c.setAttribute('stroke-width','2.5');
+          c.setAttribute('opacity','0.5');
+          g.appendChild(c);
+          layer.appendChild(g);
+        }
+      });
+
+      var txt = document.getElementById('feedback-text');
+      txt.innerHTML = '<span style="color:#ef4444">✗</span> Non '+answered.name+'. La risposta corretta era <b>'+correct.name+'</b>. Osserva le note evidenziate.';
+      txt.classList.remove('hidden');
+    }
+
+    function showCorrectAnswer(correct) {
+      var layer = document.getElementById('feedback-layer');
+      layer.innerHTML = '';
+      correct.notes.forEach(function(noteName){
+        var base = noteName.replace(/[#♯♭]/g,'').replace(/_\d+/,'');
+        var y = staffY(base);
+        var g = document.createElementNS('http://www.w3.org/2000/svg','g');
+        g.setAttribute('transform','translate(280,'+y+')');
+        var c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+        c.setAttribute('r','9'); c.setAttribute('cx','0'); c.setAttribute('cy','0');
+        c.setAttribute('fill','none'); c.setAttribute('stroke','#10b981'); c.setAttribute('stroke-width','2');
+        g.appendChild(c);
+        layer.appendChild(g);
+      });
+      var txt = document.getElementById('feedback-text');
+      txt.innerHTML = 'La risposta corretta era <b>'+correct.name+'</b>';
+      txt.classList.remove('hidden');
+    }
+
+    function highlightFeedback(correct, answered) {
+      var layer = document.getElementById('feedback-layer');
+      correct.notes.forEach(function(noteName){
+        var base = noteName.replace(/[#♯♭]/g,'').replace(/_\d+/,'');
+        var y = staffY(base);
+        var g = document.createElementNS('http://www.w3.org/2000/svg','g');
+        g.setAttribute('transform','translate(280,'+y+')');
+        var c = document.createElementNS('http://www.w3.org/2000/svg','circle');
+        c.setAttribute('r','9'); c.setAttribute('cx','0'); c.setAttribute('cy','0');
+        c.setAttribute('fill','none'); c.setAttribute('stroke','#10b981'); c.setAttribute('stroke-width','2');
+        c.setAttribute('opacity','0.6');
+        g.appendChild(c);
+        layer.appendChild(g);
+      });
+    }
+
+    function disableWrongOption(answered) {
+      var btns = document.querySelectorAll('#options-row button');
+      btns.forEach(function(b){
+        if(b.textContent === answered.name) {
+          b.disabled = true;
+          b.className = 'px-4 py-3 rounded-lg bg-surface-container border border-outline-variant/30 text-on-surface-variant font-body-md text-body-md opacity-40 line-through';
+          b.onclick = null;
+        }
+      });
+    }
+
+    function nextChord() {
+      currentIdx++;
+      updateStats();
+      if(currentIdx >= totalChords) { finishSession(); return; }
+      showChord();
+    }
+
+    function updateStats() {
+      document.getElementById('progress-display').textContent = Math.min(currentIdx+1,totalChords)+' / '+totalChords;
+      var answered = sessionData.length;
+      document.getElementById('score-display').textContent = totalCorrect+'/'+answered;
+      document.getElementById('streak-display').innerHTML = streakCount + (streakCount>2?' 🔥':'');
+    }
+
+    function finishSession() {
+      isFinished=true; clearInterval(timerInt);
+      var totalTime = sessionData.reduce(function(s,d){return s+d.time;},0);
+      var avgTime = sessionData.length>0?(totalTime/sessionData.length).toFixed(1):'0';
+      document.getElementById('final-score').textContent = totalCorrect;
+      document.getElementById('final-time').textContent = avgTime+'s';
+      document.getElementById('final-streak').textContent = maxStreak;
+      document.getElementById('final-first').textContent = firstTryCorrect;
+      document.getElementById('final-level').textContent = levelConfig.level;
+      document.getElementById('comp-title').textContent = totalCorrect>=8?'Ottimo lavoro!':totalCorrect>=5?'Buona sessione!':'Continua ad allenarti!';
+      document.getElementById('comp-icon').textContent = totalCorrect>=9?'military_tech':'school';
+
+      // Worst chords
+      var worst = document.getElementById('worst-chords');
+      worst.innerHTML = '';
+      var errors = sessionData.filter(function(d){return !d.correct;});
+      if(errors.length>0) {
+        var h4 = document.createElement('h4');
+        h4.className = 'font-label-md text-label-md text-on-surface-variant mb-2';
+        h4.textContent = 'Accordi da rivedere:';
+        worst.appendChild(h4);
+        var map = {};
+        errors.forEach(function(d){ var k=d.chord.id; map[k]=map[k]||{chord:d.chord,count:0}; map[k].count++; });
+        Object.values(map).sort(function(a,b){return b.count-a.count;}).slice(0,3).forEach(function(item){
+          var el = document.createElement('div');
+          el.className = 'flex items-center gap-2 text-[13px] py-1';
+          el.innerHTML = '<span class="text-error font-bold">'+item.chord.name+'</span><span class="text-on-surface-variant">('+item.count+' errori)</span>';
+          worst.appendChild(el);
+        });
+      }
+
+      document.getElementById('completed-overlay').classList.remove('hidden');
+      submitAttempt();
+    }
+
+    function restartSession() {
+      applyLevel(levelConfig);
+    }
+
+    function buildSmallPiano() {
+      var piano = document.getElementById('piano-small');
+      if(!piano) return;
+      var white = ['Do','Re','Mi','Fa','Sol','La','Si','Do5'];
+      var black = {0:'Do#',1:'Re#',3:'Fa#',4:'Sol#',5:'La#'};
+      var ww=34,bw=22,gap=2;
+      var wp=[];
+      white.forEach(function(n,i){
+        var k=document.createElement('div');
+        k.className='piano-key-white relative cursor-pointer flex items-end justify-center pb-1 font-label-md text-[8px] text-on-surface-variant select-none rounded-b';
+        k.style.width=ww+'px';k.style.marginRight=i<white.length-1?gap+'px':'0';k.style.height='100%';
+        k.textContent=n;
+        k.addEventListener('pointerdown',function(e){e.preventDefault();});
+        piano.appendChild(k);
+        wp.push(i===0?0:wp[i-1]+ww+gap);
+      });
+      Object.keys(black).forEach(function(wi){wi=parseInt(wi);
+        var k=document.createElement('div');
+        k.className='piano-key-black absolute cursor-pointer z-10 flex items-end justify-center pb-1 font-label-md text-[7px] text-white select-none rounded-b';
+        k.style.width=bw+'px';k.style.height='55%';k.style.left=(wp[wi]+ww-bw/2)+'px';k.style.top='0';
+        k.textContent=black[wi];
+        k.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();});
+        piano.appendChild(k);
+      });
+    }
+
+    async function submitAttempt() {
+      var total = sessionData.length;
+      if(total===0) return;
+      var correct = sessionData.filter(function(d){return d.correct;}).length;
+      var errors = sessionData.filter(function(d){return !d.correct;}).map(function(d){
+        return {elementType:'accordo',rispostaData:d.chord.name,rispostaCorretta:d.chord.name,posizioneNelPattern:null};
+      });
+      try{
+        var res=await SheetAuth.apiFetch('/api/attempts',{method:'POST',
+          body:JSON.stringify({exerciseTypeId:2,levelId:null,difficolta:levelConfig.level||1,punteggio:correct,
+            tempoRispostaMs:null,exerciseSubtype:null,toleranceWindowMs:null,errori:errors,inputSource:'button'})});
+      }catch(e){}
+    }
+  </script>
+}
