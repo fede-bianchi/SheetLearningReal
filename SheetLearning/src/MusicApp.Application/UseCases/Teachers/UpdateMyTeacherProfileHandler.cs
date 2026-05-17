@@ -19,8 +19,17 @@ public class UpdateMyTeacherProfileHandler
     {
         var profile = await _teacherProfileRepository.GetByUserIdAsync(userId);
         if (profile is null)
-            return Result<TeacherProfileDto>.Fail(
-                ErrorCodes.TeacherProfileNotFound, "Profilo insegnante non trovato.");
+        {
+            profile = await _teacherProfileRepository.CreateAsync(new TeacherProfile
+            {
+                UserId = userId,
+                Bio = null,
+                Specializzazioni = null,
+                VisibileA = "tutti",
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            });
+        }
 
         if (request.Bio is not null)
             profile.Bio = request.Bio;
