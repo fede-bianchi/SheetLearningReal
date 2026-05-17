@@ -5,283 +5,200 @@
     var isTeacher = Model.Role == "Insegnante";
 }
 
-<!-- Header -->
-<header class="mb-10 flex justify-between items-end">
-  <div>
-    <h2 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface mb-2">Bentornato, @Model.Nickname!</h2>
-    <p class="font-body-lg text-body-lg text-on-surface-variant">@(isTeacher ? "Pronto per le tue lezioni di oggi?" : "Pronto per la tua sessione musicale di oggi?")</p>
-  </div>
+<header class="mb-8">
+  <h2 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface mb-2">
+    Bentornato<span id="nickname-display">, @Model.Nickname</span>!
+  </h2>
+  <p class="font-body-lg text-body-lg text-on-surface-variant" id="greeting-sub">
+    @(isTeacher ? "Pronto per le tue lezioni di oggi?" : "Pronto per la tua sessione musicale di oggi?")
+  </p>
 </header>
+
+<div id="loading" class="text-center py-12 text-on-surface-variant">
+  <span class="material-symbols-outlined animate-spin text-[28px] mb-2 block">progress_activity</span>
+  Caricamento dashboard...
+</div>
+
+<div id="error-message" class="hidden mb-6 p-4 bg-error-container/30 border border-error/30 rounded-lg text-on-error-container font-body-md text-body-md"></div>
 
 @if (isTeacher)
 {
-  <!-- TEACHER DASHBOARD -->
-  <!-- KPI Row -->
-  <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter mb-8">
-    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 hover:shadow-[0px_4px_6px_rgba(27,31,59,0.04),0px_10px_15px_rgba(27,31,59,0.08)] transition-shadow">
-      <div class="flex items-center gap-4 mb-4">
-        <div class="w-10 h-10 rounded-lg bg-primary-container/10 flex items-center justify-center text-primary-container">
-          <span class="material-symbols-outlined">calendar_today</span>
-        </div>
-        <h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Lezioni Questa Settimana</h3>
-      </div>
-      <div class="flex items-end gap-2">
-        <span class="font-headline-md text-headline-md text-on-surface">8</span>
-        <span class="font-body-md text-body-md text-outline mb-1">di 12 disponibili</span>
-      </div>
-    </div>
-    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 hover:shadow-[0px_4px_6px_rgba(27,31,59,0.04),0px_10px_15px_rgba(27,31,59,0.08)] transition-shadow">
-      <div class="flex items-center gap-4 mb-4">
-        <div class="w-10 h-10 rounded-lg bg-secondary-container/20 flex items-center justify-center text-secondary">
-          <span class="material-symbols-outlined">groups</span>
-        </div>
-        <h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Studenti Attivi</h3>
-      </div>
-      <div class="flex items-end gap-2">
-        <span class="font-headline-md text-headline-md text-on-surface">12</span>
-        <span class="font-body-md text-body-md text-outline mb-1">+2 questo mese</span>
-      </div>
-    </div>
-    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 hover:shadow-[0px_4px_6px_rgba(27,31,59,0.04),0px_10px_15px_rgba(27,31,59,0.08)] transition-shadow">
-      <div class="flex items-center gap-4 mb-4">
-        <div class="w-10 h-10 rounded-lg bg-surface-variant flex items-center justify-center text-on-surface-variant">
-          <span class="material-symbols-outlined">euro</span>
-        </div>
-        <h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Guadagno Mensile</h3>
-      </div>
-      <div class="flex items-end gap-2">
-        <span class="font-headline-md text-headline-md text-on-surface">1.250&euro;</span>
-        <span class="font-body-md text-body-md text-outline mb-1">+15% vs mese scorso</span>
-      </div>
-    </div>
-  </section>
+  <div id="teacher-content" class="hidden space-y-8">
+    <section id="teacher-kpi" class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6"><div class="flex items-center gap-4 mb-4"><div class="w-10 h-10 rounded-lg bg-primary-container/10 flex items-center justify-center text-primary-container"><span class="material-symbols-outlined">calendar_today</span></div><h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Lezioni Questa Settimana</h3></div><div class="flex items-end gap-2"><span id="kpi-lessons" class="font-headline-md text-headline-md text-on-surface">--</span></div></div>
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6"><div class="flex items-center gap-4 mb-4"><div class="w-10 h-10 rounded-lg bg-secondary-container/20 flex items-center justify-center text-secondary"><span class="material-symbols-outlined">groups</span></div><h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Studenti Attivi</h3></div><div class="flex items-end gap-2"><span id="kpi-students" class="font-headline-md text-headline-md text-on-surface">--</span></div></div>
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6"><div class="flex items-center gap-4 mb-4"><div class="w-10 h-10 rounded-lg bg-surface-variant flex items-center justify-center text-on-surface-variant"><span class="material-symbols-outlined">euro</span></div><h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Guadagno Mensile</h3></div><div class="flex items-end gap-2"><span id="kpi-earnings" class="font-headline-md text-headline-md text-on-surface">--</span></div></div>
+    </section>
 
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter">
-    <!-- Prossime Lezioni -->
-    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
-      <div class="flex justify-between items-center mb-6">
-        <h3 class="font-headline-sm text-headline-sm text-on-surface">Prossime Lezioni</h3>
-        <a href="/lessons" class="font-label-md text-label-md text-primary hover:text-primary-container transition-colors">Vedi tutte</a>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter">
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
+        <div class="flex justify-between items-center mb-6"><h3 class="font-headline-sm text-headline-sm text-on-surface">Prossime Lezioni</h3><a href="/lessons" class="font-label-md text-label-md text-primary hover:text-primary-container transition-colors">Vedi tutte</a></div>
+        <div id="teacher-lessons"><p class="text-on-surface-variant font-body-md text-body-md">Nessuna lezione prenotata.</p></div>
       </div>
-      <ul class="space-y-4">
-        <li class="flex items-center justify-between p-4 rounded-lg hover:bg-surface-container-low transition-colors border border-transparent hover:border-outline-variant">
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-full bg-primary-container/20 flex items-center justify-center">
-              <span class="material-symbols-outlined text-primary">person</span>
-            </div>
-            <div>
-              <h4 class="font-body-lg text-body-lg text-on-surface font-semibold">Alessandro Verdi</h4>
-              <p class="font-body-md text-body-md text-on-surface-variant">Pianoforte - Livello 3</p>
-            </div>
-          </div>
-          <div class="text-right">
-            <div class="font-headline-sm text-headline-sm text-on-surface">Oggi, 15:00</div>
-            <div class="font-label-md text-label-md text-outline">1 ora</div>
-          </div>
-        </li>
-        <li class="flex items-center justify-between p-4 rounded-lg hover:bg-surface-container-low transition-colors border border-transparent hover:border-outline-variant">
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-full bg-secondary-container/20 flex items-center justify-center">
-              <span class="material-symbols-outlined text-secondary">person</span>
-            </div>
-            <div>
-              <h4 class="font-body-lg text-body-lg text-on-surface font-semibold">Chiara Neri</h4>
-              <p class="font-body-md text-body-md text-on-surface-variant">Chitarra - Livello 2</p>
-            </div>
-          </div>
-          <div class="text-right">
-            <div class="font-headline-sm text-headline-sm text-on-surface">Domani, 10:00</div>
-            <div class="font-label-md text-label-md text-outline">45 min</div>
-          </div>
-        </li>
-        <li class="flex items-center justify-between p-4 rounded-lg hover:bg-surface-container-low transition-colors border border-transparent hover:border-outline-variant">
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-full bg-tertiary-container/20 flex items-center justify-center">
-              <span class="material-symbols-outlined text-tertiary">person</span>
-            </div>
-            <div>
-              <h4 class="font-body-lg text-body-lg text-on-surface font-semibold">Marco Esposito</h4>
-              <p class="font-body-md text-body-md text-on-surface-variant">Violino - Livello 4</p>
-            </div>
-          </div>
-          <div class="text-right">
-            <div class="font-headline-sm text-headline-sm text-on-surface">Ven, 16:30</div>
-            <div class="font-label-md text-label-md text-outline">1 ora</div>
-          </div>
-        </li>
-      </ul>
-    </div>
-
-    <!-- I Miei Studenti -->
-    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
-      <div class="flex justify-between items-center mb-6">
-        <h3 class="font-headline-sm text-headline-sm text-on-surface">I Miei Studenti</h3>
-        <a href="#" class="font-label-md text-label-md text-primary hover:text-primary-container transition-colors">Vedi tutti</a>
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
+        <div class="flex justify-between items-center mb-6"><h3 class="font-headline-sm text-headline-sm text-on-surface">I Miei Studenti</h3></div>
+        <div id="teacher-students"><p class="text-on-surface-variant font-body-md text-body-md">Nessuno studente ancora.</p></div>
       </div>
-      <ul class="space-y-4">
-        <li class="flex items-center justify-between p-4 rounded-lg hover:bg-surface-container-low transition-colors">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-label-md font-bold">AV</div>
-            <div>
-              <h4 class="font-body-md text-body-md text-on-surface font-semibold">Alessandro Verdi</h4>
-              <p class="font-label-md text-label-md text-on-surface-variant">Pianoforte - 24 lezioni completate</p>
-            </div>
-          </div>
-          <span class="bg-surface-container text-on-surface-variant font-label-md text-[11px] px-2 py-1 rounded-full">Attivo</span>
-        </li>
-        <li class="flex items-center justify-between p-4 rounded-lg hover:bg-surface-container-low transition-colors">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container font-label-md font-bold">CN</div>
-            <div>
-              <h4 class="font-body-md text-body-md text-on-surface font-semibold">Chiara Neri</h4>
-              <p class="font-label-md text-label-md text-on-surface-variant">Chitarra - 16 lezioni completate</p>
-            </div>
-          </div>
-          <span class="bg-surface-container text-on-surface-variant font-label-md text-[11px] px-2 py-1 rounded-full">Attivo</span>
-        </li>
-        <li class="flex items-center justify-between p-4 rounded-lg hover:bg-surface-container-low transition-colors">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-tertiary-container flex items-center justify-center text-on-tertiary-container font-label-md font-bold">ME</div>
-            <div>
-              <h4 class="font-body-md text-body-md text-on-surface font-semibold">Marco Esposito</h4>
-              <p class="font-label-md text-label-md text-on-surface-variant">Violino - 32 lezioni completate</p>
-            </div>
-          </div>
-          <span class="bg-surface-container text-on-surface-variant font-label-md text-[11px] px-2 py-1 rounded-full">Attivo</span>
-        </li>
-      </ul>
     </div>
   </div>
 }
 else
 {
-  <!-- STUDENT DASHBOARD -->
-  <!-- KPI Row -->
-  <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter mb-8">
-    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 hover:shadow-[0px_4px_6px_rgba(27,31,59,0.04),0px_10px_15px_rgba(27,31,59,0.08)] transition-shadow">
-      <div class="flex items-center gap-4 mb-4">
-        <div class="w-10 h-10 rounded-lg bg-primary-container/10 flex items-center justify-center text-primary-container">
-          <span class="material-symbols-outlined">trending_up</span>
-        </div>
-        <h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Progressione Settimanale</h3>
-      </div>
-      <div class="flex items-end gap-2">
-        <span class="font-headline-md text-headline-md text-on-surface">+15%</span>
-        <span class="font-body-md text-body-md text-outline mb-1">vs last week</span>
-      </div>
-    </div>
-    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 hover:shadow-[0px_4px_6px_rgba(27,31,59,0.04),0px_10px_15px_rgba(27,31,59,0.08)] transition-shadow">
-      <div class="flex items-center gap-4 mb-4">
-        <div class="w-10 h-10 rounded-lg bg-secondary-container/20 flex items-center justify-center text-secondary">
-          <span class="material-symbols-outlined">military_tech</span>
-        </div>
-        <h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Best Score</h3>
-      </div>
-      <div class="flex items-end gap-2">
-        <span class="font-headline-md text-headline-md text-on-surface">98/100</span>
-        <span class="font-body-md text-body-md text-outline mb-1">Solfeggio L3</span>
-      </div>
-    </div>
-    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 hover:shadow-[0px_4px_6px_rgba(27,31,59,0.04),0px_10px_15px_rgba(27,31,59,0.08)] transition-shadow">
-      <div class="flex items-center gap-4 mb-4">
-        <div class="w-10 h-10 rounded-lg bg-surface-variant flex items-center justify-center text-on-surface-variant">
-          <span class="material-symbols-outlined">calendar_today</span>
-        </div>
-        <h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Lezioni Prenotate</h3>
-      </div>
-      <div class="flex items-end gap-2">
-        <span class="font-headline-md text-headline-md text-on-surface">2</span>
-        <span class="font-body-md text-body-md text-outline mb-1">this week</span>
-      </div>
-    </div>
-  </section>
+  <div id="student-content" class="hidden space-y-8">
+    <section id="student-kpi" class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6"><div class="flex items-center gap-4 mb-4"><div class="w-10 h-10 rounded-lg bg-primary-container/10 flex items-center justify-center text-primary-container"><span class="material-symbols-outlined">trending_up</span></div><h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Esercizi Completati</h3></div><div class="flex items-end gap-2"><span id="kpi-completed" class="font-headline-md text-headline-md text-on-surface">--</span></div></div>
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6"><div class="flex items-center gap-4 mb-4"><div class="w-10 h-10 rounded-lg bg-secondary-container/20 flex items-center justify-center text-secondary"><span class="material-symbols-outlined">military_tech</span></div><h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Best Score</h3></div><div class="flex items-end gap-2"><span id="kpi-best" class="font-headline-md text-headline-md text-on-surface">--</span></div></div>
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6"><div class="flex items-center gap-4 mb-4"><div class="w-10 h-10 rounded-lg bg-surface-variant flex items-center justify-center text-on-surface-variant"><span class="material-symbols-outlined">calendar_today</span></div><h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Ultimo Allenamento</h3></div><div class="flex items-end gap-2"><span id="kpi-last" class="font-headline-sm text-headline-sm text-on-surface">--</span></div></div>
+    </section>
 
-  <!-- Bento Grid Layout for Main Content -->
-  <section class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
-    <!-- Next Exercise (Spans 2 columns) -->
-    <div class="lg:col-span-2 bg-primary-container text-on-primary-container rounded-xl p-8 relative overflow-hidden group">
-      <div class="absolute -right-20 -top-20 w-64 h-64 bg-white/10 rounded-full blur-3xl group-hover:bg-white/20 transition-all duration-500"></div>
-      <div class="relative z-10">
-        <div class="inline-block px-3 py-1 rounded-full bg-white/20 font-label-md text-label-md text-white mb-6">Consigliato per te</div>
-        <h3 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-primary mb-4">Suggerimento: Lettura Note</h3>
-        <p class="font-body-lg text-body-lg text-primary-fixed mb-8 max-w-md">Livello 4 - Affina la tua lettura a prima vista con spartiti di media difficolta. Concentrati sul ritmo.</p>
-        <a href="/exercises/note-reading" class="inline-flex bg-white text-primary-container px-8 py-3 rounded-lg font-label-md text-label-md hover:bg-surface-container-lowest transition-colors items-center gap-2 shadow-sm">
-          <span class="material-symbols-outlined">play_arrow</span>
-          Avvia Esercizio
-        </a>
-      </div>
-    </div>
-
-    <!-- Quick Stats (1 column) -->
-    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col">
-      <h3 class="font-headline-sm text-headline-sm text-on-surface mb-6">Statistiche Rapide</h3>
-      <div class="flex-1 flex flex-col justify-center relative">
-        <div class="w-full h-40 flex items-end justify-between gap-2 border-b border-outline-variant/30 pb-2">
-          <div class="w-full bg-primary-container/20 rounded-t-sm h-[40%] hover:bg-primary-container/40 transition-colors"></div>
-          <div class="w-full bg-primary-container/40 rounded-t-sm h-[60%] hover:bg-primary-container/60 transition-colors"></div>
-          <div class="w-full bg-primary-container/60 rounded-t-sm h-[30%] hover:bg-primary-container/80 transition-colors"></div>
-          <div class="w-full bg-primary-container/80 rounded-t-sm h-[80%] hover:bg-primary-container transition-colors"></div>
-          <div class="w-full bg-primary-container rounded-t-sm h-[100%] shadow-[0_0_8px_rgba(108,92,231,0.4)]"></div>
-        </div>
-        <div class="flex justify-between mt-2 font-label-md text-label-md text-outline">
-          <span>L</span><span>M</span><span>M</span><span>G</span><span>V</span>
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+      <div id="suggested-card" class="lg:col-span-2 bg-primary-container text-on-primary-container rounded-xl p-8 relative overflow-hidden">
+        <div class="absolute -right-20 -top-20 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+        <div class="relative z-10">
+          <div class="inline-block px-3 py-1 rounded-full bg-white/20 font-label-md text-label-md text-white mb-6">Consigliato per te</div>
+          <h3 id="suggested-title" class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-primary mb-4">--</h3>
+          <p id="suggested-desc" class="font-body-lg text-body-lg text-primary-fixed mb-8 max-w-md">--</p>
+          <a id="suggested-link" href="/exercises" class="inline-flex bg-white text-primary-container px-8 py-3 rounded-lg font-label-md text-label-md hover:bg-surface-container-lowest transition-colors items-center gap-2 shadow-sm">
+            <span class="material-symbols-outlined">play_arrow</span> Avvia Esercizio
+          </a>
         </div>
       </div>
-    </div>
 
-    <!-- Recent Activity (Full width below) -->
-    <div class="lg:col-span-3 bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
-      <div class="flex justify-between items-center mb-6">
-        <h3 class="font-headline-sm text-headline-sm text-on-surface">Attivita Recente</h3>
-        <a class="font-label-md text-label-md text-primary hover:text-primary-container transition-colors" href="#">Vedi tutto</a>
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col">
+        <h3 class="font-headline-sm text-headline-sm text-on-surface mb-4">Statistiche Rapide</h3>
+        <div id="quick-stats-chart" class="flex-1 flex flex-col justify-center">
+          <div class="w-full h-40 flex items-end justify-between gap-2 border-b border-outline-variant/30 pb-2">
+            <div class="w-full rounded-t-sm h-[10%] bg-primary-container/20"></div><div class="w-full rounded-t-sm h-[10%] bg-primary-container/20"></div><div class="w-full rounded-t-sm h-[10%] bg-primary-container/20"></div><div class="w-full rounded-t-sm h-[10%] bg-primary-container/20"></div><div class="w-full rounded-t-sm h-[10%] bg-primary-container/20"></div>
+          </div>
+          <div class="flex justify-between mt-2 font-label-md text-label-md text-outline"><span>L</span><span>M</span><span>M</span><span>G</span><span>V</span></div>
+        </div>
       </div>
-      <ul class="space-y-4">
-        <li class="flex items-center justify-between p-4 rounded-lg hover:bg-surface-container-low transition-colors border border-transparent hover:border-outline-variant">
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-lg bg-surface-variant flex items-center justify-center text-on-surface-variant">
-              <span class="material-symbols-outlined">piano</span>
-            </div>
-            <div>
-              <h4 class="font-body-lg text-body-lg text-on-surface font-semibold">Scale Maggiori</h4>
-              <p class="font-body-md text-body-md text-on-surface-variant">Tecnica - Livello 3</p>
-            </div>
-          </div>
-          <div class="text-right">
-            <div class="font-headline-sm text-headline-sm text-on-surface">92/100</div>
-            <div class="font-label-md text-label-md text-outline">Oggi, 10:30</div>
-          </div>
-        </li>
-        <li class="flex items-center justify-between p-4 rounded-lg hover:bg-surface-container-low transition-colors border border-transparent hover:border-outline-variant">
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-lg bg-surface-variant flex items-center justify-center text-on-surface-variant">
-              <span class="material-symbols-outlined">hearing</span>
-            </div>
-            <div>
-              <h4 class="font-body-lg text-body-lg text-on-surface font-semibold">Dettato Melodico</h4>
-              <p class="font-body-md text-body-md text-on-surface-variant">Ear Training - Livello 2</p>
-            </div>
-          </div>
-          <div class="text-right">
-            <div class="font-headline-sm text-headline-sm text-on-surface">85/100</div>
-            <div class="font-label-md text-label-md text-outline">Ieri, 15:45</div>
-          </div>
-        </li>
-        <li class="flex items-center justify-between p-4 rounded-lg hover:bg-surface-container-low transition-colors border border-transparent hover:border-outline-variant">
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-lg bg-surface-variant flex items-center justify-center text-on-surface-variant">
-              <span class="material-symbols-outlined">history_edu</span>
-            </div>
-            <div>
-              <h4 class="font-body-lg text-body-lg text-on-surface font-semibold">Teoria Musicale Base</h4>
-              <p class="font-body-md text-body-md text-on-surface-variant">Teoria - Livello 1</p>
-            </div>
-          </div>
-          <div class="text-right">
-            <div class="font-headline-sm text-headline-sm text-on-surface">100/100</div>
-            <div class="font-label-md text-label-md text-outline">2 giorni fa</div>
-          </div>
-        </li>
-      </ul>
-    </div>
-  </section>
+
+      <div class="lg:col-span-3 bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
+        <div class="flex justify-between items-center mb-6"><h3 class="font-headline-sm text-headline-sm text-on-surface">Attivita Recente</h3></div>
+        <div id="recent-activity"><p class="text-on-surface-variant font-body-md text-body-md">Nessuna attivita recente. Inizia un esercizio!</p></div>
+      </div>
+    </section>
+  </div>
+}
+
+@section Scripts {
+<script>
+  var isTeacher = @(isTeacher ? "true" : "false");
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var user = SheetAuth.getUser();
+    if (user && user.nickname) {
+      document.getElementById('nickname-display').textContent = ', ' + user.nickname;
+    }
+    if (isTeacher) loadTeacherDashboard();
+    else loadStudentDashboard();
+  });
+
+  function timeAgo(d) { if(!d)return''; var n=new Date(),t=new Date(d),s=Math.floor((n-t)/1000); if(s<60)return'ora'; if(s<3600)return Math.floor(s/60)+' min fa'; if(s<86400)return Math.floor(s/3600)+' ore fa'; if(s<604800)return Math.floor(s/86400)+' gg fa'; return t.toLocaleDateString('it-IT'); }
+
+  async function loadStudentDashboard() {
+    var loading=document.getElementById('loading'),content=document.getElementById('student-content'),errorEl=document.getElementById('error-message');
+    try {
+      var headers={}; var token=SheetAuth.getToken(); if(token)headers['Authorization']='Bearer '+token;
+      var [progRes,scoreRes,attRes]=await Promise.all([
+        fetch('/api/users/me/progress',{headers:headers}),
+        fetch('/api/users/me/best-scores',{headers:headers}),
+        fetch('/api/users/me/attempts',{headers:headers})
+      ]);
+      if(!progRes.ok&&!scoreRes.ok)throw new Error('Errore nel caricamento');
+      var progress=progRes.ok?await progRes.json():null;
+      var bestScores=scoreRes.ok?await scoreRes.json():null;
+      var attempts=attRes.ok?await attRes.json():null;
+
+      loading.classList.add('hidden');content.classList.remove('hidden');
+
+      // KPI
+      var completed=0,total=0;
+      if(progress&&progress.eserciziProgress){progress.eserciziProgress.forEach(function(p){if(p.livelli)p.livelli.forEach(function(l){total++;if(l.completato)completed++;});});}
+      document.getElementById('kpi-completed').textContent=completed+'/'+total;
+
+      var bestNum=0,bestName='';
+      if(bestScores&&bestScores.length>0){bestScores.forEach(function(b){if(b.punteggioMigliore>bestNum){bestNum=b.punteggioMigliore;bestName=b.nomeEsercizio;}});}
+      document.getElementById('kpi-best').textContent=bestNum>0?bestNum+' - '+bestName:'--';
+
+      if(attempts&&attempts.length>0){document.getElementById('kpi-last').textContent=timeAgo(attempts[0].createdAt);}
+      else{document.getElementById('kpi-last').textContent='Mai';}
+
+      // Suggested exercise
+      var suggest={name:'Lettura Note',desc:'Inizia con gli esercizi base di lettura delle note sul pentagramma.',link:'/exercises/note-reading'};
+      if(progress&&progress.eserciziProgress){progress.eserciziProgress.forEach(function(p){if(p.livelli)p.livelli.forEach(function(l){if(l.sbloccato&&!l.completato&&!suggest.found){suggest.name=p.nomeEsercizio+' Lv'+l.numeroLivello;suggest.desc=l.descrizione||'Livello successivo da completare';suggest.link='/exercises/'+(p.exerciseTypeId===1?'note-reading':p.exerciseTypeId===2?'chord-reading':'rhythm');suggest.found=true;}});});}
+      document.getElementById('suggested-title').textContent='Suggerimento: '+suggest.name;
+      document.getElementById('suggested-desc').textContent=suggest.desc;
+      document.getElementById('suggested-link').href=suggest.link;
+
+      // Quick stats chart
+      if(attempts&&attempts.length>0){
+        var weekDays={};for(var i=0;i<5;i++){var d=new Date();d.setDate(d.getDate()-(4-i));weekDays[d.toDateString()]=i;}
+        var bars=[0,0,0,0,0];
+        attempts.forEach(function(a){var dy=new Date(a.createdAt).toDateString();if(weekDays[dy]!==undefined)bars[weekDays[dy]]++;});
+        var max=Math.max.apply(null,bars)||1;
+        var container=document.querySelector('#quick-stats-chart .w-full.h-40');
+        var children=container.querySelectorAll('.w-full');
+        children.forEach(function(c,i){c.style.height=Math.max(10,Math.round(bars[i]/max*100))+'%';c.style.backgroundColor=i===4?'var(--color-primary-container)':'rgba(108,92,231,'+(0.1+(i+1)*0.15)+')';});
+      }
+
+      // Recent activity
+      if(attempts&&attempts.length>0){
+        var list=document.createElement('div');list.className='space-y-3';
+        attempts.slice(0,5).forEach(function(a){
+          var iconMap={1:'music_note',2:'piano',3:'routine'};
+          var el=document.createElement('div');el.className='flex items-center justify-between p-3 rounded-lg hover:bg-surface-container-low transition-colors';
+          el.innerHTML='<div class="flex items-center gap-3"><div class="w-10 h-10 rounded-lg bg-surface-variant flex items-center justify-center text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">'+(iconMap[a.exerciseTypeId]||'exercise')+'</span></div><div><div class="font-body-md text-body-md text-on-surface font-semibold">'+a.nomeEsercizio+(a.difficolta?' Lv'+a.difficolta:'')+'</div><div class="font-label-md text-label-md text-on-surface-variant">'+timeAgo(a.createdAt)+'</div></div></div><div class="font-headline-sm text-headline-sm text-on-surface">'+a.punteggio+'</div>';
+          list.appendChild(el);
+        });
+        document.getElementById('recent-activity').innerHTML='';document.getElementById('recent-activity').appendChild(list);
+      }
+    } catch(err) { loading.classList.add('hidden');errorEl.textContent=err.message;errorEl.classList.remove('hidden'); }
+  }
+
+  async function loadTeacherDashboard() {
+    var loading=document.getElementById('loading'),content=document.getElementById('teacher-content'),errorEl=document.getElementById('error-message');
+    try {
+      var headers={};var token=SheetAuth.getToken();if(token)headers['Authorization']='Bearer '+token;
+      var [studentsRes,slotsRes,bookingsRes]=await Promise.all([
+        fetch('/api/teachers/me/students',{headers:headers}),
+        fetch('/api/teachers/me/slots',{headers:headers}),
+        fetch('/api/bookings',{headers:headers})
+      ]);
+      var students=studentsRes.ok?await studentsRes.json():[];
+      var bookings=bookingsRes.ok?await bookingsRes.json():[];
+
+      loading.classList.add('hidden');content.classList.remove('hidden');
+
+      document.getElementById('kpi-students').textContent=students.length;
+      var confirmed=bookings.filter(function(b){return b.stato==='Confermato';});
+      document.getElementById('kpi-lessons').textContent=confirmed.length;
+      document.getElementById('kpi-earnings').textContent=(confirmed.length*20).toFixed(0)+'€';
+
+      // Prossime lezioni
+      if(confirmed.length>0){
+        var list=document.createElement('div');list.className='space-y-3';
+        confirmed.slice(0,3).forEach(function(b){
+          var el=document.createElement('div');el.className='flex items-center justify-between p-3 rounded-lg hover:bg-surface-container-low transition-colors border border-transparent hover:border-outline-variant';
+          var d=new Date(b.dataOraInizio);
+          el.innerHTML='<div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full bg-primary-container/20 flex items-center justify-center"><span class="material-symbols-outlined text-primary">person</span></div><div><div class="font-body-md text-body-md text-on-surface font-semibold">'+b.studentNickname+'</div></div></div><div class="text-right"><div class="font-label-md text-label-md text-on-surface">'+d.toLocaleDateString('it-IT')+', '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'</div></div>';
+          list.appendChild(el);
+        });
+        document.getElementById('teacher-lessons').innerHTML='';document.getElementById('teacher-lessons').appendChild(list);
+      }
+
+      // I miei studenti
+      if(students.length>0){
+        var sList=document.createElement('div');sList.className='space-y-3';
+        students.slice(0,5).forEach(function(s){
+          var el=document.createElement('div');el.className='flex items-center justify-between p-3 rounded-lg hover:bg-surface-container-low transition-colors';
+          el.innerHTML='<div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-label-md font-bold">'+s.nickname.charAt(0).toUpperCase()+'</div><div><div class="font-body-md text-body-md text-on-surface font-semibold">'+s.nickname+'</div><div class="font-label-md text-label-md text-on-surface-variant">'+(s.strumento||'')+'</div></div></div>';
+          sList.appendChild(el);
+        });
+        document.getElementById('teacher-students').innerHTML='';document.getElementById('teacher-students').appendChild(sList);
+      }
+    } catch(err) { loading.classList.add('hidden');errorEl.textContent=err.message;errorEl.classList.remove('hidden'); }
+  }
+</script>
 }

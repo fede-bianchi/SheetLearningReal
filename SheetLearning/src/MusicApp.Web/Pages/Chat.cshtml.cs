@@ -6,7 +6,10 @@ namespace MusicApp.Web.Pages;
 [Authorize]
 public class ChatModel : PageModel
 {
+    public string Role { get; set; } = "";
+
     public void OnGet()
     {
+        Role = User.FindFirst("role")?.Value ?? "";
     }
 }

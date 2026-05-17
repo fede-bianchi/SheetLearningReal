@@ -1,0 +1,499 @@
+@page
+@model TeachersModel
+@{
+    ViewData["Title"] = "Insegnanti - SheetLearning";
+    var isTeacher = Model.Role == "Insegnante";
+}
+
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+  <div>
+    <h2 class="font-display-lg text-display-lg text-on-surface mb-2">Insegnanti</h2>
+    <p class="font-body-lg text-body-lg text-on-surface-variant">Scegli il tuo insegnante e prenota una lezione.</p>
+  </div>
+</div>
+
+<div class="flex items-center gap-2 mb-8 overflow-x-auto pb-2 scrollbar-hide" id="filter-bar">
+  <button data-filter="" class="px-5 py-2 rounded-full font-label-md text-label-md bg-secondary-container text-on-secondary-container border border-transparent shadow-sm filter-btn">
+    Tutti
+  </button>
+  <button data-filter="principiante" class="px-5 py-2 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors whitespace-nowrap filter-btn">
+    Principiante
+  </button>
+  <button data-filter="intermedio" class="px-5 py-2 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors whitespace-nowrap filter-btn">
+    Intermedio
+  </button>
+  <button data-filter="avanzato" class="px-5 py-2 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors whitespace-nowrap filter-btn">
+    Avanzato
+  </button>
+</div>
+
+<div id="loading" class="text-center py-12 text-on-surface-variant">
+  <span class="material-symbols-outlined animate-spin text-[28px] mb-2 block">progress_activity</span>
+  Caricamento insegnanti...
+</div>
+
+<div id="error-message" class="hidden mb-6 p-4 bg-error-container/30 border border-error/30 rounded-lg text-on-error-container font-body-md text-body-md"></div>
+
+<div id="teachers-grid" class="hidden grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+
+<div id="empty-message" class="hidden text-center py-12 text-on-surface-variant">
+  <span class="material-symbols-outlined text-[48px] mb-3 block text-outline-variant">person_off</span>
+  <p class="font-body-lg text-body-lg">Nessun insegnante disponibile</p>
+  <p class="font-body-md text-body-md mt-1">Prova a cambiare il filtro o torna piu tardi.</p>
+</div>
+
+<div id="teacher-detail" class="hidden bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-[0_10px_15px_rgba(27,31,59,0.08)]">
+  <div class="p-6 md:p-8">
+    <div class="flex items-start justify-between mb-6">
+      <div class="flex items-center gap-4">
+        <div id="detail-avatar" class="w-14 h-14 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-headline-md text-headline-md"></div>
+        <div>
+          <h3 id="detail-name" class="font-headline-sm text-headline-sm text-on-surface"></h3>
+          <p id="detail-instrument" class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1 mt-1">
+            <span class="material-symbols-outlined text-[14px]">piano</span>
+            <span></span>
+          </p>
+        </div>
+      </div>
+      <button id="btn-close-detail" class="w-10 h-10 rounded-full bg-surface-container-low hover:bg-surface-container-lowest flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors border border-outline-variant">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <div id="detail-bio" class="font-body-md text-body-md text-on-surface-variant mb-4 leading-relaxed hidden"></div>
+
+    <div class="flex flex-wrap items-center gap-3 mb-6">
+      <div id="detail-specializations" class="hidden flex items-center gap-1.5 bg-surface-variant rounded-full px-3 py-1 font-label-md text-label-md text-on-surface-variant">
+        <span class="material-symbols-outlined text-[14px]">star</span>
+        <span></span>
+      </div>
+      <div id="detail-categories" class="flex items-center gap-2 flex-wrap"></div>
+    </div>
+
+    <div class="border-t border-outline-variant pt-6">
+      <h4 class="font-headline-sm text-headline-sm text-on-surface mb-4">Slot disponibili</h4>
+      <div id="slots-loading" class="text-center py-4 text-on-surface-variant">
+        <span class="material-symbols-outlined animate-spin text-[20px] mb-1 block">progress_activity</span>
+        Caricamento slot...
+      </div>
+      <div id="slots-error" class="hidden text-center py-4 text-error font-body-md text-body-md"></div>
+      <div id="slots-empty" class="hidden text-center py-4 text-on-surface-variant font-body-md text-body-md">
+        Nessuno slot disponibile per questo insegnante.
+      </div>
+      <div id="slots-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+    </div>
+
+    <div id="booking-form" class="hidden border-t border-outline-variant pt-6 mt-6">
+      <h4 class="font-headline-sm text-headline-sm text-on-surface mb-4">Prenota lezione</h4>
+      <div id="selected-slot-info" class="bg-surface-container-low rounded-lg p-4 mb-4 border border-outline-variant/50">
+        <div class="flex items-center gap-2 text-on-surface mb-2">
+          <span class="material-symbols-outlined text-primary-container text-[20px]">calendar_month</span>
+          <span class="font-body-lg text-body-lg" id="selected-date"></span>
+        </div>
+        <div class="flex items-center gap-2 text-on-surface-variant">
+          <span class="material-symbols-outlined text-[20px]">schedule</span>
+          <span class="font-body-md text-body-md" id="selected-time"></span>
+        </div>
+      </div>
+      <div class="mb-4">
+        <label class="block font-label-md text-label-md text-on-surface mb-2">Nota per l'insegnante (opzionale)</label>
+        <textarea id="booking-note" rows="2" class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg p-3 font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary-container focus:outline-none resize-none" placeholder="Es. Vorrei concentrarmi sugli accordi..."></textarea>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="btn-book" class="bg-primary-container text-on-primary-container hover:bg-primary-container/80 font-label-md text-label-md px-6 py-3 rounded-full flex items-center gap-2 shadow-sm hover:shadow-md transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed">
+          <span class="material-symbols-outlined text-[18px]">event_available</span>
+          Conferma Prenotazione
+        </button>
+        <button id="btn-cancel-booking" class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors">
+          Annulla
+        </button>
+      </div>
+      <div id="booking-error" class="hidden mt-4 p-3 bg-error-container/20 border border-error/20 rounded-lg text-on-error-container font-label-md text-label-md"></div>
+    </div>
+  </div>
+</div>
+
+<div id="booking-success" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+  <div class="bg-surface-container-lowest rounded-2xl p-8 max-w-md mx-4 text-center shadow-2xl border border-outline-variant">
+    <div class="w-16 h-16 rounded-full bg-primary-container/20 flex items-center justify-center mx-auto mb-4">
+      <span class="material-symbols-outlined text-[32px] text-primary">check_circle</span>
+    </div>
+    <h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">Prenotazione inviata!</h3>
+    <p class="font-body-md text-body-md text-on-surface-variant mb-6">La tua richiesta e stata inviata all'insegnante. Riceverai una notifica quando verra confermata.</p>
+    <div class="flex gap-3 justify-center">
+      <a href="/lessons" class="bg-primary-container text-on-primary-container font-label-md text-label-md px-6 py-3 rounded-full hover:shadow-md transition-shadow">
+        Vai alle mie lezioni
+      </a>
+      <button id="btn-close-success" class="bg-surface-container-low text-on-surface-variant font-label-md text-label-md px-6 py-3 rounded-full border border-outline-variant hover:bg-surface-container-lowest transition-colors">
+        Chiudi
+      </button>
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+<script>
+  var currentRole = '@Model.Role';
+
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!SheetAuth.isAuthenticated()) {
+      SheetAuth.redirectToLogin();
+      return;
+    }
+    loadTeachers('');
+
+    document.getElementById('btn-close-detail').addEventListener('click', closeDetail);
+    document.getElementById('btn-close-success').addEventListener('click', closeSuccess);
+    document.getElementById('btn-cancel-booking').addEventListener('click', cancelBookingForm);
+
+    document.querySelectorAll('#filter-bar .filter-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('#filter-bar .filter-btn').forEach(function (b) {
+          b.className = b.className.replace('bg-secondary-container text-on-secondary-container border border-transparent shadow-sm', 'bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors whitespace-nowrap');
+        });
+        btn.className = 'px-5 py-2 rounded-full font-label-md text-label-md bg-secondary-container text-on-secondary-container border border-transparent shadow-sm filter-btn';
+        var filter = btn.getAttribute('data-filter');
+        closeDetail();
+        loadTeachers(filter);
+      });
+    });
+  });
+
+  function loadTeachers(filter) {
+    var loading = document.getElementById('loading');
+    var grid = document.getElementById('teachers-grid');
+    var empty = document.getElementById('empty-message');
+    var error = document.getElementById('error-message');
+
+    loading.classList.remove('hidden');
+    grid.classList.add('hidden');
+    empty.classList.add('hidden');
+    error.classList.add('hidden');
+    closeDetail();
+
+    var url = '/api/teachers';
+    if (filter) url += '?FiltroCategoria=' + encodeURIComponent(filter);
+
+    var headers = {};
+    var token = SheetAuth.getToken();
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+
+    fetch(url, { headers: headers })
+      .then(function (res) {
+        if (!res.ok) throw new Error('Errore nel caricamento degli insegnanti');
+        return res.json();
+      })
+      .then(function (data) {
+        loading.classList.add('hidden');
+        if (!data || data.length === 0) {
+          empty.classList.remove('hidden');
+          return;
+        }
+        teachers = data;
+        renderTeacherCards(data);
+        grid.classList.remove('hidden');
+      })
+      .catch(function (err) {
+        loading.classList.add('hidden');
+        error.textContent = err.message;
+        error.classList.remove('hidden');
+      });
+  }
+
+  function renderTeacherCards(teachers) {
+    var grid = document.getElementById('teachers-grid');
+    grid.innerHTML = '';
+
+    teachers.forEach(function (t) {
+      var initials = (t.nickname || '?').charAt(0).toUpperCase();
+      var instrument = t.strumento || 'Strumento non specificato';
+      var bio = t.bio || '';
+      var specializations = t.specializzazioni || '';
+      var categories = t.categorie || [];
+
+      var catBadges = categories.map(function (c) {
+        var colorClass = c === 'principiante' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+                       : c === 'intermedio' ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
+                       : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300';
+        return '<span class="' + colorClass + ' font-label-md text-label-md px-2 py-0.5 rounded-full text-[10px] capitalize">' + c + '</span>';
+      }).join('');
+
+      var card = document.createElement('div');
+      card.className = 'bg-surface-container-lowest rounded-xl border border-outline-variant p-6 hover:shadow-[0_10px_15px_rgba(27,31,59,0.08)] transition-all duration-200 cursor-pointer relative group';
+      card.setAttribute('data-teacher-id', t.id);
+      card.innerHTML =
+        '<div class="absolute top-0 left-0 w-1 h-full bg-primary-container rounded-l-xl"></div>' +
+        '<div class="flex items-center gap-4 mb-4">' +
+          '<div class="w-12 h-12 rounded-full bg-primary-container/20 flex items-center justify-center text-primary-container font-headline-sm text-headline-sm">' + initials + '</div>' +
+          '<div class="min-w-0 flex-1">' +
+            '<h3 class="font-headline-sm text-headline-sm text-on-surface truncate">' + escapeHtml(t.nickname) + '</h3>' +
+            '<p class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1 mt-0.5 truncate">' +
+              '<span class="material-symbols-outlined text-[14px]">' + getInstrumentIcon(instrument) + '</span>' +
+              escapeHtml(instrument) +
+            '</p>' +
+          '</div>' +
+        '</div>' +
+        (bio ? '<p class="font-body-md text-body-md text-on-surface-variant mb-4 line-clamp-2 leading-relaxed">' + escapeHtml(bio) + '</p>' : '') +
+        (specializations ? '<div class="flex items-center gap-1.5 mb-4 font-label-md text-label-md text-on-surface-variant"><span class="material-symbols-outlined text-[14px] text-primary-container">star</span>' + escapeHtml(specializations) + '</div>' : '') +
+        '<div class="flex items-center gap-2 flex-wrap">' + catBadges + '</div>';
+
+      card.addEventListener('click', function () { selectTeacher(t.id, t); });
+      grid.appendChild(card);
+    });
+  }
+
+  function selectTeacher(teacherId, teacher) {
+    document.querySelectorAll('#teachers-grid [data-teacher-id]').forEach(function (c) {
+      c.classList.remove('ring-2', 'ring-primary-container', 'shadow-[0_10px_15px_rgba(27,31,59,0.08)]');
+    });
+    var activeCard = document.querySelector('#teachers-grid [data-teacher-id="' + teacherId + '"]');
+    if (activeCard) {
+      activeCard.classList.add('ring-2', 'ring-primary-container', 'shadow-[0_10px_15px_rgba(27,31,59,0.08)]');
+    }
+
+    selectedTeacher = teacher;
+    selectedSlot = null;
+
+    var detail = document.getElementById('teacher-detail');
+    detail.classList.remove('hidden');
+
+    var initials = (teacher.nickname || '?').charAt(0).toUpperCase();
+    document.getElementById('detail-avatar').textContent = initials;
+    document.getElementById('detail-name').textContent = teacher.nickname;
+    var instrumentSpan = document.querySelector('#detail-instrument span:last-child');
+    instrumentSpan.textContent = teacher.strumento || 'Strumento non specificato';
+    document.querySelector('#detail-instrument .material-symbols-outlined').textContent = getInstrumentIcon(teacher.strumento);
+
+    var bioEl = document.getElementById('detail-bio');
+    if (teacher.bio) {
+      bioEl.textContent = teacher.bio;
+      bioEl.classList.remove('hidden');
+    } else {
+      bioEl.classList.add('hidden');
+    }
+
+    var specEl = document.getElementById('detail-specializations');
+    if (teacher.specializzazioni) {
+      specEl.querySelector('span:last-child').textContent = teacher.specializzazioni;
+      specEl.classList.remove('hidden');
+    } else {
+      specEl.classList.add('hidden');
+    }
+
+    var catEl = document.getElementById('detail-categories');
+    catEl.innerHTML = (teacher.categorie || []).map(function (c) {
+      var colorClass = c === 'principiante' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
+                     : c === 'intermedio' ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
+                     : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300';
+      return '<span class="' + colorClass + ' font-label-md text-label-md px-3 py-1 rounded-full text-xs capitalize">' + c + '</span>';
+    }).join('');
+
+    hideBookingForm();
+    loadSlots(teacherId);
+
+    detail.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function loadSlots(teacherId) {
+    var slotsLoading = document.getElementById('slots-loading');
+    var slotsError = document.getElementById('slots-error');
+    var slotsEmpty = document.getElementById('slots-empty');
+    var slotsGrid = document.getElementById('slots-grid');
+
+    slotsGrid.classList.add('hidden');
+    slotsEmpty.classList.add('hidden');
+    slotsError.classList.add('hidden');
+    slotsLoading.classList.remove('hidden');
+
+    var today = new Date().toISOString().split('T')[0];
+    var headers = {};
+    var token = SheetAuth.getToken();
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+
+    fetch('/api/teachers/' + teacherId + '/slots?Dal=' + today, { headers: headers })
+      .then(function (res) {
+        if (!res.ok) throw new Error('Errore nel caricamento degli slot');
+        return res.json();
+      })
+      .then(function (slots) {
+        slotsLoading.classList.add('hidden');
+
+        var availableSlots = slots.filter(function (s) { return s.isAvailable; });
+
+        if (!availableSlots || availableSlots.length === 0) {
+          slotsEmpty.classList.remove('hidden');
+          return;
+        }
+
+        renderSlots(availableSlots);
+        slotsGrid.classList.remove('hidden');
+      })
+      .catch(function (err) {
+        slotsLoading.classList.add('hidden');
+        slotsError.textContent = err.message;
+        slotsError.classList.remove('hidden');
+      });
+  }
+
+  function renderSlots(slots) {
+    var grid = document.getElementById('slots-grid');
+    grid.innerHTML = '';
+
+    slots.sort(function (a, b) { return new Date(a.dataOraInizio) - new Date(b.dataOraInizio); });
+
+    var grouped = {};
+    slots.forEach(function (s) {
+      var d = new Date(s.dataOraInizio);
+      var key = d.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' });
+      if (!grouped[key]) grouped[key] = [];
+      grouped[key].push(s);
+    });
+
+    Object.keys(grouped).forEach(function (dayLabel) {
+      var daySlots = grouped[dayLabel];
+
+      var dayHeader = document.createElement('div');
+      dayHeader.className = 'col-span-full font-label-md text-label-md text-on-surface-variant mt-2 first:mt-0';
+      dayHeader.textContent = dayLabel;
+      grid.appendChild(dayHeader);
+
+      daySlots.forEach(function (s) {
+        var start = new Date(s.dataOraInizio);
+        var end = new Date(s.dataOraFine);
+        var timeLabel = start.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) + ' - ' + end.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+
+        var chip = document.createElement('button');
+        chip.className = 'bg-surface-container-low border border-outline-variant rounded-lg p-3 text-left hover:border-primary-container hover:bg-primary-container/5 transition-all duration-150 slot-chip';
+        chip.setAttribute('data-slot-id', s.id);
+        chip.innerHTML =
+          '<div class="flex items-center gap-2 text-on-surface">' +
+            '<span class="material-symbols-outlined text-primary-container text-[18px]">schedule</span>' +
+            '<span class="font-body-md text-body-md">' + timeLabel + '</span>' +
+          '</div>';
+        chip.addEventListener('click', function () { selectSlot(s.id, s); });
+        grid.appendChild(chip);
+      });
+    });
+  }
+
+  function selectSlot(slotId, slot) {
+    document.querySelectorAll('#slots-grid .slot-chip').forEach(function (c) {
+      c.classList.remove('border-primary-container', 'bg-primary-container/10', 'ring-2', 'ring-primary-container/30');
+      c.classList.add('border-outline-variant', 'bg-surface-container-low');
+    });
+    var chip = document.querySelector('#slots-grid [data-slot-id="' + slotId + '"]');
+    if (chip) {
+      chip.classList.add('border-primary-container', 'bg-primary-container/10', 'ring-2', 'ring-primary-container/30');
+      chip.classList.remove('border-outline-variant', 'bg-surface-container-low');
+    }
+
+    selectedSlot = slot;
+    showBookingForm(slot);
+  }
+
+  function showBookingForm(slot) {
+    var form = document.getElementById('booking-form');
+    form.classList.remove('hidden');
+
+    var start = new Date(slot.dataOraInizio);
+    var end = new Date(slot.dataOraFine);
+    document.getElementById('selected-date').textContent = start.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    document.getElementById('selected-time').textContent = start.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) + ' - ' + end.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+
+    document.getElementById('booking-note').value = '';
+    document.getElementById('booking-error').classList.add('hidden');
+  }
+
+  function hideBookingForm() {
+    document.getElementById('booking-form').classList.add('hidden');
+    document.getElementById('booking-error').classList.add('hidden');
+  }
+
+  function cancelBookingForm() {
+    hideBookingForm();
+    selectedSlot = null;
+    document.querySelectorAll('#slots-grid .slot-chip').forEach(function (c) {
+      c.classList.remove('border-primary-container', 'bg-primary-container/10', 'ring-2', 'ring-primary-container/30');
+      c.classList.add('border-outline-variant', 'bg-surface-container-low');
+    });
+  }
+
+  document.getElementById('btn-book').addEventListener('click', function () {
+    if (!selectedSlot || !selectedTeacher) return;
+
+    var btn = document.getElementById('btn-book');
+    var error = document.getElementById('booking-error');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> Prenotazione in corso...';
+    error.classList.add('hidden');
+
+    var note = document.getElementById('booking-note').value.trim() || null;
+
+    var body = {
+      slotId: selectedSlot.id,
+      teacherId: selectedTeacher.id
+    };
+    if (note) body.noteStudente = note;
+
+    SheetAuth.apiFetch('/api/bookings', {
+      method: 'POST',
+      body: JSON.stringify(body)
+    })
+      .then(function (res) {
+        if (!res.ok) {
+          return res.json().then(function (err) {
+            throw new Error(err.errorMessage || err.message || 'Errore nella prenotazione');
+          });
+        }
+        return res.json();
+      })
+      .then(function () {
+        document.getElementById('booking-success').classList.remove('hidden');
+        hideBookingForm();
+        loadSlots(selectedTeacher.id);
+      })
+      .catch(function (err) {
+        btn.disabled = false;
+        btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">event_available</span> Conferma Prenotazione';
+        error.textContent = err.message;
+        error.classList.remove('hidden');
+      });
+  });
+
+  function closeDetail() {
+    var detail = document.getElementById('teacher-detail');
+    detail.classList.add('hidden');
+    selectedTeacher = null;
+    selectedSlot = null;
+    hideBookingForm();
+    document.querySelectorAll('#teachers-grid [data-teacher-id]').forEach(function (c) {
+      c.classList.remove('ring-2', 'ring-primary-container', 'shadow-[0_10px_15px_rgba(27,31,59,0.08)]');
+    });
+  }
+
+  function closeSuccess() {
+    document.getElementById('booking-success').classList.add('hidden');
+  }
+
+  function getInstrumentIcon(instrument) {
+    var i = (instrument || '').toLowerCase();
+    if (i.includes('piano')) return 'piano';
+    if (i.includes('chitarra') || i.includes('guitar')) return 'guitar_acoustic';
+    if (i.includes('violino') || i.includes('violin')) return 'violin';
+    if (i.includes('batteria') || i.includes('drums')) return 'featured_video';
+    if (i.includes('canto') || i.includes('voce') || i.includes('sing')) return 'mic';
+    if (i.includes('flauto') || i.includes('flute')) return 'music_note';
+    if (i.includes('sax')) return 'featured_video';
+    if (i.includes('basso') || i.includes('bass')) return 'featured_video';
+    if (i.includes('teoria') || i.includes('theory')) return 'menu_book';
+    return 'music_note';
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    var div = document.createElement('div');
+    div.appendChild(document.createTextNode(str));
+    return div.innerHTML;
+  }
+</script>
+}

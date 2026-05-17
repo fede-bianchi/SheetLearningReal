@@ -2,154 +2,349 @@
 @model LessonsModel
 @{
     ViewData["Title"] = "Le Mie Lezioni - SheetLearning";
+    var isTeacher = Model.Role == "Insegnante";
 }
 
-<!-- Page Header -->
 <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
   <div>
     <h2 class="font-display-lg text-display-lg text-on-surface mb-2">Le Mie Lezioni</h2>
-    <p class="font-body-lg text-body-lg text-on-surface-variant">Gestisci le tue sessioni di apprendimento musicale.</p>
+    <p class="font-body-lg text-body-lg text-on-surface-variant" id="page-subtitle">
+      @(isTeacher ? "Gestisci le tue sessioni di insegnamento." : "Gestisci le tue sessioni di apprendimento musicale.")
+    </p>
   </div>
-  <button class="bg-primary-container text-on-primary-container hover:bg-surface-tint font-label-md text-label-md px-6 py-3 rounded-full flex items-center gap-2 shadow-[0_4px_6px_rgba(27,31,59,0.04)] hover:shadow-[0_10px_15px_rgba(27,31,59,0.08)] transition-all duration-200">
-    <span class="material-symbols-outlined text-[18px]">add</span>
-    Prenota Nuova Lezione
-  </button>
+  @if (!isTeacher)
+  {
+    <a href="/teachers" class="bg-primary-container text-on-primary-container hover:bg-primary-container/80 font-label-md text-label-md px-6 py-3 rounded-full flex items-center gap-2 shadow-[0_4px_6px_rgba(27,31,59,0.04)] hover:shadow-[0_10px_15px_rgba(27,31,59,0.08)] transition-all duration-200">
+      <span class="material-symbols-outlined text-[18px]">add</span>
+      Prenota Nuova Lezione
+    </a>
+  }
 </div>
 
-<!-- Filter Bar -->
-<div class="flex items-center gap-2 mb-8 overflow-x-auto pb-2 scrollbar-hide">
-  <button class="px-5 py-2 rounded-full font-label-md text-label-md bg-secondary-container text-on-secondary-container border border-transparent shadow-sm">
+<div class="flex items-center gap-2 mb-8 overflow-x-auto pb-2 scrollbar-hide" id="filter-bar">
+  <button data-filter="" class="px-5 py-2 rounded-full font-label-md text-label-md bg-secondary-container text-on-secondary-container border border-transparent shadow-sm filter-btn">
     Tutte
   </button>
-  <button class="px-5 py-2 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors whitespace-nowrap">
-    Programmate
+  <button data-filter="proposta" class="px-5 py-2 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors whitespace-nowrap filter-btn">
+    Proposte
   </button>
-  <button class="px-5 py-2 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors whitespace-nowrap">
+  <button data-filter="confermata" class="px-5 py-2 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors whitespace-nowrap filter-btn">
+    Confermate
+  </button>
+  <button data-filter="completata" class="px-5 py-2 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors whitespace-nowrap filter-btn">
     Completate
   </button>
-  <button class="px-5 py-2 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors whitespace-nowrap">
+  <button data-filter="cancellata" class="px-5 py-2 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors whitespace-nowrap filter-btn">
     Annullate
   </button>
 </div>
 
-<!-- Lessons Grid -->
-<div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-  <!-- Card 1: Scheduled (Upcoming) -->
-  <div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 hover:shadow-[0_10px_15px_rgba(27,31,59,0.08)] transition-shadow duration-300 relative overflow-hidden group">
-    <div class="absolute top-0 left-0 w-1 h-full bg-primary-container"></div>
-    <div class="flex justify-between items-start mb-6">
-      <div class="flex items-center gap-4">
-        <div class="w-12 h-12 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant font-label-md">MB</div>
-        <div>
-          <h3 class="font-headline-sm text-headline-sm text-on-surface">Marta Bianchi</h3>
-          <p class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1 mt-1">
-            <span class="material-symbols-outlined text-[14px]">piano</span>
-            Pianoforte
-          </p>
-        </div>
-      </div>
-      <span class="bg-primary-fixed text-on-primary-fixed-variant font-label-md text-label-md px-3 py-1 rounded-full text-[10px] uppercase tracking-wider">
-        Programmata
-      </span>
-    </div>
-    <div class="bg-surface-bright rounded-lg p-4 mb-6 border border-outline-variant/50">
-      <div class="flex items-center justify-between mb-3">
-        <div class="flex items-center gap-2 text-on-surface">
-          <span class="material-symbols-outlined text-primary-container text-[20px]">calendar_month</span>
-          <span class="font-body-lg text-body-lg">24 Ottobre 2024</span>
-        </div>
-      </div>
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2 text-on-surface-variant">
-          <span class="material-symbols-outlined text-[20px]">schedule</span>
-          <span class="font-body-md text-body-md">15:00 - 16:00</span>
-        </div>
-        <span class="font-label-md text-label-md text-primary-container">Tra 2 giorni</span>
-      </div>
-    </div>
-    <div class="flex gap-3">
-      <button class="flex-1 bg-surface-container-low text-primary-container font-label-md text-label-md py-2.5 rounded-lg border border-transparent hover:bg-primary-container/10 transition-colors">
-        Dettagli
-      </button>
-      <button class="flex-1 bg-primary-container text-on-primary-container font-label-md text-label-md py-2.5 rounded-lg shadow-sm hover:shadow-md transition-shadow">
-        Entra in Aula
-      </button>
-    </div>
-  </div>
+<div id="loading" class="text-center py-12 text-on-surface-variant">
+  <span class="material-symbols-outlined animate-spin text-[28px] mb-2 block">progress_activity</span>
+  Caricamento lezioni...
+</div>
 
-  <!-- Card 2: Completed -->
-  <div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 hover:shadow-[0_4px_6px_rgba(27,31,59,0.04)] transition-shadow duration-300 relative">
-    <div class="flex justify-between items-start mb-6 opacity-80">
-      <div class="flex items-center gap-4">
-        <div class="w-12 h-12 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant font-label-md">LR</div>
-        <div>
-          <h3 class="font-headline-sm text-headline-sm text-on-surface">Luca Romano</h3>
-          <p class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1 mt-1">
-            <span class="material-symbols-outlined text-[14px]">music_note</span>
-            Teoria Musicale
-          </p>
-        </div>
-      </div>
-      <span class="bg-surface-variant text-on-surface-variant font-label-md text-label-md px-3 py-1 rounded-full text-[10px] uppercase tracking-wider">
-        Completata
-      </span>
-    </div>
-    <div class="bg-surface-bright rounded-lg p-4 mb-6 border border-outline-variant/50 opacity-80">
-      <div class="flex items-center justify-between mb-3">
-        <div class="flex items-center gap-2 text-on-surface">
-          <span class="material-symbols-outlined text-outline text-[20px]">calendar_month</span>
-          <span class="font-body-lg text-body-lg">18 Ottobre 2024</span>
-        </div>
-      </div>
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2 text-on-surface-variant">
-          <span class="material-symbols-outlined text-[20px]">schedule</span>
-          <span class="font-body-md text-body-md">10:00 - 11:30</span>
-        </div>
-      </div>
-    </div>
-    <div class="flex gap-3">
-      <button class="flex-1 bg-surface-container-lowest text-on-surface border border-outline-variant font-label-md text-label-md py-2.5 rounded-lg hover:bg-surface-container-low transition-colors">
-        Vedi Appunti
-      </button>
-    </div>
-  </div>
+<div id="error-message" class="hidden mb-6 p-4 bg-error-container/30 border border-error/30 rounded-lg text-on-error-container font-body-md text-body-md"></div>
 
-  <!-- Card 3: Cancelled -->
-  <div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 hover:shadow-[0_4px_6px_rgba(27,31,59,0.04)] transition-shadow duration-300 relative">
-    <div class="flex justify-between items-start mb-6 opacity-70">
-      <div class="flex items-center gap-4">
-        <div class="w-12 h-12 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant font-label-md">MB</div>
-        <div>
-          <h3 class="font-headline-sm text-headline-sm text-on-surface line-through decoration-outline-variant">Marta Bianchi</h3>
-          <p class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1 mt-1">
-            <span class="material-symbols-outlined text-[14px]">piano</span>
-            Pianoforte
-          </p>
-        </div>
-      </div>
-      <span class="bg-error-container text-on-error-container font-label-md text-label-md px-3 py-1 rounded-full text-[10px] uppercase tracking-wider">
-        Annullata
-      </span>
-    </div>
-    <div class="bg-surface-bright rounded-lg p-4 mb-6 border border-outline-variant/50 opacity-70">
-      <div class="flex items-center justify-between mb-3">
-        <div class="flex items-center gap-2 text-on-surface">
-          <span class="material-symbols-outlined text-outline text-[20px]">calendar_month</span>
-          <span class="font-body-lg text-body-lg line-through decoration-outline-variant">15 Ottobre 2024</span>
-        </div>
-      </div>
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2 text-on-surface-variant">
-          <span class="material-symbols-outlined text-[20px]">schedule</span>
-          <span class="font-body-md text-body-md line-through decoration-outline-variant">15:00 - 16:00</span>
-        </div>
-      </div>
-    </div>
-    <div class="flex gap-3">
-      <button class="flex-1 bg-surface-container-lowest text-primary-container border border-outline-variant font-label-md text-label-md py-2.5 rounded-lg hover:bg-surface-container-low transition-colors">
-        Riprogramma
-      </button>
-    </div>
+<div id="lessons-grid" class="hidden grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+
+<div id="empty-message" class="hidden text-center py-16 text-on-surface-variant">
+  <span class="material-symbols-outlined text-[48px] mb-3 block text-outline-variant">event_busy</span>
+  <p id="empty-text" class="font-body-lg text-body-lg mb-1">Nessuna lezione trovata</p>
+  <p class="font-body-md text-body-md" id="empty-hint"></p>
+</div>
+
+<div id="action-loading" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/20">
+  <div class="bg-surface-container-lowest rounded-2xl p-6 flex items-center gap-3 shadow-xl border border-outline-variant">
+    <span class="material-symbols-outlined animate-spin text-primary text-[24px]">progress_activity</span>
+    <span class="font-body-md text-body-md text-on-surface">Aggiornamento in corso...</span>
   </div>
 </div>
+
+@section Scripts {
+<script>
+  var isTeacher = @(isTeacher ? "true" : "false");
+  var activeFilter = '';
+  var allBookings = [];
+
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!SheetAuth.isAuthenticated()) {
+      SheetAuth.redirectToLogin();
+      return;
+    }
+    loadBookings('');
+
+    document.querySelectorAll('#filter-bar .filter-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('#filter-bar .filter-btn').forEach(function (b) {
+          b.className = b.className.replace('bg-secondary-container text-on-secondary-container border border-transparent shadow-sm', 'bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors whitespace-nowrap');
+        });
+        btn.className = 'px-5 py-2 rounded-full font-label-md text-label-md bg-secondary-container text-on-secondary-container border border-transparent shadow-sm filter-btn';
+        activeFilter = btn.getAttribute('data-filter');
+        renderLessons(allBookings);
+      });
+    });
+  });
+
+  function loadBookings(filter) {
+    var loading = document.getElementById('loading');
+    var grid = document.getElementById('lessons-grid');
+    var empty = document.getElementById('empty-message');
+    var error = document.getElementById('error-message');
+
+    loading.classList.remove('hidden');
+    grid.classList.add('hidden');
+    empty.classList.add('hidden');
+    error.classList.add('hidden');
+
+    SheetAuth.apiFetch('/api/bookings')
+      .then(function (res) {
+        if (!res.ok) throw new Error('Errore nel caricamento delle lezioni');
+        return res.json();
+      })
+      .then(function (data) {
+        loading.classList.add('hidden');
+        allBookings = data;
+        renderLessons(data);
+      })
+      .catch(function (err) {
+        loading.classList.add('hidden');
+        error.textContent = err.message;
+        error.classList.remove('hidden');
+      });
+  }
+
+  function renderLessons(bookings) {
+    var grid = document.getElementById('lessons-grid');
+    var empty = document.getElementById('empty-message');
+    var emptyText = document.getElementById('empty-text');
+    var emptyHint = document.getElementById('empty-hint');
+    var subtitle = document.getElementById('page-subtitle');
+
+    var filtered = activeFilter ? bookings.filter(function (b) { return b.stato === activeFilter; }) : bookings;
+
+    grid.innerHTML = '';
+    grid.classList.add('hidden');
+    empty.classList.add('hidden');
+
+    if (!filtered || filtered.length === 0) {
+      emptyText.textContent = activeFilter
+        ? 'Nessuna lezione "' + getStatoLabel(activeFilter).toLowerCase() + '"'
+        : (isTeacher ? 'Nessuna lezione prenotata' : 'Nessuna lezione prenotata');
+      emptyHint.textContent = activeFilter
+        ? 'Prova a cambiare filtro.'
+        : (isTeacher ? 'In attesa che uno studente prenoti una tua lezione.' : 'Sfoglia gli insegnanti e prenota la tua prima lezione!');
+      empty.classList.remove('hidden');
+      return;
+    }
+
+    filtered.sort(function (a, b) {
+      var statusOrder = { 'confermata': 0, 'proposta': 1, 'completata': 2, 'cancellata': 3 };
+      var sDiff = (statusOrder[a.stato] || 4) - (statusOrder[b.stato] || 4);
+      if (sDiff !== 0) return sDiff;
+      return new Date(a.dataOraInizio) - new Date(b.dataOraInizio);
+    });
+
+    filtered.forEach(function (b) {
+      var card = buildCard(b);
+      grid.appendChild(card);
+    });
+
+    grid.classList.remove('hidden');
+  }
+
+  function buildCard(booking) {
+    var statusLabel = getStatoLabel(booking.stato);
+    var statusColor = getStatusColor(booking.stato);
+    var personName = isTeacher ? booking.studentNickname : booking.teacherNickname;
+    var personInitials = (personName || '?').charAt(0).toUpperCase();
+    var startDate = new Date(booking.dataOraInizio);
+    var endDate = new Date(booking.dataOraFine);
+    var dateStr = startDate.toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+    var timeStr = startDate.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) + ' - ' + endDate.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+    var isPast = booking.stato === 'completata' || booking.stato === 'cancellata';
+    var isProposta = booking.stato === 'proposta';
+    var isConfermata = booking.stato === 'confermata';
+
+    var daysAgo = timeAgo(booking.dataOraInizio);
+
+    var card = document.createElement('div');
+    card.className = 'bg-surface-container-lowest rounded-xl border border-outline-variant p-6 hover:shadow-[0_10px_15px_rgba(27,31,59,0.08)] transition-shadow duration-200 relative overflow-hidden group' + (isPast ? ' opacity-80' : '');
+    card.setAttribute('data-booking-id', booking.id);
+    card.setAttribute('data-stato', booking.stato);
+
+    var barColor = isConfermata ? 'bg-primary-container' : isProposta ? 'bg-amber-300' : booking.stato === 'cancellata' ? 'bg-error' : 'bg-surface-variant';
+
+    card.innerHTML =
+      '<div class="absolute top-0 left-0 w-1 h-full ' + barColor + '"></div>' +
+      '<div class="flex justify-between items-start mb-6">' +
+        '<div class="flex items-center gap-4">' +
+          '<div class="w-12 h-12 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant font-headline-sm text-headline-sm">' + personInitials + '</div>' +
+          '<div>' +
+            '<h3 class="font-headline-sm text-headline-sm text-on-surface' + (booking.stato === 'cancellata' ? ' line-through decoration-outline-variant' : '') + '">' + escapeHtml(personName) + '</h3>' +
+          '</div>' +
+        '</div>' +
+        '<span class="' + statusColor + ' font-label-md text-label-md px-3 py-1 rounded-full text-[10px] uppercase tracking-wider">' +
+          statusLabel +
+        '</span>' +
+      '</div>' +
+      '<div class="bg-surface-bright rounded-lg p-4 mb-6 border border-outline-variant/50">' +
+        '<div class="flex items-center justify-between mb-3">' +
+          '<div class="flex items-center gap-2 text-on-surface">' +
+            '<span class="material-symbols-outlined text-[20px]" style="color: var(--color-primary-container)">calendar_month</span>' +
+            '<span class="font-body-lg text-body-lg">' + dateStr + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="flex items-center justify-between">' +
+          '<div class="flex items-center gap-2 text-on-surface-variant">' +
+            '<span class="material-symbols-outlined text-[20px]">schedule</span>' +
+            '<span class="font-body-md text-body-md">' + timeStr + '</span>' +
+          '</div>' +
+          '<span class="font-label-md text-label-md text-on-surface-variant">' + daysAgo + '</span>' +
+        '</div>' +
+        (booking.noteStudente || booking.noteInsegnante ? '<div class="mt-3 pt-3 border-t border-outline-variant/30">' + (booking.noteStudente ? '<div class="flex items-start gap-1.5"><span class="material-symbols-outlined text-[14px] text-on-surface-variant mt-0.5">chat_bubble</span><span class="font-label-md text-label-md text-on-surface-variant">' + escapeHtml(booking.noteStudente) + '</span></div>' : '') + (booking.noteInsegnante ? '<div class="flex items-start gap-1.5 mt-1"><span class="material-symbols-outlined text-[14px] text-primary-container mt-0.5">reply</span><span class="font-label-md text-label-md text-primary-container">' + escapeHtml(booking.noteInsegnante) + '</span></div>' : '') + '</div>' : '') +
+      '</div>' +
+      '<div class="flex gap-3 flex-wrap">' +
+        buildActions(booking) +
+      '</div>';
+
+    return card;
+  }
+
+  function buildActions(booking) {
+    var actions = '';
+
+    if (isTeacher) {
+      if (booking.stato === 'proposta') {
+        actions += '<button onclick="confirmBooking(' + booking.id + ')" class="flex-1 min-w-[120px] bg-primary-container text-on-primary-container font-label-md text-label-md py-2.5 rounded-lg shadow-sm hover:shadow-md transition-shadow">Conferma</button>';
+        actions += '<button onclick="cancelBooking(' + booking.id + ')" class="flex-1 min-w-[120px] bg-surface-container-low text-error font-label-md text-label-md py-2.5 rounded-lg border border-outline-variant hover:bg-error-container/10 transition-colors">Rifiuta</button>';
+      } else if (booking.stato === 'confermata') {
+        actions += '<button onclick="completeBooking(' + booking.id + ')" class="flex-1 min-w-[120px] bg-primary-container text-on-primary-container font-label-md text-label-md py-2.5 rounded-lg shadow-sm hover:shadow-md transition-shadow">Completa</button>';
+        actions += '<button onclick="cancelBooking(' + booking.id + ')" class="flex-1 min-w-[120px] bg-surface-container-low text-error font-label-md text-label-md py-2.5 rounded-lg border border-outline-variant hover:bg-error-container/10 transition-colors">Annulla</button>';
+        actions += '<button onclick="window.location.href=\'/chat\'" class="flex-1 min-w-[120px] bg-surface-container-lowest text-on-surface border border-outline-variant font-label-md text-label-md py-2.5 rounded-lg hover:bg-surface-container-low transition-colors">Chat</button>';
+      }
+    } else {
+      if (booking.stato === 'confermata') {
+        actions += '<button onclick="window.location.href=\'/chat\'" class="flex-1 min-w-[120px] bg-primary-container text-on-primary-container font-label-md text-label-md py-2.5 rounded-lg shadow-sm hover:shadow-md transition-shadow">Entra in Aula</button>';
+        actions += '<button onclick="cancelBooking(' + booking.id + ')" class="flex-1 min-w-[120px] bg-surface-container-lowest text-on-surface border border-outline-variant font-label-md text-label-md py-2.5 rounded-lg hover:bg-surface-container-low transition-colors">Annulla</button>';
+      } else if (booking.stato === 'proposta') {
+        actions += '<button onclick="cancelBooking(' + booking.id + ')" class="flex-1 min-w-[120px] bg-surface-container-lowest text-error font-label-md text-label-md py-2.5 rounded-lg border border-outline-variant hover:bg-error-container/10 transition-colors">Annulla Richiesta</button>';
+      } else if (booking.stato === 'cancellata') {
+        actions += '<a href="/teachers" class="flex-1 min-w-[120px] bg-surface-container-low text-primary-container font-label-md text-label-md py-2.5 rounded-lg border border-outline-variant hover:bg-surface-container-lowest transition-colors text-center">Riprogramma</a>';
+      }
+    }
+
+    if (!actions) {
+      actions += '<span class="text-on-surface-variant font-label-md text-label-md py-2.5">Nessuna azione disponibile</span>';
+    }
+
+    return actions;
+  }
+
+  function confirmBooking(id) {
+    showLoading();
+    SheetAuth.apiFetch('/api/bookings/' + id + '/confirm', { method: 'PATCH' })
+      .then(function (res) {
+        if (!res.ok) return res.json().then(function (e) { throw new Error(e.errorMessage || 'Errore nella conferma'); });
+        loadBookings();
+      })
+      .catch(function (err) {
+        hideLoading();
+        showError(err.message);
+      });
+  }
+
+  function cancelBooking(id) {
+    if (!confirm('Sei sicuro di voler annullare questa lezione?')) return;
+    showLoading();
+    SheetAuth.apiFetch('/api/bookings/' + id + '/cancel', {
+      method: 'PATCH',
+      body: JSON.stringify({})
+    })
+      .then(function (res) {
+        if (!res.ok) return res.json().then(function (e) { throw new Error(e.errorMessage || 'Errore nell\'annullamento'); });
+        loadBookings();
+      })
+      .catch(function (err) {
+        hideLoading();
+        showError(err.message);
+      });
+  }
+
+  function completeBooking(id) {
+    if (!confirm('Confermi che la lezione e stata completata?')) return;
+    showLoading();
+    SheetAuth.apiFetch('/api/bookings/' + id + '/complete', { method: 'PATCH' })
+      .then(function (res) {
+        if (!res.ok) return res.json().then(function (e) { throw new Error(e.errorMessage || 'Errore nel completamento'); });
+        loadBookings();
+      })
+      .catch(function (err) {
+        hideLoading();
+        showError(err.message);
+      });
+  }
+
+  function showLoading() {
+    document.getElementById('action-loading').classList.remove('hidden');
+  }
+
+  function hideLoading() {
+    document.getElementById('action-loading').classList.add('hidden');
+  }
+
+  function showError(msg) {
+    var error = document.getElementById('error-message');
+    error.textContent = msg;
+    error.classList.remove('hidden');
+    setTimeout(function () { error.classList.add('hidden'); }, 5000);
+  }
+
+  function getStatoLabel(stato) {
+    switch (stato) {
+      case 'proposta': return 'Proposta';
+      case 'confermata': return 'Confermata';
+      case 'cancellata': return 'Annullata';
+      case 'completata': return 'Completata';
+      default: return stato;
+    }
+  }
+
+  function getStatusColor(stato) {
+    switch (stato) {
+      case 'proposta': return 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300';
+      case 'confermata': return 'bg-primary-container/20 text-primary-container';
+      case 'completata': return 'bg-surface-variant text-on-surface-variant';
+      case 'cancellata': return 'bg-error-container text-on-error-container';
+      default: return 'bg-surface-variant text-on-surface-variant';
+    }
+  }
+
+  function timeAgo(dateStr) {
+    if (!dateStr) return '';
+    var now = new Date();
+    var d = new Date(dateStr);
+    var diffMs = now - d;
+    var diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+    if (diffDays < 0) {
+      var abs = Math.abs(diffDays);
+      if (abs < 1) return 'Oggi';
+      if (abs < 2) return 'Domani';
+      if (abs < 7) return 'Tra ' + abs + ' giorni';
+      return d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+    }
+    if (diffDays === 0) return 'Oggi';
+    if (diffDays < 7) return diffDays + ' giorni fa';
+    if (diffDays < 30) return Math.floor(diffDays / 7) + ' sett fa';
+    return d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    var div = document.createElement('div');
+    div.appendChild(document.createTextNode(str));
+    return div.innerHTML;
+  }
+</script>
+}
