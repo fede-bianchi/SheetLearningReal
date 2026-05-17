@@ -169,44 +169,66 @@
 
 @section Scripts {
 <script>
+  var serverRole = '@Model.Role';
   var profileData = null;
 
   document.addEventListener('DOMContentLoaded', function () {
     if (!SheetAuth.isAuthenticated()) { SheetAuth.redirectToLogin(); return; }
-    loadProfile();
-    loadSlots();
 
-    document.getElementById('save-bio-btn').addEventListener('click', saveBio);
-    document.getElementById('save-categories-btn').addEventListener('click', saveCategories);
-    document.getElementById('create-slot-btn').addEventListener('click', createSlot);
-    document.getElementById('refresh-slots-btn').addEventListener('click', loadSlots);
+    if (serverRole !== 'Insegnante') {
+      document.getElementById('loading').classList.add('hidden');
+      document.getElementById('error-message').textContent = 'Accesso riservato agli insegnanti.';
+      document.getElementById('error-message').classList.remove('hidden');
+      return;
+    }
 
-    document.querySelectorAll('input[name="visibilita"]').forEach(function (r) {
-      r.addEventListener('change', function () { saveVisibility(this.value); });
-    });
+    try {
+      loadProfile();
+      loadSlots();
 
-    var today = new Date().toISOString().split('T')[0];
+      document.getElementById('save-bio-btn').addEventListener('click', saveBio);
+      document.getElementById('save-categories-btn').addEventListener('click', saveCategories);
+      document.getElementById('create-slot-btn').addEventListener('click', createSlot);
+      document.getElementById('refresh-slots-btn').addEventListener('click', loadSlots);
+
+      document.querySelectorAll('input[name="visibilita"]').forEach(function (r) {
+        r.addEventListener('change', function () { saveVisibility(this.value); });
+      });
+    } catch (e) {
+      console.error('TeacherProfile init error:', e);
+      showError('Errore di inizializzazione: ' + e.message);
+    }
+
+    var today = formatDate(new Date());
     document.getElementById('slot-date').value = today;
     document.getElementById('slot-start').value = '09:00';
     document.getElementById('slot-end').value = '10:00';
   });
 
   function loadProfile() {
+    console.log('TeacherProfile: loading...');
     SheetAuth.apiFetch('/api/teachers/me')
       .then(function (r) {
-        if (!r.ok) throw new Error('Errore nel caricamento');
+        console.log('TeacherProfile: GET /api/teachers/me status', r.status);
+        if (!r.ok) {
+          return r.json().then(function (e) {
+            throw new Error(e.errorMessage || e.message || 'Errore HTTP ' + r.status);
+          });
+        }
         return r.json();
       })
       .then(function (data) {
+        console.log('TeacherProfile: data loaded', data);
         profileData = data;
         renderProfile(data);
         document.getElementById('loading').classList.add('hidden');
+        document.getElementById('profile-content').style.display = '';
         document.getElementById('profile-content').classList.remove('hidden');
       })
       .catch(function (err) {
+        console.error('TeacherProfile: load error', err);
         document.getElementById('loading').classList.add('hidden');
-        document.getElementById('error-message').textContent = err.message;
-        document.getElementById('error-message').classList.remove('hidden');
+        showError(err.message || 'Errore nel caricamento del profilo insegnante.');
       });
   }
 
@@ -459,10 +481,17 @@
   }
 
   function showError(msg) {
+    console.error('TeacherProfile error:', msg);
     var el = document.getElementById('error-message');
     el.textContent = msg;
     el.classList.remove('hidden');
     setTimeout(function () { el.classList.add('hidden'); }, 5000);
+  }
+
+  function formatDate(d) {
+    var mm = String(d.getMonth() + 1).padStart(2, '0');
+    var dd = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + mm + '-' + dd;
   }
 
   function escapeHtml(str) {

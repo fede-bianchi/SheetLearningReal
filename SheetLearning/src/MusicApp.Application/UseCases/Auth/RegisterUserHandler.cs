@@ -13,6 +13,7 @@ public class RegisterUserHandler
     private const int AccessTokenExpiresInSeconds = 900;
 
     private readonly IUserRepository _userRepository;
+    private readonly ITeacherProfileRepository _teacherProfileRepository;
     private readonly IPasswordHasher _passwordHasher;
     private readonly IJwtService _jwtService;
     private readonly ISessionRepository _sessionRepository;
@@ -20,12 +21,14 @@ public class RegisterUserHandler
 
     public RegisterUserHandler(
         IUserRepository userRepository,
+        ITeacherProfileRepository teacherProfileRepository,
         IPasswordHasher passwordHasher,
         IJwtService jwtService,
         ISessionRepository sessionRepository,
         IOptions<JwtOptions> jwtOptions)
     {
         _userRepository = userRepository;
+        _teacherProfileRepository = teacherProfileRepository;
         _passwordHasher = passwordHasher;
         _jwtService = jwtService;
         _sessionRepository = sessionRepository;
@@ -70,6 +73,18 @@ public class RegisterUserHandler
         };
 
         var createdUser = await _userRepository.CreateAsync(user);
+
+        if (createdUser.RoleId == 2)
+        {
+            await _teacherProfileRepository.CreateAsync(new TeacherProfile
+            {
+                UserId = createdUser.Id,
+                VisibileA = "tutti",
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            });
+        }
+
         var accessToken = _jwtService.GenerateAccessToken(createdUser);
         var refreshToken = _jwtService.GenerateRefreshToken();
         var refreshTokenExpiry = DateTime.UtcNow.AddDays(_jwtOptions.RefreshTokenExpiryDays);
