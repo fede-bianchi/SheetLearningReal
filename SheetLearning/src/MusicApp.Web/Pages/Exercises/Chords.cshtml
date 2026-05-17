@@ -297,7 +297,7 @@
       });
     }
     document.getElementById('completed-overlay').classList.remove('hidden');
-    try{if(sd.length>0)SheetAuth.apiFetch('/api/attempts',{method:'POST',body:JSON.stringify({exerciseTypeId:2,levelId:null,difficolta:lvlCfg.level,punteggio:tcr,tempoRispostaMs:null,exerciseSubtype:null,toleranceWindowMs:null,errori:[],inputSource:'button'})});}catch(e){}
+    try{if(sd.length>0)SheetAuth.apiFetch('/api/attempts',{method:'POST',body:JSON.stringify({exerciseTypeId:2,levelId:4,difficolta:lvlCfg.level,punteggio:tcr,tempoRispostaMs:null,exerciseSubtype:null,toleranceWindowMs:null,errori:[],inputSource:'mouse'})});}catch(e){}
   }
 
   function restartSession(){applyLevel(lvlCfg.level);}

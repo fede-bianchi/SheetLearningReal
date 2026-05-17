@@ -596,8 +596,8 @@
       try {
         var res = await SheetAuth.apiFetch('/api/attempts', {
           method:'POST',
-          body:JSON.stringify({ exerciseTypeId:1, levelId:null, difficolta:levelConfig.level, punteggio:correct,
-            tempoRispostaMs:null, exerciseSubtype:null, toleranceWindowMs:null, errori:errors, inputSource:'piano' })
+          body:JSON.stringify({ exerciseTypeId:1, levelId:1, difficolta:levelConfig.level, punteggio:correct,
+            tempoRispostaMs:null, exerciseSubtype:null, toleranceWindowMs:null, errori:errors, inputSource:'keyboard' })
         });
         if (res.ok) {
           var result = await res.json();

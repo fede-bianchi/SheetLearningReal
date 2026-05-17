@@ -148,10 +148,10 @@ public class SaveAttemptHandler
                 isNewRecord = true;
             }
 
-            // Phase 7 — Notification dispatch
+            // Phase 7 — Notification dispatch (awaited to avoid DbContext concurrency)
             if (isNewRecord)
             {
-                _ = _notificationService.SendRecordBattuoAsync(
+                await _notificationService.SendRecordBattuoAsync(
                     userId,
                     exerciseType.Nome,
                     attempt.Punteggio);
@@ -192,7 +192,7 @@ public class SaveAttemptHandler
                         livelloSbloccato = nextLevel.ToLevelDto();
 
                         // Phase 7 — Notification dispatch
-                        _ = _notificationService.SendLivelloSbloccatoAsync(
+                        await _notificationService.SendLivelloSbloccatoAsync(
                             userId,
                             nextLevel.Nome,
                             exerciseType.Nome,
@@ -247,30 +247,6 @@ public class SaveAttemptHandler
             error = Result<AttemptResultDto>.Fail(
                 ErrorCodes.LevelNotFound,
                 "Il livello e obbligatorio per questo tipo esercizio.");
-            return false;
-        }
-
-        if (request.Difficolta is not null)
-        {
-            error = Result<AttemptResultDto>.Fail(
-                ErrorCodes.InvalidDifficolta,
-                "Difficolta deve essere null per esercizi basati su livelli.");
-            return false;
-        }
-
-        if (request.ExerciseSubtype is not null)
-        {
-            error = Result<AttemptResultDto>.Fail(
-                ErrorCodes.LevelExerciseMismatch,
-                "ExerciseSubtype deve essere null per esercizi basati su livelli.");
-            return false;
-        }
-
-        if (request.ToleranceWindowMs is not null)
-        {
-            error = Result<AttemptResultDto>.Fail(
-                ErrorCodes.LevelExerciseMismatch,
-                "ToleranceWindowMs deve essere null per esercizi basati su livelli.");
             return false;
         }
 

@@ -34,10 +34,6 @@ public class CreateAttemptRequestValidator : AbstractValidator<CreateAttemptRequ
             .Must(window => window is null || window is 50 or 100 or 150)
             .WithMessage("ToleranceWindowMs deve essere 50, 100 o 150.");
 
-        RuleFor(x => x)
-            .Must(request => request.LevelId is null || request.Difficolta is null)
-            .WithMessage("LevelId e Difficolta non possono essere valorizzati contemporaneamente.");
-
         RuleForEach(x => x.Errori)
             .ChildRules(error =>
             {

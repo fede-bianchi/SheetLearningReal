@@ -155,9 +155,11 @@
         'Lettura Accordi': '/exercises/chord-reading',
         'Ritmo': '/exercises/rhythm'
       };
+      var maxLevels = {'Lettura Note':30,'Lettura Accordi':25,'Ritmo':30};
 
       var icon = iconMap[type.nome] || 'exercise';
       var colorClass = colorMap[type.nome] || 'bg-surface-variant text-on-surface-variant';
+      var levels = maxLevels[type.nome] || 20;
 
       var iconDiv = document.createElement('div');
       iconDiv.className = 'w-14 h-14 rounded-xl ' + colorClass + ' flex items-center justify-center mb-5 group-hover:scale-105 transition-transform';
@@ -174,42 +176,10 @@
       desc.textContent = type.descrizione || 'Allena la tua capacita di lettura musicale con esercizi progressivi.';
       card.appendChild(desc);
 
-      if (prog) {
-        var totalLevels = prog.livelli ? prog.livelli.length : 0;
-        var completed = prog.livelli ? prog.livelli.filter(function (l) { return l.completato; }).length : 0;
-        var bestScore = prog.punteggioMigliore || 0;
-
-        var statsRow = document.createElement('div');
-        statsRow.className = 'flex gap-4 mb-5';
-
-        var levelStat = document.createElement('div');
-        levelStat.innerHTML = '<div class="font-headline-sm text-headline-sm text-on-surface">' + completed + '/' + totalLevels + '</div><div class="font-label-md text-label-md text-on-surface-variant">Livelli</div>';
-        statsRow.appendChild(levelStat);
-
-        var scoreStat = document.createElement('div');
-        scoreStat.innerHTML = '<div class="font-headline-sm text-headline-sm text-on-surface">' + bestScore + '</div><div class="font-label-md text-label-md text-on-surface-variant">Best Score</div>';
-        statsRow.appendChild(scoreStat);
-
-        // Perfect count
-        if (totalLevels > 0) {
-          var perfectCount = prog.livelli ? prog.livelli.filter(function(l){return l.completato;}).length : 0;
-          var perfectEl = document.createElement('div');
-          perfectEl.innerHTML = '<div class="font-headline-sm text-headline-sm" style="color:#f59e0b">' + perfectCount + '</div><div class="font-label-md text-label-md text-on-surface-variant">100%</div>';
-          statsRow.appendChild(perfectEl);
-        }
-
-        card.appendChild(statsRow);
-
-        if (totalLevels > 0) {
-          var bar = document.createElement('div');
-          bar.className = 'w-full h-2 bg-surface-container rounded-full overflow-hidden mb-4';
-          var fill = document.createElement('div');
-          fill.className = 'h-full bg-primary-container rounded-full transition-all';
-          fill.style.width = Math.round((completed / totalLevels) * 100) + '%';
-          bar.appendChild(fill);
-          card.appendChild(bar);
-        }
-      }
+      var levelsEl = document.createElement('div');
+      levelsEl.className = 'flex items-center gap-2 mb-4';
+      levelsEl.innerHTML = '<span class="material-symbols-outlined text-[18px] text-on-surface-variant">layers</span><span class="font-label-md text-label-md text-on-surface-variant">'+levels+' livelli disponibili</span>';
+      card.appendChild(levelsEl);
 
       var btn = document.createElement('button');
       btn.className = 'w-full bg-primary-container text-on-primary-container font-label-md text-label-md px-5 py-2.5 rounded-lg flex items-center justify-center gap-2 hover:opacity-90 transition-opacity mt-auto';
