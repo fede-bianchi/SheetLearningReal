@@ -32,7 +32,7 @@ public class HandleStripeWebhookHandler
         return stripeEvent.Type switch
         {
             "checkout.session.completed" => await HandleCheckoutCompletedAsync(
-                stripeEvent.Data.Object as Stripe.Checkout.Session),
+                stripeEvent.Data.Object as Stripe.Checkout.Session ?? null!),
             "checkout.session.expired"   => await HandleCheckoutExpiredAsync(
                 stripeEvent.Data.Object as Stripe.Checkout.Session),
             _                            => Result<bool>.Ok(true)
