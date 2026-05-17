@@ -199,8 +199,9 @@
       showError('Errore di inizializzazione: ' + e.message);
     }
 
-    var today = formatDate(new Date());
-    document.getElementById('slot-date').value = today;
+  var today = new Date();
+    today.setDate(today.getDate() + 1);
+    document.getElementById('slot-date').value = formatDate(today);
     document.getElementById('slot-start').value = '09:00';
     document.getElementById('slot-end').value = '10:00';
   });
@@ -439,7 +440,17 @@
       })
     })
       .then(function (r) {
-        if (!r.ok) return r.json().then(function (e) { throw new Error(e.errorMessage || 'Errore nella creazione'); });
+        if (!r.ok) {
+          return r.json().then(function (e) {
+            var msg = e.errorMessage || e.message || e.title || '';
+            if (e.errors) {
+              Object.keys(e.errors).forEach(function (k) {
+                msg += (msg ? '; ' : '') + (e.errors[k] || []).join(', ');
+              });
+            }
+            throw new Error(msg || 'Errore nella creazione dello slot');
+          });
+        }
         return r.json();
       })
       .then(function () {
