@@ -33,10 +33,11 @@ using WebJwtOptions = MusicApp.Web.Options.JwtOptions;
 var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("Default")
-    ?? "Server=localhost;Port=3306;Database=musicapp;User=musicapp;Password=changeme;";
+    ?? "Server=localhost;Port=3306;Database=musicapp;User=musicapp;Password=changeme;Allow User Variables=true;";
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseMySql(connectionString, new MariaDbServerVersion(new Version(11, 0, 0))));
+    options.UseMySql(connectionString, new MariaDbServerVersion(new Version(11, 0, 0)),
+        mysqlOptions => mysqlOptions.EnableRetryOnFailure(3)));
 
 builder.Services.Configure<ApplicationJwtOptions>(
     builder.Configuration.GetSection(ApplicationJwtOptions.SectionName));
