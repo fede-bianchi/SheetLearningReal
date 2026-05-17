@@ -15,19 +15,17 @@
     <div id="error-message" class="hidden mb-4 p-3 bg-error-container/30 border border-error/30 rounded-lg text-on-error-container font-body-md text-body-md"></div>
 
     <!-- Social Logins -->
+    @if (!string.IsNullOrEmpty(Model.GoogleClientId))
+    {
     <div class="flex flex-col gap-3 mb-6">
       <div id="google-btn-container"></div>
-      <button class="w-full flex items-center justify-center gap-3 bg-surface border border-outline-variant rounded-lg py-2.5 px-4 font-body-md text-body-md text-on-surface hover:bg-surface-variant transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1 focus:ring-offset-surface-container-lowest" type="button" onclick="window.location.href='/api/auth/login-microsoft'">
-        <svg class="w-5 h-5" viewBox="0 0 21 21" fill="none"><rect x="1" y="1" width="9" height="9" fill="#F25022"/><rect x="11" y="1" width="9" height="9" fill="#7FBA00"/><rect x="1" y="11" width="9" height="9" fill="#00A4EF"/><rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg>
-        Sign in with Microsoft
-      </button>
     </div>
-
     <div class="flex items-center gap-4 mb-6">
       <div class="h-px bg-outline-variant flex-grow"></div>
       <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Or</span>
       <div class="h-px bg-outline-variant flex-grow"></div>
     </div>
+    }
 
     <!-- Email Login Form -->
     <form id="login-form" class="flex flex-col gap-5">
@@ -60,12 +58,18 @@
 </main>
 
 @section Scripts {
+  @if (!string.IsNullOrEmpty(Model.GoogleClientId))
+  {
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  }
   <script>
+    @if (!string.IsNullOrEmpty(Model.GoogleClientId))
+    {
+    <text>
     window.onGoogleLoad = function () {
       if (window.google && google.accounts && google.accounts.id) {
         google.accounts.id.initialize({
-          client_id: 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com',
+          client_id: '@Model.GoogleClientId',
           callback: handleGoogleCredential,
           auto_select: false
         });
@@ -105,6 +109,8 @@
         errorEl.textContent = err.message;
         errorEl.classList.remove('hidden');
       }
+    }
+    </text>
     }
     function togglePassword() {
       const input = document.getElementById('password');
