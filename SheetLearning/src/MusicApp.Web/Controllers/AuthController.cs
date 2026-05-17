@@ -17,6 +17,7 @@ public class AuthController : ControllerBase
 {
     private readonly RegisterUserHandler _registerUserHandler;
     private readonly LoginUserHandler _loginUserHandler;
+    private readonly GoogleLoginHandler _googleLoginHandler;
     private readonly RefreshTokenHandler _refreshTokenHandler;
     private readonly LogoutHandler _logoutHandler;
     private readonly LogoutAllHandler _logoutAllHandler;
@@ -26,6 +27,7 @@ public class AuthController : ControllerBase
     public AuthController(
         RegisterUserHandler registerUserHandler,
         LoginUserHandler loginUserHandler,
+        GoogleLoginHandler googleLoginHandler,
         RefreshTokenHandler refreshTokenHandler,
         LogoutHandler logoutHandler,
         LogoutAllHandler logoutAllHandler,
@@ -34,6 +36,7 @@ public class AuthController : ControllerBase
     {
         _registerUserHandler = registerUserHandler;
         _loginUserHandler = loginUserHandler;
+        _googleLoginHandler = googleLoginHandler;
         _refreshTokenHandler = refreshTokenHandler;
         _logoutHandler = logoutHandler;
         _logoutAllHandler = logoutAllHandler;
@@ -96,6 +99,40 @@ public class AuthController : ControllerBase
         _refreshCookieHelper.SetRefreshCookie(Response, payload.RefreshToken, payload.RefreshTokenExpiry);
         SetAccessTokenCookie(payload.Response.AccessToken, payload.Response.ExpiresIn);
         return Ok(payload.Response);
+    }
+
+    [HttpPost("google-login")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GoogleLogin([FromBody] GoogleLoginRequest request)
+    {
+        var result = await _googleLoginHandler.HandleAsync(request);
+        if (!result.IsSuccess)
+        {
+            return result.ErrorCode switch
+            {
+                ErrorCodes.InvalidCredentials => StatusCode(
+                    StatusCodes.Status401Unauthorized,
+                    new ApiError(result.ErrorCode!, result.ErrorMessage!)),
+                ErrorCodes.AccountInactive => StatusCode(
+                    StatusCodes.Status403Forbidden,
+                    new ApiError(result.ErrorCode!, result.ErrorMessage!)),
+                _ => StatusCode(
+                    StatusCodes.Status400BadRequest,
+                    new ApiError(result.ErrorCode ?? "BAD_REQUEST", result.ErrorMessage ?? "Richiesta non valida."))
+            };
+        }
+
+        var payload = result.Value!;
+        _refreshCookieHelper.SetRefreshCookie(Response, payload.RefreshToken, payload.RefreshTokenExpiry);
+        SetAccessTokenCookie(payload.Response.AccessToken, payload.Response.ExpiresIn);
+        return Ok(payload.Response);
+    }
+
+    [HttpGet("login-microsoft")]
+    [AllowAnonymous]
+    public IActionResult LoginMicrosoft()
+    {
+        return Redirect("/login?microsoft=unavailable");
     }
 
     [HttpPost("refresh")]

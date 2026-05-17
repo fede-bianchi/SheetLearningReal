@@ -14,15 +14,12 @@
 
     <div id="error-message" class="hidden mb-4 p-3 bg-error-container/30 border border-error/30 rounded-lg text-on-error-container font-body-md text-body-md"></div>
 
-    <!-- Social Logins (placeholder) -->
+    <!-- Social Logins -->
     <div class="flex flex-col gap-3 mb-6">
-      <button class="w-full flex items-center justify-center gap-3 bg-surface border border-outline-variant rounded-lg py-2.5 px-4 font-body-md text-body-md text-on-surface hover:bg-surface-variant transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1 focus:ring-offset-surface-container-lowest" type="button">
-        <img alt="Google" class="w-5 h-5 object-contain" src="https://lh3.googleusercontent.com/COxitqgJr1sJnIDe8-jiKhxDx1FrYbtRHKJ9z_hELisAlapwE9LUPh6fcXIfb5vwpbMl4xl9H9TRFPc5NOO8Sb3VSgIBrfRYvW6cUA" />
-        Continue with Google
-      </button>
-      <button class="w-full flex items-center justify-center gap-3 bg-surface border border-outline-variant rounded-lg py-2.5 px-4 font-body-md text-body-md text-on-surface hover:bg-surface-variant transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1 focus:ring-offset-surface-container-lowest" type="button">
-        <span class="material-symbols-outlined text-[20px] text-on-surface" style="font-variation-settings: 'FILL' 1;">apple</span>
-        Continue with Apple
+      <div id="google-btn-container"></div>
+      <button class="w-full flex items-center justify-center gap-3 bg-surface border border-outline-variant rounded-lg py-2.5 px-4 font-body-md text-body-md text-on-surface hover:bg-surface-variant transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1 focus:ring-offset-surface-container-lowest" type="button" onclick="window.location.href='/api/auth/login-microsoft'">
+        <svg class="w-5 h-5" viewBox="0 0 21 21" fill="none"><rect x="1" y="1" width="9" height="9" fill="#F25022"/><rect x="11" y="1" width="9" height="9" fill="#7FBA00"/><rect x="1" y="11" width="9" height="9" fill="#00A4EF"/><rect x="11" y="11" width="9" height="9" fill="#FFB900"/></svg>
+        Sign in with Microsoft
       </button>
     </div>
 
@@ -63,7 +60,52 @@
 </main>
 
 @section Scripts {
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script>
+    window.onGoogleLoad = function () {
+      if (window.google && google.accounts && google.accounts.id) {
+        google.accounts.id.initialize({
+          client_id: 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com',
+          callback: handleGoogleCredential,
+          auto_select: false
+        });
+        google.accounts.id.renderButton(
+          document.getElementById('google-btn-container'),
+          { theme: 'outline', size: 'large', width: '100%', text: 'signin_with', locale: 'it' }
+        );
+      }
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () { setTimeout(window.onGoogleLoad, 100); });
+    } else {
+      setTimeout(window.onGoogleLoad, 100);
+    }
+
+    async function handleGoogleCredential(response) {
+      var errorEl = document.getElementById('error-message');
+      errorEl.classList.add('hidden');
+
+      try {
+        var apiRes = await fetch('/api/auth/google-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ credential: response.credential })
+        });
+
+        if (!apiRes.ok) {
+          var err = await apiRes.json();
+          throw new Error(err.errorMessage || err.message || 'Google login failed');
+        }
+
+        var data = await apiRes.json();
+        SheetAuth.saveAuth(data.accessToken, data.user);
+        window.location.href = '/dashboard';
+      } catch (err) {
+        errorEl.textContent = err.message;
+        errorEl.classList.remove('hidden');
+      }
+    }
     function togglePassword() {
       const input = document.getElementById('password');
       const icon = document.getElementById('visibility-icon');

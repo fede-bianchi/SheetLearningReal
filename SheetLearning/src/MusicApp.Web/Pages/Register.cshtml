@@ -49,16 +49,6 @@
         <label class="block font-label-md text-label-md text-on-surface mb-1" for="strumento">Strumento (opzionale)</label>
         <select class="w-full bg-surface-container-lowest border border-outline-variant rounded-lg py-2.5 px-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary focus:ring-3 focus:ring-primary/20 transition-all" id="strumento" name="Strumento">
           <option value="">-- Seleziona il tuo strumento --</option>
-          <option value="Pianoforte">Pianoforte</option>
-          <option value="Chitarra">Chitarra</option>
-          <option value="Violino">Violino</option>
-          <option value="Basso">Basso</option>
-          <option value="Batteria">Batteria</option>
-          <option value="Canto">Canto</option>
-          <option value="Flauto">Flauto</option>
-          <option value="Sassofono">Sassofono</option>
-          <option value="Tromba">Tromba</option>
-          <option value="Altro">Altro</option>
         </select>
       </div>
       <div>
@@ -92,6 +82,22 @@
 
 @section Scripts {
   <script>
+    var INSTRUMENTS = [
+      'Pianoforte','Chitarra','Violino','Basso','Batteria','Canto','Flauto',
+      'Sassofono','Tromba','Arpa','Violoncello','Contrabbasso','Clarinetto',
+      'Oboe','Fagotto','Corno','Trombone','Tuba','Percussioni','Ukulele',
+      'Mandolino','Fisarmonica','Organo','Sintetizzatore','Teoria e Composizione','Altro'
+    ];
+
+    document.addEventListener('DOMContentLoaded', function () {
+      var sel = document.getElementById('strumento');
+      INSTRUMENTS.forEach(function (inst) {
+        var opt = document.createElement('option');
+        opt.value = inst;
+        opt.textContent = inst;
+        sel.appendChild(opt);
+      });
+    });
     function togglePassword() {
       const input = document.getElementById('password');
       const icon = document.getElementById('visibility-icon');

@@ -1,9 +1,35 @@
-﻿@page
+@page
 @model PrivacyModel
 @{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = "Privacy Policy - SheetLearning";
 }
-<div class="max-w-3xl mx-auto">
-<h1 class="font-headline-md text-headline-md text-on-surface mb-4">@ViewData["Title"]</h1>
-<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">Use this page to detail your site's privacy policy.</p>
+<div class="max-w-3xl mx-auto py-12">
+<h1 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface mb-2">Privacy Policy</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mb-8">Ultimo aggiornamento: @DateTime.Now.ToString("MMMM yyyy")</p>
+
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 md:p-8 space-y-6 font-body-md text-body-md text-on-surface-variant leading-relaxed">
+
+<h2 class="font-headline-sm text-headline-sm text-on-surface">1. Dati raccolti</h2>
+<p>SheetLearning raccoglie esclusivamente i dati necessari per fornire il servizio: nome, cognome, email, nickname, data di nascita e strumento musicale. Per gli insegnanti, raccogliamo anche la bio, le specializzazioni e le categorie di insegnamento.</p>
+
+<h2 class="font-headline-sm text-headline-sm text-on-surface">2. Utilizzo dei dati</h2>
+<p>I dati vengono utilizzati per: creare e gestire l'account, mettere in contatto studenti e insegnanti, mostrare i progressi negli esercizi, inviare notifiche relative alle lezioni prenotate e ai messaggi ricevuti.</p>
+
+<h2 class="font-headline-sm text-headline-sm text-on-surface">3. Conservazione</h2>
+<p>I dati sono conservati su server situati nell'Unione Europea e vengono mantenuti per tutta la durata dell'account. L'utente puo richiedere la cancellazione dei propri dati in qualsiasi momento dall'apposita sezione nelle impostazioni del profilo.</p>
+
+<h2 class="font-headline-sm text-headline-sm text-on-surface">4. Condivisione</h2>
+<p>SheetLearning non condivide i dati personali con terze parti. I nickname e i profili pubblici degli insegnanti sono visibili nella piattaforma per facilitare le prenotazioni.</p>
+
+<h2 class="font-headline-sm text-headline-sm text-on-surface">5. Cookie</h2>
+<p>Utilizziamo cookie tecnici essenziali per l'autenticazione e il funzionamento della piattaforma. Non utilizziamo cookie di tracciamento o profilazione.</p>
+
+<h2 class="font-headline-sm text-headline-sm text-on-surface">6. Contatti</h2>
+<p>Per domande sulla privacy: <a class="text-primary hover:underline" href="mailto:support@sheetlearning.it">support@sheetlearning.it</a></p>
+
+</div>
+
+<div class="mt-8">
+  <a href="/" class="text-primary font-body-md text-body-md hover:underline">&larr; Torna alla Home</a>
+</div>
 </div>

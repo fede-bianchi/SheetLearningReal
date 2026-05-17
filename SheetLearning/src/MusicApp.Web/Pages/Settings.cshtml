@@ -185,13 +185,24 @@
     }
 
     function renderProfile() {
-      var user = SheetAuth.getUser();
-      if (!user) return;
-      document.getElementById('nickname-display').textContent = user.nickname;
-      document.getElementById('role-display').textContent = user.role === 'Insegnante' ? 'Docente' : (user.role === 'Utente' ? 'Studente' : user.role);
-      var avatar = document.getElementById('avatar');
-      avatar.textContent = (user.nickname || '?').charAt(0).toUpperCase();
-      avatar.className = 'w-14 h-14 rounded-full flex items-center justify-center font-headline-sm font-bold text-on-primary-container ' + (user.role === 'Insegnante' ? 'bg-tertiary-container' : 'bg-primary-container');
+      SheetAuth.apiFetch('/api/users/me')
+        .then(function (r) { if (r.ok) return r.json(); throw new Error('err'); })
+        .then(function (profile) {
+          document.getElementById('nickname-display').textContent = profile.nickname;
+          var roleLabel = profile.ruolo === 'Insegnante' ? 'Docente' : (profile.ruolo === 'Studente' ? 'Studente' : profile.ruolo);
+          document.getElementById('role-display').textContent = roleLabel;
+          var avatar = document.getElementById('avatar');
+          avatar.textContent = (profile.nickname || '?').charAt(0).toUpperCase();
+          avatar.className = 'w-14 h-14 rounded-full flex items-center justify-center font-headline-sm font-bold text-on-primary-container ' + (profile.ruolo === 'Insegnante' ? 'bg-tertiary-container' : 'bg-primary-container');
+        })
+        .catch(function () {
+          var user = SheetAuth.getUser();
+          if (!user) return;
+          document.getElementById('nickname-display').textContent = user.nickname;
+          document.getElementById('role-display').textContent = user.role === 'Insegnante' ? 'Docente' : (user.role === 'Utente' ? 'Studente' : user.role);
+          var avatar = document.getElementById('avatar');
+          avatar.textContent = (user.nickname || '?').charAt(0).toUpperCase();
+        });
     }
   </script>
 }
