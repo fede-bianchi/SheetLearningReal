@@ -289,7 +289,7 @@
     }).join('');
 
     hideBookingForm();
-    loadSlots(teacherId);
+    loadSlots(teacher.userId);
 
     detail.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
@@ -431,7 +431,7 @@
 
     var body = {
       slotId: selectedSlot.id,
-      teacherId: selectedTeacher.id
+      teacherId: selectedTeacher.userId
     };
     if (note) body.noteStudente = note;
 
