@@ -176,7 +176,9 @@ public class AuthController : ControllerBase
         if (!user.IsActive)
             return Redirect("/login?error=inactive");
 
-        var accessToken = _jwtService.GenerateAccessToken(user);
+        user = await _userRepository.GetByIdWithDetailsAsync(user.Id)!;
+
+        var accessToken = _jwtService.GenerateAccessToken(user!);
         var refreshToken = _jwtService.GenerateRefreshToken();
         var refreshTokenExpiry = DateTime.UtcNow.AddDays(_jwtOptions.RefreshTokenExpiryDays);
 
