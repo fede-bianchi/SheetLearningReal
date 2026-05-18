@@ -1,6 +1,21 @@
 window.SheetAuth = (function () {
   var TOKEN_KEY = 'user_data';
 
+  (function () {
+    var match = document.cookie.match(/(?:^|;\s*)user_data=([^;]*)/);
+    if (match) {
+      try {
+        var val = decodeURIComponent(match[1]);
+        var data = JSON.parse(val);
+        if (data.accessToken) {
+          localStorage.setItem(TOKEN_KEY, JSON.stringify({ accessToken: data.accessToken, user: data.user }));
+          document.cookie = 'user_data=; path=/; max-age=0';
+          document.cookie = 'auth_success=; path=/; max-age=0';
+        }
+      } catch (e) {}
+    }
+  })();
+
   function parseJwt(token) {
     try {
       var payload = token.split('.')[1];

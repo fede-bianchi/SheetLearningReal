@@ -3,6 +3,7 @@ using System.Text;
 using FluentValidation.AspNetCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication.MicrosoftAccount;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.RateLimiting;
@@ -156,6 +157,27 @@ builder.Services
             }
         };
     });
+
+var microsoftClientId = builder.Configuration["Microsoft:ClientId"] ?? "";
+var microsoftClientSecret = builder.Configuration["Microsoft:ClientSecret"] ?? "";
+if (!string.IsNullOrEmpty(microsoftClientId) && !string.IsNullOrEmpty(microsoftClientSecret))
+{
+    builder.Services.AddAuthentication()
+        .AddCookie("External", options =>
+        {
+            options.Cookie.Name = ".AspNet.External";
+            options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
+            options.LoginPath = "/login";
+        })
+        .AddMicrosoftAccount("Microsoft", options =>
+        {
+            options.ClientId = microsoftClientId;
+            options.ClientSecret = microsoftClientSecret;
+            options.SignInScheme = "External";
+            options.CallbackPath = "/signin-microsoft";
+            options.SaveTokens = true;
+        });
+}
 
 builder.Services.AddAuthorization(options =>
 {

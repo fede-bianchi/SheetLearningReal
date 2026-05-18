@@ -1,11 +1,15 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Options;
 using MusicApp.Application.Common;
 using MusicApp.Application.DTOs;
 using MusicApp.Application.Interfaces;
+using MusicApp.Application.Options;
 using MusicApp.Application.UseCases.Auth;
+using MusicApp.Domain.Entities;
 using MusicApp.Web.Models;
 
 namespace MusicApp.Web.Controllers;
@@ -21,6 +25,11 @@ public class AuthController : ControllerBase
     private readonly LogoutHandler _logoutHandler;
     private readonly LogoutAllHandler _logoutAllHandler;
     private readonly IRefreshCookieHelper _refreshCookieHelper;
+    private readonly IUserRepository _userRepository;
+    private readonly IPasswordHasher _passwordHasher;
+    private readonly IJwtService _jwtService;
+    private readonly ISessionRepository _sessionRepository;
+    private readonly JwtOptions _jwtOptions;
     private readonly bool _isDevelopment;
 
     public AuthController(
@@ -30,6 +39,11 @@ public class AuthController : ControllerBase
         LogoutHandler logoutHandler,
         LogoutAllHandler logoutAllHandler,
         IRefreshCookieHelper refreshCookieHelper,
+        IUserRepository userRepository,
+        IPasswordHasher passwordHasher,
+        IJwtService jwtService,
+        ISessionRepository sessionRepository,
+        IOptions<JwtOptions> jwtOptions,
         IWebHostEnvironment env)
     {
         _registerUserHandler = registerUserHandler;
@@ -38,6 +52,11 @@ public class AuthController : ControllerBase
         _logoutHandler = logoutHandler;
         _logoutAllHandler = logoutAllHandler;
         _refreshCookieHelper = refreshCookieHelper;
+        _userRepository = userRepository;
+        _passwordHasher = passwordHasher;
+        _jwtService = jwtService;
+        _sessionRepository = sessionRepository;
+        _jwtOptions = jwtOptions.Value;
         _isDevelopment = env.IsDevelopment();
     }
 
@@ -96,6 +115,114 @@ public class AuthController : ControllerBase
         _refreshCookieHelper.SetRefreshCookie(Response, payload.RefreshToken, payload.RefreshTokenExpiry);
         SetAccessTokenCookie(payload.Response.AccessToken, payload.Response.ExpiresIn);
         return Ok(payload.Response);
+    }
+
+    [HttpGet("login-microsoft")]
+    [AllowAnonymous]
+    public IActionResult LoginMicrosoft()
+    {
+        var redirectUrl = Url.Action("ExternalLoginCallback", "Auth");
+        var properties = new AuthenticationProperties { RedirectUri = redirectUrl };
+        return Challenge(properties, "Microsoft");
+    }
+
+    [HttpGet("external-login-callback")]
+    [AllowAnonymous]
+    public async Task<IActionResult> ExternalLoginCallback()
+    {
+        var result = await HttpContext.AuthenticateAsync("External");
+        if (!result.Succeeded)
+            return Redirect("/login?error=microsoft_failed");
+
+        var email = result.Principal.FindFirstValue(ClaimTypes.Email);
+        var givenName = result.Principal.FindFirstValue(ClaimTypes.GivenName) ?? "";
+        var surname = result.Principal.FindFirstValue(ClaimTypes.Surname) ?? "";
+
+        if (string.IsNullOrEmpty(email))
+            return Redirect("/login?error=no_email");
+
+        await HttpContext.SignOutAsync("External");
+
+        var user = await _userRepository.GetByEmailAsync(email);
+        if (user == null)
+        {
+            var nickname = email.Split('@')[0].Replace(".", "").Replace("+", "");
+            var counter = "";
+            while (await _userRepository.NicknameExistsAsync(nickname + counter))
+                counter = (counter == "" ? 1 : int.Parse(counter) + 1).ToString();
+            nickname += counter;
+
+            user = await _userRepository.CreateAsync(new User
+            {
+                Nome = givenName,
+                Cognome = surname,
+                Nickname = nickname,
+                Email = email,
+                PasswordHash = _passwordHasher.Hash(Guid.NewGuid().ToString()),
+                DataNascita = new DateOnly(2000, 1, 1),
+                RoleId = 4,
+                PlanId = 1,
+                IsActive = true,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            });
+
+            if (user.RoleId == 2)
+            {
+                // TeacherProfile created on first access to /api/teachers/me
+            }
+        }
+
+        if (!user.IsActive)
+            return Redirect("/login?error=inactive");
+
+        var accessToken = _jwtService.GenerateAccessToken(user);
+        var refreshToken = _jwtService.GenerateRefreshToken();
+        var refreshTokenExpiry = DateTime.UtcNow.AddDays(_jwtOptions.RefreshTokenExpiryDays);
+
+        await _sessionRepository.CreateAsync(new Session
+        {
+            UserId = user.Id,
+            Token = refreshToken,
+            ExpiresAt = refreshTokenExpiry
+        });
+
+        _refreshCookieHelper.SetRefreshCookie(Response, refreshToken, refreshTokenExpiry);
+        SetAccessTokenCookie(accessToken, 900);
+
+        // Store JWT in a temp cookie for the frontend to pick up
+        Response.Cookies.Append("auth_success", "1", new CookieOptions
+        {
+            HttpOnly = false,
+            Secure = !_isDevelopment,
+            SameSite = SameSiteMode.Lax,
+            Expires = DateTimeOffset.UtcNow.AddMinutes(1),
+            Path = "/"
+        });
+        Response.Cookies.Append("user_data", System.Text.Json.JsonSerializer.Serialize(new
+        {
+            accessToken,
+            user = new UserDto(
+                user.Id,
+                user.Nome,
+                user.Cognome,
+                user.Nickname,
+                user.Email,
+                user.Role?.Nome ?? (user.RoleId switch { 1 => "Admin", 2 => "Insegnante", 3 => "Utente Pro", _ => "Utente" }),
+                user.Plan?.Nome ?? (user.PlanId == 2 ? "Pro" : "Standard"),
+                user.IsActive,
+                user.Strumento
+            )
+        }), new CookieOptions
+        {
+            HttpOnly = false,
+            Secure = !_isDevelopment,
+            SameSite = SameSiteMode.Lax,
+            Expires = DateTimeOffset.UtcNow.AddMinutes(1),
+            Path = "/"
+        });
+
+        return Redirect("/dashboard");
     }
 
     [HttpPost("refresh")]
