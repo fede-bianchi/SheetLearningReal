@@ -315,8 +315,7 @@ if (!app.Environment.IsDevelopment())
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    var passwordHasher = scope.ServiceProvider.GetRequiredService<MusicApp.Application.Interfaces.IPasswordHasher>();
-    await DbSeeder.SeedAsync(context, passwordHasher);
+    await DbSeeder.SeedAsync(context);
 }
 
 using (var scope = app.Services.CreateScope())
