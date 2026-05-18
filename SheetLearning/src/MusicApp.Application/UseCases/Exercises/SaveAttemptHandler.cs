@@ -90,12 +90,8 @@ public class SaveAttemptHandler
             }
         }
 
-        await _unitOfWork.BeginTransactionAsync();
-
-        try
-        {
-            var now = DateTime.UtcNow;
-            var attempt = new Attempt
+        var now = DateTime.UtcNow;
+        var attempt = new Attempt
             {
                 UserId = userId,
                 ExerciseTypeId = request.ExerciseTypeId,
@@ -224,20 +220,12 @@ public class SaveAttemptHandler
                 }
             }
 
-            await _unitOfWork.CommitTransactionAsync();
-
             return Result<AttemptResultDto>.Ok(new AttemptResultDto(
                 AttemptId: attempt.Id,
                 Punteggio: attempt.Punteggio,
                 IsNewRecord: isNewRecord,
                 LivelloSbloccato: livelloSbloccato,
                 PunteggioMinimoSuccessivo: punteggioMinimoSuccessivo));
-        }
-        catch
-        {
-            await _unitOfWork.RollbackTransactionAsync();
-            throw;
-        }
     }
 
     private static bool ValidateLevelBasedRequest(CreateAttemptRequest request, out Result<AttemptResultDto>? error)
