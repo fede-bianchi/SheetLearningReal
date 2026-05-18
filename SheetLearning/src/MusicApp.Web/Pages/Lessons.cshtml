@@ -99,15 +99,18 @@
 
     SheetAuth.apiFetch('/api/bookings')
       .then(function (res) {
-        if (!res.ok) throw new Error('Errore nel caricamento delle lezioni');
+        console.log('Lessons API status:', res.status);
+        if (!res.ok) throw new Error('Errore HTTP ' + res.status);
         return res.json();
       })
       .then(function (data) {
+        console.log('Lessons API data count:', (data || []).length, 'isTeacher:', isTeacher, 'data:', data);
         loading.classList.add('hidden');
         allBookings = data;
         renderLessons(data);
       })
       .catch(function (err) {
+        console.error('Lessons API error:', err);
         loading.classList.add('hidden');
         error.textContent = err.message;
         error.classList.remove('hidden');
@@ -128,6 +131,7 @@
     empty.classList.add('hidden');
 
     if (!filtered || filtered.length === 0) {
+      console.log('Lessons: no bookings to show. Total bookings:', allBookings.length, 'Active filter:', activeFilter, 'isTeacher:', isTeacher);
       emptyText.textContent = activeFilter
         ? 'Nessuna lezione "' + getStatoLabel(activeFilter).toLowerCase() + '"'
         : (isTeacher ? 'Nessuna lezione prenotata' : 'Nessuna lezione prenotata');
@@ -246,6 +250,7 @@
     SheetAuth.apiFetch('/api/bookings/' + id + '/confirm', { method: 'PATCH' })
       .then(function (res) {
         if (!res.ok) return res.json().then(function (e) { throw new Error(e.errorMessage || 'Errore nella conferma'); });
+        hideLoading();
         loadBookings();
       })
       .catch(function (err) {
@@ -275,6 +280,7 @@
     SheetAuth.apiFetch('/api/bookings/' + id + '/complete', { method: 'PATCH' })
       .then(function (res) {
         if (!res.ok) return res.json().then(function (e) { throw new Error(e.errorMessage || 'Errore nel completamento'); });
+        hideLoading();
         loadBookings();
       })
       .catch(function (err) {
