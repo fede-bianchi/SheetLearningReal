@@ -121,7 +121,7 @@ var tokenValidationParams = new TokenValidationParameters
     ClockSkew = TimeSpan.Zero
 };
 
-builder.Services
+var authBuilder = builder.Services
     .AddAuthentication(options =>
     {
         options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -162,7 +162,7 @@ var microsoftClientId = builder.Configuration["Microsoft:ClientId"] ?? "";
 var microsoftClientSecret = builder.Configuration["Microsoft:ClientSecret"] ?? "";
 if (!string.IsNullOrEmpty(microsoftClientId) && !string.IsNullOrEmpty(microsoftClientSecret))
 {
-    builder.Services.AddAuthentication()
+    authBuilder
         .AddCookie("External", options =>
         {
             options.Cookie.Name = ".AspNet.External";
