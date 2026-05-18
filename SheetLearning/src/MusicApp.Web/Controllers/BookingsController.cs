@@ -161,26 +161,11 @@ public class BookingsController : ControllerBase
     [HttpPatch("{id:int}/cancel")]
     [Authorize]
     public async Task<IActionResult> CancelBooking(
-        [FromRoute] int id, [FromBody] CancelBookingRequest request)
+        [FromRoute] int id, [FromBody] CancelBookingRequest? request)
     {
-        var booking = await _bookingRepository.GetByIdAsync(id);
-        if (booking is null)
-            return StatusCode(
-                StatusCodes.Status404NotFound,
-                new ApiError(ErrorCodes.BookingNotFound, "Prenotazione non trovata."));
-
-        var resource = new BookingParticipantResource
-            { TeacherId = booking.TeacherId, StudentId = booking.StudentId };
-        var authResult = await _authorizationService.AuthorizeAsync(
-            User, resource, "BookingParticipant");
-        if (!authResult.Succeeded)
-            return StatusCode(
-                StatusCodes.Status403Forbidden,
-                new ApiError(ErrorCodes.Forbidden, "Accesso negato."));
-
         var cancellerId = GetCurrentUserId();
         var result = await _cancelBookingHandler.HandleAsync(
-            id, request, cancellerId);
+            id, request ?? new CancelBookingRequest(null), cancellerId);
 
         if (!result.IsSuccess)
         {

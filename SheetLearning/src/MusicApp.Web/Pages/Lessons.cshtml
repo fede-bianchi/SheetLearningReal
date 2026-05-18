@@ -131,9 +131,9 @@
       emptyText.textContent = activeFilter
         ? 'Nessuna lezione "' + getStatoLabel(activeFilter).toLowerCase() + '"'
         : (isTeacher ? 'Nessuna lezione prenotata' : 'Nessuna lezione prenotata');
-      emptyHint.textContent = activeFilter
+      emptyHint.innerHTML = activeFilter
         ? 'Prova a cambiare filtro.'
-        : (isTeacher ? 'In attesa che uno studente prenoti una tua lezione.' : 'Sfoglia gli insegnanti e prenota la tua prima lezione!');
+        : (isTeacher ? 'Assicurati di aver creato degli slot in <a href="/TeacherProfile" class="text-primary underline">Teacher Profile</a> e che siano visibili agli studenti.' : 'Sfoglia gli insegnanti e prenota la tua prima lezione!');
       empty.classList.remove('hidden');
       return;
     }
@@ -257,12 +257,10 @@
   function cancelBooking(id) {
     if (!confirm('Sei sicuro di voler annullare questa lezione?')) return;
     showLoading();
-    SheetAuth.apiFetch('/api/bookings/' + id + '/cancel', {
-      method: 'PATCH',
-      body: JSON.stringify({})
-    })
+    SheetAuth.apiFetch('/api/bookings/' + id + '/cancel', { method: 'PATCH' })
       .then(function (res) {
-        if (!res.ok) return res.json().then(function (e) { throw new Error(e.errorMessage || 'Errore nell\'annullamento'); });
+        if (!res.ok) return res.text().then(function (t) { try { var e = JSON.parse(t); throw new Error(e.errorMessage || e.message || 'Errore'); } catch(ex) { throw new Error(ex.message || 'Errore nell\'annullamento'); } });
+        hideLoading();
         loadBookings();
       })
       .catch(function (err) {

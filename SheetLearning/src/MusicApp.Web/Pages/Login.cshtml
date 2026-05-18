@@ -14,19 +14,6 @@
 
     <div id="error-message" class="hidden mb-4 p-3 bg-error-container/30 border border-error/30 rounded-lg text-on-error-container font-body-md text-body-md"></div>
 
-    <!-- Social Logins -->
-    @if (!string.IsNullOrEmpty(Model.GoogleClientId))
-    {
-    <div class="flex flex-col gap-3 mb-6">
-      <div id="google-btn-container"></div>
-    </div>
-    <div class="flex items-center gap-4 mb-6">
-      <div class="h-px bg-outline-variant flex-grow"></div>
-      <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Or</span>
-      <div class="h-px bg-outline-variant flex-grow"></div>
-    </div>
-    }
-
     <!-- Email Login Form -->
     <form id="login-form" class="flex flex-col gap-5">
       <div>
@@ -58,60 +45,7 @@
 </main>
 
 @section Scripts {
-  @if (!string.IsNullOrEmpty(Model.GoogleClientId))
-  {
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-  }
   <script>
-    @if (!string.IsNullOrEmpty(Model.GoogleClientId))
-    {
-    <text>
-    window.onGoogleLoad = function () {
-      if (window.google && google.accounts && google.accounts.id) {
-        google.accounts.id.initialize({
-          client_id: '@Model.GoogleClientId',
-          callback: handleGoogleCredential,
-          auto_select: false
-        });
-        google.accounts.id.renderButton(
-          document.getElementById('google-btn-container'),
-          { theme: 'outline', size: 'large', width: '100%', text: 'signin_with', locale: 'it' }
-        );
-      }
-    };
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', function () { setTimeout(window.onGoogleLoad, 100); });
-    } else {
-      setTimeout(window.onGoogleLoad, 100);
-    }
-
-    async function handleGoogleCredential(response) {
-      var errorEl = document.getElementById('error-message');
-      errorEl.classList.add('hidden');
-
-      try {
-        var apiRes = await fetch('/api/auth/google-login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ credential: response.credential })
-        });
-
-        if (!apiRes.ok) {
-          var err = await apiRes.json();
-          throw new Error(err.errorMessage || err.message || 'Google login failed');
-        }
-
-        var data = await apiRes.json();
-        SheetAuth.saveAuth(data.accessToken, data.user);
-        window.location.href = '/dashboard';
-      } catch (err) {
-        errorEl.textContent = err.message;
-        errorEl.classList.remove('hidden');
-      }
-    }
-    </text>
-    }
     function togglePassword() {
       const input = document.getElementById('password');
       const icon = document.getElementById('visibility-icon');
