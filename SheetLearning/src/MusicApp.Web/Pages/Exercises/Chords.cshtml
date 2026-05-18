@@ -276,7 +276,7 @@
     var st=document.getElementById('streak-display');if(st)st.innerHTML=stk+(stk>2?' 🔥':'0');
   }
 
-  function finish(){
+  async function finish(){
     fin=true;clearInterval(ti);updateStats();
     var tt=sd.length>0?sd.reduce(function(s,d){return s+d.time;},0):0;
     var avg=sd.length>0?(tt/sd.length).toFixed(1):'0';
@@ -297,7 +297,13 @@
       });
     }
     document.getElementById('completed-overlay').classList.remove('hidden');
-    try{if(sd.length>0)SheetAuth.apiFetch('/api/attempts',{method:'POST',body:JSON.stringify({exerciseTypeId:2,levelId:4,difficolta:lvlCfg.level,punteggio:tcr,tempoRispostaMs:null,exerciseSubtype:null,toleranceWindowMs:null,errori:[],inputSource:'mouse'})});}catch(e){}
+    try{
+      if(sd.length>0){
+        var dbLvl = lvlCfg.level <= 8 ? 4 : (lvlCfg.level <= 16 ? 5 : 6);
+        var res = await SheetAuth.apiFetch('/api/attempts',{method:'POST',body:JSON.stringify({exerciseTypeId:2,levelId:dbLvl,difficolta:lvlCfg.level,punteggio:tcr,tempoRispostaMs:null,exerciseSubtype:null,toleranceWindowMs:null,errori:[],inputSource:'mouse'})});
+        if(!res.ok) console.error('Chords save failed:', res.status);
+      }
+    }catch(e){ console.error('Chords save error:', e); }
   }
 
   function restartSession(){applyLevel(lvlCfg.level);}

@@ -593,10 +593,12 @@
         return { elementType:'nota', rispostaData:a.answered, rispostaCorretta:a.expectedAnswer, posizioneNelPattern:null };
       });
 
+      var dbLevelId = levelConfig.level <= 8 ? 1 : (levelConfig.level <= 16 ? 2 : 3);
+
       try {
         var res = await SheetAuth.apiFetch('/api/attempts', {
           method:'POST',
-          body:JSON.stringify({ exerciseTypeId:1, levelId:1, difficolta:levelConfig.level, punteggio:correct,
+          body:JSON.stringify({ exerciseTypeId:1, levelId:dbLevelId, difficolta:levelConfig.level, punteggio:correct,
             tempoRispostaMs:null, exerciseSubtype:null, toleranceWindowMs:null, errori:errors, inputSource:'keyboard' })
         });
         if (res.ok) {
@@ -605,8 +607,13 @@
             document.getElementById('new-record-badge').classList.remove('hidden');
             setTimeout(function(){ document.getElementById('new-record-badge').classList.add('hidden'); }, 4000);
           }
+        } else {
+          console.error('Attempt save failed:', res.status);
+          try { var e = await res.json(); console.error('Error body:', e); } catch(ex){}
         }
-      } catch(err){}
+      } catch(err){
+        console.error('Attempt save error:', err);
+      }
     }
   </script>
 }

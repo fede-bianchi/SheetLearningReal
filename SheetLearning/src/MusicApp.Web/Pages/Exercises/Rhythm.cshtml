@@ -289,9 +289,12 @@
 
     async function submitAttempt(){
       if(sessionTotal===0)return;
-      try{await SheetAuth.apiFetch('/api/attempts',{method:'POST',
+      try{
+        var res = await SheetAuth.apiFetch('/api/attempts',{method:'POST',
         body:JSON.stringify({exerciseTypeId:3,levelId:null,difficolta:levelDiff,punteggio:savedPct,
-          tempoRispostaMs:null,exerciseSubtype:'esecuzione',toleranceWindowMs:getTol(),errori:[],inputSource:'keyboard'})});}catch(e){}
+          tempoRispostaMs:null,exerciseSubtype:'esecuzione',toleranceWindowMs:getTol(),errori:[],inputSource:'keyboard'})});
+        if(!res.ok) console.error('Rhythm save failed:', res.status);
+      }catch(e){ console.error('Rhythm save error:', e); }
     }
 
     document.addEventListener('DOMContentLoaded',function(){var sl=@Model.StartLevel;if(sl<1||sl>30)sl=1;applyLevel(sl);});
