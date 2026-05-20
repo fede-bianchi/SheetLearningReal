@@ -42,6 +42,9 @@ public static class DependencyInjection
         services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
         services.AddScoped<IStripeService, StripeService>();
 
+        // Email
+        services.AddScoped<IEmailService, EmailService>();
+
         // Phase 6
         services.AddScoped<IChatRepository, ChatRepository>();
         services.AddScoped<IChatMessageRepository, ChatMessageRepository>();

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+
+<html lang="it"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SheetLearning - Pannello di Amministrazione</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-on-surface": "#eff1f5",
+                        "on-primary-container": "#faf6ff",
+                        "error-container": "#ffdad6",
+                        "secondary-fixed": "#e3dfff",
+                        "error": "#ba1a1a",
+                        "surface-tint": "#5847d2",
+                        "on-tertiary-fixed": "#151935",
+                        "on-surface-variant": "#474554",
+                        "on-secondary": "#ffffff",
+                        "on-primary-fixed": "#160066",
+                        "outline": "#787586",
+                        "surface-container-high": "#e7e8ec",
+                        "on-secondary-fixed-variant": "#413996",
+                        "inverse-primary": "#c6bfff",
+                        "surface-bright": "#f8f9fd",
+                        "inverse-surface": "#2e3134",
+                        "on-primary-fixed-variant": "#4029ba",
+                        "tertiary-fixed-dim": "#c1c4e9",
+                        "primary-container": "#6c5ce7",
+                        "on-secondary-container": "#352c8a",
+                        "primary-fixed-dim": "#c6bfff",
+                        "tertiary-fixed": "#dfe0ff",
+                        "outline-variant": "#c8c4d7",
+                        "on-tertiary": "#ffffff",
+                        "surface-dim": "#d9dade",
+                        "surface-container-highest": "#e1e2e6",
+                        "surface": "#f8f9fd",
+                        "on-background": "#191c1f",
+                        "on-error": "#ffffff",
+                        "surface-variant": "#e1e2e6",
+                        "secondary": "#5952af",
+                        "tertiary": "#535776",
+                        "on-secondary-fixed": "#140067",
+                        "surface-container-low": "#f2f3f7",
+                        "surface-container": "#edeef2",
+                        "on-tertiary-fixed-variant": "#414563",
+                        "tertiary-container": "#6c6f90",
+                        "on-primary": "#ffffff",
+                        "secondary-fixed-dim": "#c5c0ff",
+                        "on-error-container": "#93000a",
+                        "on-surface": "#191c1f",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-container": "#a19afd",
+                        "primary-fixed": "#e4dfff",
+                        "primary": "#5341cd",
+                        "on-tertiary-container": "#f8f6ff",
+                        "background": "#f8f9fd"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "margin-desktop": "40px",
+                        "container-max-width": "1440px",
+                        "unit": "8px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-sm": ["Plus Jakarta Sans"],
+                        "body-md": ["Inter"],
+                        "display-lg": ["Plus Jakarta Sans"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "body-lg": ["Inter"],
+                        "label-md": ["Inter"],
+                        "display-lg-mobile": ["Plus Jakarta Sans"]
+                    },
+                    "fontSize": {
+                        "headline-sm": ["20px", { "lineHeight": "1.4", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "body-md": ["14px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "display-lg": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.03em", "fontWeight": "800" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-lg": ["16px", { "lineHeight": "1.6", "fontWeight": "500" }],
+                        "label-md": ["12px", { "lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "display-lg-mobile": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "800" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined[data-weight="fill"] {
+            font-variation-settings: 'FILL' 1;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md antialiased min-h-screen flex w-full overflow-x-hidden">
+<!-- SideNavBar (Shared Component) -->
+<nav class="fixed left-0 top-0 h-full w-[280px] bg-[#1B1F3B] shadow-lg flex flex-col h-full py-unit-gutter z-50 hidden md:flex">
+<!-- Brand Header -->
+<div class="px-6 pb-6 flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center overflow-hidden flex-shrink-0">
+<span class="material-symbols-outlined text-on-primary-container" data-weight="fill">admin_panel_settings</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-on-primary-fixed text-white">SheetLearning</span>
+<span class="font-body-md text-body-md text-secondary-container">Student Portal</span>
+</div>
+</div>
+<!-- Navigation Links -->
+<ul class="flex flex-col flex-1 px-4 space-y-1">
+<!-- Active Tab: Dashboard -->
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-secondary-container font-bold hover:bg-primary-container/10 transition-colors active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-body-md text-body-md">Dashboard</span>
+</a>
+</li>
+<!-- Inactive Tabs -->
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined">fitness_center</span>
+<span class="font-body-md text-body-md">Exercises</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined">trending_up</span>
+<span class="font-body-md text-body-md">Progression</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined">forum</span>
+<span class="font-body-md text-body-md">Forum</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined">school</span>
+<span class="font-body-md text-body-md">Teachers</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="font-body-md text-body-md">Lessons</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined">chat</span>
+<span class="font-body-md text-body-md">Chat</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined">payments</span>
+<span class="font-body-md text-body-md">Subscription</span>
+</a>
+</li>
+</ul>
+</nav>
+<!-- Main Content Canvas -->
+<div class="flex-1 flex flex-col md:ml-[280px] min-h-screen">
+<!-- TopAppBar (Shared Component) -->
+<header class="docked full-width top-0 border-b border-outline-variant shadow-sm flex justify-between items-center h-16 px-margin-mobile md:px-margin-desktop bg-surface-lowest dark:bg-surface-dim z-40 sticky top-0 bg-white">
+<div class="flex items-center">
+<!-- Mobile Menu Icon (Hidden on Desktop) -->
+<button class="md:hidden mr-4 text-on-surface-variant">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<span class="font-headline-sm text-headline-sm text-primary md:hidden">SheetLearning</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="w-10 h-10 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary-container duration-200 ease-in-out transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="w-10 h-10 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary-container duration-200 ease-in-out transition-colors">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="w-10 h-10 rounded-full hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary-container duration-200 ease-in-out transition-colors">
+<span class="material-symbols-outlined">help</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-primary-fixed overflow-hidden border border-outline-variant cursor-pointer ml-2">
+<img alt="User Avatar" class="w-full h-full object-cover" data-alt="A small, professional headshot avatar of an administrative user, facing forward with a neutral expression, brightly lit against a light grey background to fit seamlessly within a clean, modern dashboard header." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBBSmN8BtVxDaYCqD1ZLMq-OKXaRfGNsVvpgN16NagzqJgT4yDMmibaiWpEejVpJa6Kheed64Ufr5Gpr2sI2r_UpZrajTPhfAZdBLweAcYaJgP30JM8TR41G2Msd5blXtiOXTjU2MaY7JYwYXF1dWd9lasdvopijqeuJE-IrVsm8dFYolVgc4MRMvCZy4D_q9LmGpS1d6WBhG6UcMZzv5Ru3gZyJ9owPznJIkaAPxkoeiwDrlRFOAfLwn_HAL3TkKxsz3_JE6HZ0XM"/>
+</div>
+</div>
+</header>
+<!-- Dashboard Content -->
+<main class="flex-1 p-margin-mobile md:p-margin-desktop space-y-8 bg-surface">
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div>
+<h1 class="font-headline-md text-headline-md text-on-surface">Pannello di Amministrazione</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Panoramica delle metriche chiave e delle attività recenti sulla piattaforma.</p>
+</div>
+<button class="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-primary text-on-primary rounded-lg font-label-md text-label-md hover:bg-surface-tint transition-all shadow-sm hover:shadow-md active:scale-95 w-full md:w-auto">
+<span class="material-symbols-outlined text-[18px]">download</span>
+                    Scarica Report PDF
+                </button>
+</div>
+<!-- KPI Cards Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+<!-- Card 1: Total Users -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+<div class="flex justify-between items-start mb-4">
+<div class="p-2 bg-primary-fixed rounded-lg text-primary">
+<span class="material-symbols-outlined">group</span>
+</div>
+<span class="font-label-md text-label-md text-secondary bg-secondary-fixed/50 px-2.5 py-1 rounded-full flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">arrow_upward</span> 12.5%
+                        </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mb-1">Utenti Totali</p>
+<h3 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface tracking-tight">24,592</h3>
+<!-- Sparkline -->
+<div class="h-10 mt-4 w-full">
+<svg class="w-full h-full preserve-3d" preserveaspectratio="none" viewbox="0 0 100 30">
+<path d="M0,25 L10,20 L20,22 L30,15 L40,18 L50,10 L60,12 L70,5 L80,8 L90,2 L100,5" fill="none" stroke="#5341cd" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+<path d="M0,25 L10,20 L20,22 L30,15 L40,18 L50,10 L60,12 L70,5 L80,8 L90,2 L100,5 L100,30 L0,30 Z" fill="url(#grad1)" opacity="0.2"></path>
+<defs>
+<lineargradient id="grad1" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" style="stop-color:#5341cd;stop-opacity:1"></stop>
+<stop offset="100%" style="stop-color:#5341cd;stop-opacity:0"></stop>
+</lineargradient>
+</defs>
+</svg>
+</div>
+</div>
+<!-- Card 2: Revenue -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+<div class="flex justify-between items-start mb-4">
+<div class="p-2 bg-primary-fixed rounded-lg text-primary">
+<span class="material-symbols-outlined">payments</span>
+</div>
+<span class="font-label-md text-label-md text-secondary bg-secondary-fixed/50 px-2.5 py-1 rounded-full flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">arrow_upward</span> 8.2%
+                        </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mb-1">Entrate Mensili</p>
+<h3 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface tracking-tight">€45,200</h3>
+<!-- Sparkline -->
+<div class="h-10 mt-4 w-full">
+<svg class="w-full h-full preserve-3d" preserveaspectratio="none" viewbox="0 0 100 30">
+<path d="M0,28 L15,25 L30,26 L45,18 L60,20 L75,10 L90,12 L100,5" fill="none" stroke="#5341cd" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+<!-- Card 3: Active Teachers -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+<div class="flex justify-between items-start mb-4">
+<div class="p-2 bg-tertiary-fixed rounded-lg text-tertiary">
+<span class="material-symbols-outlined">school</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant bg-surface-container px-2.5 py-1 rounded-full flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">horizontal_rule</span> 0.0%
+                        </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mb-1">Insegnanti Attivi</p>
+<h3 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface tracking-tight">184</h3>
+<!-- Sparkline -->
+<div class="h-10 mt-4 w-full">
+<svg class="w-full h-full preserve-3d" preserveaspectratio="none" viewbox="0 0 100 30">
+<path d="M0,15 L20,16 L40,14 L60,15 L80,16 L100,15" fill="none" stroke="#787586" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+<!-- Card 4: Lesson Completion Rate -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
+<div class="flex justify-between items-start mb-4">
+<div class="p-2 bg-error-container rounded-lg text-error">
+<span class="material-symbols-outlined">analytics</span>
+</div>
+<span class="font-label-md text-label-md text-error bg-error-container/50 px-2.5 py-1 rounded-full flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">arrow_downward</span> 2.1%
+                        </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mb-1">Tasso Completamento</p>
+<h3 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface tracking-tight">76.4%</h3>
+<!-- Sparkline -->
+<div class="h-10 mt-4 w-full">
+<svg class="w-full h-full preserve-3d" preserveaspectratio="none" viewbox="0 0 100 30">
+<path d="M0,5 L20,8 L40,6 L60,15 L80,12 L100,20" fill="none" stroke="#ba1a1a" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+</div>
+<!-- Secondary Grids: Table & Chart -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<!-- Moderation Log Table (Left/Larger) -->
+<div class="lg:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm flex flex-col overflow-hidden">
+<div class="p-6 border-b border-outline-variant flex justify-between items-center bg-surface-container-lowest">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Registro di Moderazione Recente</h2>
+<button class="text-primary hover:text-surface-tint font-label-md text-label-md transition-colors">Vedi Tutti</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="py-3 px-6 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Data</th>
+<th class="py-3 px-6 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Utente</th>
+<th class="py-3 px-6 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Azione</th>
+<th class="py-3 px-6 font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Stato</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant font-body-md text-body-md text-on-surface">
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-4 px-6 whitespace-nowrap text-on-surface-variant">12 Ott, 14:30</td>
+<td class="py-4 px-6 font-body-lg text-body-lg">Marco Rossi</td>
+<td class="py-4 px-6">Segnalazione commento inappropriato</td>
+<td class="py-4 px-6">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-md text-label-md bg-[#E8F5E9] text-[#2E7D32]">Risolto</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-4 px-6 whitespace-nowrap text-on-surface-variant">12 Ott, 11:15</td>
+<td class="py-4 px-6 font-body-lg text-body-lg">Giulia Bianchi</td>
+<td class="py-4 px-6">Verifica credenziali insegnante</td>
+<td class="py-4 px-6">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-md text-label-md bg-[#FFF8E1] text-[#F57F17]">In Attesa</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-4 px-6 whitespace-nowrap text-on-surface-variant">11 Ott, 18:45</td>
+<td class="py-4 px-6 font-body-lg text-body-lg">Luca Verdi</td>
+<td class="py-4 px-6">Rimozione spartito coperto da copyright</td>
+<td class="py-4 px-6">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-md text-label-md bg-[#E8F5E9] text-[#2E7D32]">Risolto</span>
+</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-4 px-6 whitespace-nowrap text-on-surface-variant">11 Ott, 09:20</td>
+<td class="py-4 px-6 font-body-lg text-body-lg">Elena Neri</td>
+<td class="py-4 px-6">Disputa rimborso abbonamento</td>
+<td class="py-4 px-6">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-md text-label-md bg-[#FFEBEE] text-[#C62828]">Richiede Azione</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Teacher Rating Chart (Right/Smaller) -->
+<div class="lg:col-span-4 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm flex flex-col p-6">
+<h2 class="font-headline-sm text-headline-sm text-on-surface mb-2">Distribuzione Valutazioni</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6">Soddisfazione degli studenti per le lezioni di questo mese.</p>
+<div class="flex-1 flex flex-col justify-center space-y-6">
+<!-- Positive Rating -->
+<div class="flex items-center gap-4">
+<div aria-hidden="true" class="text-3xl">😊</div>
+<div class="flex-1">
+<div class="flex justify-between mb-1">
+<span class="font-body-md text-body-md text-on-surface">Positivo</span>
+<span class="font-label-md text-label-md text-on-surface-variant">78%</span>
+</div>
+<div class="w-full bg-surface-container rounded-full h-2">
+<div class="bg-primary h-2 rounded-full" style="width: 78%"></div>
+</div>
+</div>
+</div>
+<!-- Neutral Rating -->
+<div class="flex items-center gap-4">
+<div aria-hidden="true" class="text-3xl">😐</div>
+<div class="flex-1">
+<div class="flex justify-between mb-1">
+<span class="font-body-md text-body-md text-on-surface">Neutro</span>
+<span class="font-label-md text-label-md text-on-surface-variant">15%</span>
+</div>
+<div class="w-full bg-surface-container rounded-full h-2">
+<div class="bg-tertiary-container h-2 rounded-full" style="width: 15%"></div>
+</div>
+</div>
+</div>
+<!-- Negative Rating -->
+<div class="flex items-center gap-4">
+<div aria-hidden="true" class="text-3xl">😞</div>
+<div class="flex-1">
+<div class="flex justify-between mb-1">
+<span class="font-body-md text-body-md text-on-surface">Negativo</span>
+<span class="font-label-md text-label-md text-on-surface-variant">7%</span>
+</div>
+<div class="w-full bg-surface-container rounded-full h-2">
+<div class="bg-error h-2 rounded-full" style="width: 7%"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

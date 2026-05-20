@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SheetLearning - Lessons</title>
+<!-- Google Fonts & Material Symbols -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Theme Configuration -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary": "#5341cd",
+                        "surface-container-low": "#f2f3f7",
+                        "surface-bright": "#f8f9fd",
+                        "secondary-container": "#a19afd",
+                        "on-background": "#191c1f",
+                        "on-primary-container": "#faf6ff",
+                        "background": "#f8f9fd",
+                        "tertiary-fixed": "#dfe0ff",
+                        "surface": "#f8f9fd",
+                        "on-tertiary-fixed": "#151935",
+                        "on-secondary-fixed-variant": "#413996",
+                        "on-primary": "#ffffff",
+                        "surface-container": "#edeef2",
+                        "on-tertiary-container": "#f8f6ff",
+                        "inverse-primary": "#c6bfff",
+                        "on-error": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "outline-variant": "#c8c4d7",
+                        "primary-fixed": "#e4dfff",
+                        "primary-container": "#6c5ce7",
+                        "on-primary-fixed-variant": "#4029ba",
+                        "error": "#ba1a1a",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-container": "#352c8a",
+                        "inverse-surface": "#2e3134",
+                        "primary-fixed-dim": "#c6bfff",
+                        "inverse-on-surface": "#eff1f5",
+                        "on-tertiary-fixed-variant": "#414563",
+                        "tertiary": "#535776",
+                        "outline": "#787586",
+                        "error-container": "#ffdad6",
+                        "on-primary-fixed": "#160066",
+                        "on-surface": "#191c1f",
+                        "secondary-fixed-dim": "#c5c0ff",
+                        "on-secondary-fixed": "#140067",
+                        "tertiary-fixed-dim": "#c1c4e9",
+                        "surface-container-highest": "#e1e2e6",
+                        "tertiary-container": "#6c6f90",
+                        "surface-variant": "#e1e2e6",
+                        "on-surface-variant": "#474554",
+                        "surface-container-high": "#e7e8ec",
+                        "on-secondary": "#ffffff",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-fixed": "#e3dfff",
+                        "secondary": "#5952af",
+                        "surface-tint": "#5847d2",
+                        "surface-dim": "#d9dade"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "8px",
+                        "gutter": "24px",
+                        "container-max-width": "1440px",
+                        "margin-mobile": "16px",
+                        "margin-desktop": "40px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "headline-sm": ["Plus Jakarta Sans"],
+                        "display-lg": ["Plus Jakarta Sans"],
+                        "body-md": ["Inter"],
+                        "display-lg-mobile": ["Plus Jakarta Sans"],
+                        "body-lg": ["Inter"],
+                        "label-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["24px", { "lineHeight": "1.3", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-sm": ["20px", { "lineHeight": "1.4", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "display-lg": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.03em", "fontWeight": "800" }],
+                        "body-md": ["14px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "display-lg-mobile": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+                        "body-lg": ["16px", { "lineHeight": "1.6", "fontWeight": "500" }],
+                        "label-md": ["12px", { "lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen font-body-md flex antialiased">
+<!-- SideNavBar -->
+<nav class="bg-[#1B1F3B] fixed left-0 top-0 h-full w-[280px] shadow-lg flex flex-col py-gutter z-50">
+<div class="px-gutter mb-8">
+<h1 class="font-headline-md text-headline-md text-on-primary-fixed mb-1">SheetLearning</h1>
+<p class="font-body-md text-body-md text-secondary-container opacity-70">Student Portal</p>
+</div>
+<ul class="flex flex-col flex-1 px-unit gap-1 font-body-md text-body-md">
+<!-- Dashboard -->
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150 group" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-secondary-container transition-colors">dashboard</span>
+<span class="group-hover:text-secondary-container transition-colors">Dashboard</span>
+</a>
+</li>
+<!-- Exercises -->
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150 group" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-secondary-container transition-colors">fitness_center</span>
+<span class="group-hover:text-secondary-container transition-colors">Exercises</span>
+</a>
+</li>
+<!-- Progression -->
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150 group" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-secondary-container transition-colors">trending_up</span>
+<span class="group-hover:text-secondary-container transition-colors">Progression</span>
+</a>
+</li>
+<!-- Forum -->
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150 group" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-secondary-container transition-colors">forum</span>
+<span class="group-hover:text-secondary-container transition-colors">Forum</span>
+</a>
+</li>
+<!-- Teachers -->
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150 group" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-secondary-container transition-colors">school</span>
+<span class="group-hover:text-secondary-container transition-colors">Teachers</span>
+</a>
+</li>
+<!-- Lessons (ACTIVE) -->
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-secondary-container font-bold bg-primary-container/10 active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">menu_book</span>
+<span>Lessons</span>
+</a>
+</li>
+<!-- Chat -->
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150 group" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-secondary-container transition-colors">chat</span>
+<span class="group-hover:text-secondary-container transition-colors">Chat</span>
+</a>
+</li>
+<!-- Subscription -->
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150 group" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-secondary-container transition-colors">payments</span>
+<span class="group-hover:text-secondary-container transition-colors">Subscription</span>
+</a>
+</li>
+</ul>
+<div class="px-gutter mt-auto pt-8 border-t border-outline-variant/10">
+<div class="flex items-center gap-3 cursor-pointer group">
+<img alt="Student Profile Picture" class="w-10 h-10 rounded-full object-cover border-2 border-transparent group-hover:border-secondary-container transition-colors" data-alt="A close-up portrait of a young adult music student with a bright, engaged expression. The background is a soft, out-of-focus music studio environment. The lighting is warm and natural, creating a clean, modern aesthetic suitable for a professional platform profile." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD7D28p8kD7iY9RTxAvPLXCaapx7yl3nl7w2lEql9kggcgHoYHlZNIK61JPw3RdBNA4oGHhALxYGlxXW8yBBwPEP-r2jjjitRAcyupvp7VegonbTTx7mG_UkgQ-ecyyQdyxxT4LYfksBzDZEnFDklll4cSZ7jCgdqw8V4u3wFwTq3aHtmn3N6YwgMCUvWTq8ULOGf5lA-qEnOmK4rimBZGk9nIjlh_7WHuLxJVKKjzxl5F5LRBBHwbh3AjASijDbR8DlbO0F7tG1kI"/>
+<div>
+<p class="font-body-md text-body-md text-secondary-container font-medium">Alex Student</p>
+<p class="font-label-md text-label-md text-on-surface-variant opacity-70">Piano Intermediate</p>
+</div>
+</div>
+</div>
+</nav>
+<!-- Main Content Wrapper -->
+<div class="flex-1 ml-[280px] flex flex-col min-h-screen">
+<!-- TopAppBar -->
+<header class="bg-surface-container-lowest shadow-sm flex justify-between items-center h-16 px-margin-desktop sticky top-0 z-40">
+<div class="flex items-center gap-4 flex-1">
+<div class="relative w-64">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full bg-surface-container-low border-none rounded-full py-2 pl-10 pr-4 font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary-container focus:bg-surface-container-lowest transition-all placeholder:text-on-surface-variant/70" placeholder="Search..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary-container hover:bg-surface-container-low transition-colors duration-200 ease-in-out relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full border-2 border-surface-container-lowest"></span>
+</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary-container hover:bg-surface-container-low transition-colors duration-200 ease-in-out">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary-container hover:bg-surface-container-low transition-colors duration-200 ease-in-out">
+<span class="material-symbols-outlined">help</span>
+</button>
+</div>
+</header>
+<!-- Main Canvas -->
+<main class="flex-1 p-margin-desktop w-full max-w-container-max-width mx-auto">
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+<div>
+<h2 class="font-display-lg text-display-lg text-on-background mb-2">Le Mie Lezioni</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Gestisci le tue sessioni di apprendimento musicale.</p>
+</div>
+<button class="bg-primary-container text-on-primary-container hover:bg-surface-tint font-label-md text-label-md px-6 py-3 rounded-full flex items-center gap-2 shadow-[0_4px_6px_rgba(27,31,59,0.04)] hover:shadow-[0_10px_15px_rgba(27,31,59,0.08)] transition-all duration-200">
+<span class="material-symbols-outlined text-[18px]">add</span>
+                    Prenota Nuova Lezione
+                </button>
+</div>
+<!-- Filter Bar -->
+<div class="flex items-center gap-2 mb-8 overflow-x-auto pb-2 scrollbar-hide">
+<button class="px-5 py-2 rounded-full font-label-md text-label-md bg-secondary-container text-on-secondary-container border border-transparent shadow-sm">
+                    Tutte
+                </button>
+<button class="px-5 py-2 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors whitespace-nowrap">
+                    Programmate
+                </button>
+<button class="px-5 py-2 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors whitespace-nowrap">
+                    Completate
+                </button>
+<button class="px-5 py-2 rounded-full font-label-md text-label-md bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low transition-colors whitespace-nowrap">
+                    Annullate
+                </button>
+</div>
+<!-- Lessons Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+<!-- Card 1: Scheduled (Upcoming) -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 hover:shadow-[0_10px_15px_rgba(27,31,59,0.08)] transition-shadow duration-300 relative overflow-hidden group">
+<div class="absolute top-0 left-0 w-1 h-full bg-primary-container"></div>
+<div class="flex justify-between items-start mb-6">
+<div class="flex items-center gap-4">
+<img alt="Teacher Avatar" class="w-12 h-12 rounded-full object-cover border border-outline-variant" data-alt="A professional headshot of a female piano teacher in a bright, modern music studio. She is smiling gently, exuding warmth and expertise. The lighting is soft and flattering, contributing to a high-end, trustworthy corporate aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAvVzNHNedqdQXdOWu5pkQbMbkuvbVmo_KqUWNviuEaZRmn1n6KCoq_rf4WEIjZ1dX8A3oEC4LT0C3_D0m8Z2eP3VOv_1wlFN_IpPziB0OYwpiMtN6yw38PBwEymOYtH2ORGTylSDvZBGMW_817CL--gNW5xbkZaBjMzNpmFOdoFDgdJML4q-Ty6KmRdSco9c8o8yzPzpXb42zn2PfIH7xz-yLZ-6IMyaQOjoSbg-sLQfIBzUUWEB-M6E0YpP3z9TJsh-2BIV8qK8I"/>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-background">Marta Bianchi</h3>
+<p class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[14px]">piano</span>
+                                    Pianoforte
+                                </p>
+</div>
+</div>
+<span class="bg-primary-fixed text-on-primary-fixed-variant font-label-md text-label-md px-3 py-1 rounded-full text-[10px] uppercase tracking-wider">
+                            Programmata
+                        </span>
+</div>
+<div class="bg-surface-bright rounded-lg p-4 mb-6 border border-outline-variant/50">
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2 text-on-surface">
+<span class="material-symbols-outlined text-primary-container text-[20px]">calendar_month</span>
+<span class="font-body-lg text-body-lg">24 Ottobre 2024</span>
+</div>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">schedule</span>
+<span class="font-body-md text-body-md">15:00 - 16:00</span>
+</div>
+<span class="font-label-md text-label-md text-primary-container">Tra 2 giorni</span>
+</div>
+</div>
+<div class="flex gap-3">
+<button class="flex-1 bg-surface-container-low text-primary-container font-label-md text-label-md py-2.5 rounded-lg border border-transparent hover:bg-primary-container/10 transition-colors">
+                            Dettagli
+                        </button>
+<button class="flex-1 bg-primary-container text-on-primary-container font-label-md text-label-md py-2.5 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                            Entra in Aula
+                        </button>
+</div>
+</div>
+<!-- Card 2: Completed -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 hover:shadow-[0_4px_6px_rgba(27,31,59,0.04)] transition-shadow duration-300 relative">
+<div class="flex justify-between items-start mb-6 opacity-80">
+<div class="flex items-center gap-4">
+<img alt="Teacher Avatar" class="w-12 h-12 rounded-full object-cover border border-outline-variant grayscale-[20%]" data-alt="A polished portrait of a male music instructor in a subtly lit acoustic room. He looks professional and experienced. The overall tone of the image is calm and slightly muted, fitting nicely into a minimalist digital interface layout." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCYP72IkrCxlO3qWRwRtSIM0PkaHibFCh-6wPC-ToAhLSxvI867UVjapuWjwSyc8ZNNOuA8QYhCRLlGwX23UNyZgj6keXHi0iAoihA_NGneNEXLmPYt_cESTJfF6Jb3ug56JoZhvI-QwkGwnKBO3gJ9LRPbm9k0lc11lO8U_QGiDeQeSqKXNugqTv9exaJSj8DimE3Mvia0ZOI3BJalSGJrkP5jKN7-ceDl_q-gPPUACZkvOuaSHLtUObVxlsBeCZne45Mo3t1E-XI"/>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-background">Luca Romano</h3>
+<p class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[14px]">music_note</span>
+                                    Teoria Musicale
+                                </p>
+</div>
+</div>
+<span class="bg-surface-variant text-on-surface-variant font-label-md text-label-md px-3 py-1 rounded-full text-[10px] uppercase tracking-wider">
+                            Completata
+                        </span>
+</div>
+<div class="bg-surface-bright rounded-lg p-4 mb-6 border border-outline-variant/50 opacity-80">
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2 text-on-surface">
+<span class="material-symbols-outlined text-outline text-[20px]">calendar_month</span>
+<span class="font-body-lg text-body-lg">18 Ottobre 2024</span>
+</div>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">schedule</span>
+<span class="font-body-md text-body-md">10:00 - 11:30</span>
+</div>
+</div>
+</div>
+<div class="flex gap-3">
+<button class="flex-1 bg-surface-container-lowest text-on-surface border border-outline-variant font-label-md text-label-md py-2.5 rounded-lg hover:bg-surface-container-low transition-colors">
+                            Vedi Appunti
+                        </button>
+</div>
+</div>
+<!-- Card 3: Cancelled -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 hover:shadow-[0_4px_6px_rgba(27,31,59,0.04)] transition-shadow duration-300 relative">
+<div class="flex justify-between items-start mb-6 opacity-70">
+<div class="flex items-center gap-4">
+<img alt="Teacher Avatar" class="w-12 h-12 rounded-full object-cover border border-outline-variant" data-alt="A professional headshot of a female piano teacher in a bright, modern music studio. She is smiling gently, exuding warmth and expertise. The lighting is soft and flattering, contributing to a high-end, trustworthy corporate aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAsFVDjSGpVux-ZkyzP-dF8wjX-DZ2BlkQYI7-L54dC3ZxLzva8AoQzYXnx3RQa5r_lkmBmCk3ambBO7cvZKBu2soFtLFu9i8yiJBw8CFqLKeeUjh8tLAzItpgZaKOL2P0nbrhQIDb44Qh-oTTAWNRtxAHmZqtFftL5f5L8Ay9zzhVmfkXb57l5aJq2rnCiDlKS889Iki6xm_kwNZD8RQ8JCllxjEJMx9QV30d1P8cI7h1-Smzpz8A5f8fb8ipXqeRuk1RQKXuewxE"/>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-background line-through decoration-outline-variant">Marta Bianchi</h3>
+<p class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[14px]">piano</span>
+                                    Pianoforte
+                                </p>
+</div>
+</div>
+<span class="bg-error-container text-on-error-container font-label-md text-label-md px-3 py-1 rounded-full text-[10px] uppercase tracking-wider">
+                            Annullata
+                        </span>
+</div>
+<div class="bg-surface-bright rounded-lg p-4 mb-6 border border-outline-variant/50 opacity-70">
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2 text-on-surface">
+<span class="material-symbols-outlined text-outline text-[20px]">calendar_month</span>
+<span class="font-body-lg text-body-lg line-through decoration-outline-variant">15 Ottobre 2024</span>
+</div>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">schedule</span>
+<span class="font-body-md text-body-md line-through decoration-outline-variant">15:00 - 16:00</span>
+</div>
+</div>
+</div>
+<div class="flex gap-3">
+<button class="flex-1 bg-surface-container-lowest text-primary-container border border-outline-variant font-label-md text-label-md py-2.5 rounded-lg hover:bg-surface-container-low transition-colors">
+                            Riprogramma
+                        </button>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-low border-t border-outline-variant mt-auto">
+<div class="flex flex-col md:flex-row justify-between items-center py-gutter px-margin-desktop opacity-80 hover:opacity-100 transition-opacity duration-200">
+<div class="mb-4 md:mb-0">
+<span class="font-headline-sm text-headline-sm text-primary mr-2">SheetLearning</span>
+<span class="font-body-md text-body-md text-on-surface-variant">© 2024 SheetLearning Platform. All rights reserved.</span>
+</div>
+<ul class="flex flex-wrap gap-6 font-body-md text-body-md text-on-surface-variant">
+<li><a class="hover:underline hover:text-primary transition-colors" href="#">Terms of Service</a></li>
+<li><a class="hover:underline hover:text-primary transition-colors" href="#">Privacy Policy</a></li>
+<li><a class="hover:underline hover:text-primary transition-colors" href="#">Contact Support</a></li>
+<li><a class="hover:underline hover:text-primary transition-colors" href="#">About Us</a></li>
+</ul>
+</div>
+</footer>
+</div>
+</body></html>

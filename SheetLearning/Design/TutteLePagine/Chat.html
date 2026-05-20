@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<title>Chat - SheetLearning</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+</head>
+<body class="bg-background text-on-surface font-body-md">
+var isTeacher = Model.Role == "Insegnante";
+}
+
+<div class="flex flex-1 overflow-hidden gap-gutter -mx-margin-mobile md:-mx-margin-desktop px-margin-mobile md:px-margin-desktop" style="height: calc(100vh - 160px);">
+  <!-- Left Pane: Conversations List -->
+  <aside id="chat-list-pane" class="w-full md:w-[340px] flex flex-col bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm overflow-hidden shrink-0">
+    <div class="p-4 border-b border-outline-variant bg-surface-bright">
+      <h3 class="font-headline-sm text-headline-sm text-on-surface mb-4">Chat</h3>
+      <div id="new-chat-section" class="flex items-center gap-2">
+        <input id="new-chat-search" class="flex-1 bg-surface-container-lowest border border-outline-variant rounded-lg py-2 px-3 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary-container transition-all text-sm" placeholder="..." type="text" />
+        <button id="new-chat-btn" class="bg-primary-container text-on-primary-container rounded-lg p-2 hover:brightness-110 transition-all shrink-0" title="Nuova chat">
+          <span class="material-symbols-outlined text-[20px]">add_comment</span>
+        </button>
+      </div>
+    </div>
+    <div id="chat-list" class="flex-1 overflow-y-auto custom-scrollbar">
+      <div id="chat-list-loading" class="p-6 text-center text-on-surface-variant">
+        <span class="material-symbols-outlined animate-spin text-[20px] mb-1 block">progress_activity</span>
+        Caricamento chat...
+      </div>
+      <div id="chat-list-empty" class="hidden p-6 text-center text-on-surface-variant">
+        <span class="material-symbols-outlined text-[36px] mb-2 block text-outline-variant">chat</span>
+        <p class="font-body-md text-body-md">Nessuna chat ancora</p>
+      </div>
+      <div id="chat-list-error" class="hidden p-4 text-error font-body-md text-body-md"></div>
+    </div>
+  </aside>
+
+  <!-- Right Pane: Active Chat Window -->
+  <section id="chat-messages-pane" class="flex-1 flex flex-col bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm overflow-hidden relative hidden md:flex">
+    <div id="no-chat-selected" class="flex-1 flex items-center justify-center text-on-surface-variant">
+      <div class="text-center">
+        <span class="material-symbols-outlined text-[64px] mb-4 block text-outline-variant">forum</span>
+        <p class="font-body-lg text-body-lg">Seleziona una chat</p>
+        <p class="font-body-md text-body-md mt-1">Scegli una conversazione dalla lista</p>
+      </div>
+    </div>
+
+    <div id="active-chat" class="hidden flex flex-col flex-1 overflow-hidden">
+      <div class="px-6 py-4 border-b border-outline-variant bg-surface-bright flex items-center justify-between z-10 shrink-0">
+        <div class="flex items-center gap-4">
+          <button id="mobile-back-btn" class="md:hidden text-on-surface-variant p-1 -ml-2" onclick="showChatList()">
+            <span class="material-symbols-outlined">arrow_back</span>
+          </button>
+          <div class="relative">
+            <div id="active-chat-avatar" class="w-10 h-10 rounded-full bg-primary-container/20 flex items-center justify-center text-primary-container font-label-md font-bold"></div>
+          </div>
+          <div>
+            <h3 id="active-chat-name" class="font-headline-sm text-[16px] text-on-surface"></h3>
+          </div>
+        </div>
+      </div>
+
+      <div id="messages-container" class="flex-1 overflow-y-auto custom-scrollbar p-6 flex flex-col gap-4 bg-[#FAFAFC] dark:bg-surface"></div>
+
+      <div id="typing-indicator" class="hidden px-6 py-1 text-on-surface-variant font-label-md text-label-md italic"></div>
+
+      <div class="p-4 bg-surface-container-lowest border-t border-outline-variant shrink-0">
+        <div class="flex items-end gap-2 bg-surface-bright border border-outline-variant rounded-2xl p-2 focus-within:border-primary-container focus-within:ring-1 focus-within:ring-primary-container transition-all shadow-sm">
+          <textarea id="message-input" class="w-full bg-transparent border-none focus:ring-0 resize-none max-h-[120px] min-h-[44px] py-3 font-body-md text-body-md text-on-surface placeholder:text-outline custom-scrollbar" placeholder="Scrivi un messaggio..." rows="1"></textarea>
+          <button id="send-btn" class="p-3 bg-primary-container text-on-primary rounded-xl hover:brightness-110 transition-all shadow-sm shrink-0 mb-0.5 ml-1 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed">
+            <span class="material-symbols-outlined text-[20px]">send</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+
+@section Scripts {
+<script>
+  var isTeacher = ...;
+  var currentUserId = null;
+  var chats = [];
+  var activeChat = null;
+  var connection = null;
+  var typingTimer = null;
+
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!SheetAuth.isAuthenticated()) { SheetAuth.redirectToLogin(); return; }
+    var user = SheetAuth.getUser();
+    currentUserId = user ? parseInt(user.id) : null;
+
+    loadChats();
+    setupSignalR();
+    setupEventListeners();
+  });
+
+  function setupEventListeners() {
+    document.getElementById('send-btn').addEventListener('click', sendMessage);
+    document.getElementById('message-input').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+    });
+    document.getElementById('message-input').addEventListener('input', onTyping);
+
+    document.getElementById('new-chat-search').addEventListener('input', function () {
+      var val = this.value.trim().toLowerCase();
+      if (val.length < 2) { clearSearchResults(); return; }
+      searchContacts(val);
+    });
+
+    document.getElementById('new-chat-btn').addEventListener('click', function () {
+      var input = document.getElementById('new-chat-search');
+      input.value = '';
+      input.focus();
+    });
+  }
+
+  function loadChats() {
+    SheetAuth.apiFetch('/api/chats')
+      .then(function (res) { if (!res.ok) throw new Error('Errore'); return res.json(); })
+      .then(function (data) {
+        chats = data || [];
+        renderChatList(chats);
+      })
+      .catch(function (err) {
+        document.getElementById('chat-list-loading').classList.add('hidden');
+        document.getElementById('chat-list-error').textContent = err.message;
+        document.getElementById('chat-list-error').classList.remove('hidden');
+      });
+  }
+
+  function renderChatList(chatList) {
+    var loading = document.getElementById('chat-list-loading');
+    var empty = document.getElementById('chat-list-empty');
+    var list = document.getElementById('chat-list');
+
+    loading.classList.add('hidden');
+
+    list.querySelectorAll('.chat-item').forEach(function (el) { el.remove(); });
+
+    if (!chatList || chatList.length === 0) {
+      empty.classList.remove('hidden');
+      return;
+    }
+
+    empty.classList.add('hidden');
+
+    chatList.sort(function (a, b) { return new Date(b.lastMessageAt) - new Date(a.lastMessageAt); });
+
+    chatList.forEach(function (chat) {
+      var otherName = isTeacher ? chat.studentNickname : chat.teacherNickname;
+      var initials = (otherName || '?').charAt(0).toUpperCase();
+      var lastMsg = chat.lastMessage || '';
+      var timeStr = formatTime(chat.lastMessageAt);
+      var unread = chat.unreadCount || 0;
+
+      var item = document.createElement('div');
+      item.className = 'p-4 flex items-start gap-3 cursor-pointer hover:bg-surface-bright transition-colors border-b border-outline-variant/50 chat-item';
+      item.setAttribute('data-chat-id', chat.id);
+      item.innerHTML =
+        '<div class="relative shrink-0">' +
+          '<div class="w-12 h-12 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant font-label-md">' + escapeHtml(initials) + '</div>' +
+        '</div>' +
+        '<div class="flex-1 min-w-0">' +
+          '<div class="flex justify-between items-baseline mb-1">' +
+            '<h4 class="font-label-md text-label-md text-on-surface truncate">' + escapeHtml(otherName) + '</h4>' +
+            '<span class="font-label-md text-[10px] text-on-surface-variant">' + timeStr + '</span>' +
+          '</div>' +
+          '<p class="font-body-md text-[13px] text-on-surface-variant truncate">' + escapeHtml(lastMsg) + '</p>' +
+        '</div>' +
+        (unread > 0 ? '<div class="shrink-0 pt-1"><span class="bg-primary-container text-white text-[10px] font-bold px-2 py-0.5 rounded-full">' + unread + '</span></div>' : '');
+
+      item.addEventListener('click', function () { openChat(chat); });
+      list.appendChild(item);
+    });
+  }
+
+  function openChat(chat) {
+    activeChat = chat;
+
+    document.getElementById('no-chat-selected').classList.add('hidden');
+    document.getElementById('active-chat').classList.remove('hidden');
+
+    var otherName = isTeacher ? chat.studentNickname : chat.teacherNickname;
+    document.getElementById('active-chat-name').textContent = otherName;
+    document.getElementById('active-chat-avatar').textContent = (otherName || '?').charAt(0).toUpperCase();
+
+    document.querySelectorAll('.chat-item').forEach(function (i) { i.classList.remove('bg-primary-fixed/20', 'border-l-4', 'border-primary-container'); });
+    var activeItem = document.querySelector('.chat-item[data-chat-id="' + chat.id + '"]');
+    if (activeItem) activeItem.classList.add('bg-primary-fixed/20', 'border-l-4', 'border-primary-container');
+
+    if (window.innerWidth < 768) showChatMessages();
+
+    if (chat.id === 0) {
+      document.getElementById('messages-container').innerHTML =
+        '<div class="flex justify-center"><span class="bg-surface-container-low text-on-surface-variant font-label-md text-[11px] px-3 py-1 rounded-full border border-outline-variant/30">Inizia una conversazione</span></div>';
+      return;
+    }
+
+    loadMessages(chat.id);
+    markAsRead(chat.id);
+    if (connection && connection.state === 'Connected') connection.invoke('JoinChat', chat.id).catch(function () {});
+  }
+
+  function loadMessages(chatId) {
+    var container = document.getElementById('messages-container');
+    container.innerHTML = '<div class="text-center py-8 text-on-surface-variant"><span class="material-symbols-outlined animate-spin text-[20px] mb-1 block">progress_activity</span></div>';
+
+    SheetAuth.apiFetch('/api/chats/' + chatId + '/messages')
+      .then(function (res) { if (!res.ok) throw new Error('Errore'); return res.json(); })
+      .then(function (data) {
+        var messages = data.messages || [];
+        renderMessages(messages);
+      })
+      .catch(function (err) {
+        container.innerHTML = '<div class="text-center py-8 text-error">Errore nel caricamento dei messaggi</div>';
+      });
+  }
+
+  function renderMessages(messages) {
+    var container = document.getElementById('messages-container');
+    container.innerHTML = '';
+
+    if (!messages || messages.length === 0) {
+      container.innerHTML = '<div class="flex justify-center"><span class="bg-surface-container-low text-on-surface-variant font-label-md text-[11px] px-3 py-1 rounded-full border border-outline-variant/30">Inizia una conversazione</span></div>';
+      return;
+    }
+
+    var lastDate = null;
+    messages.forEach(function (msg) {
+      var msgDate = new Date(msg.createdAt).toDateString();
+      if (msgDate !== lastDate) {
+        var dateDiv = document.createElement('div');
+        dateDiv.className = 'flex justify-center';
+        dateDiv.innerHTML = '<span class="bg-surface-container-low text-on-surface-variant font-label-md text-[11px] px-3 py-1 rounded-full border border-outline-variant/30">' + formatDateLabel(new Date(msg.createdAt)) + '</span>';
+        container.appendChild(dateDiv);
+        lastDate = msgDate;
+      }
+
+      var isMine = msg.senderId === currentUserId;
+      var msgEl = document.createElement('div');
+      msgEl.className = 'flex gap-3 max-w-[80%]' + (isMine ? ' self-end' : '');
+      msgEl.setAttribute('data-message-id', msg.id);
+
+      if (isMine) {
+        msgEl.innerHTML =
+          '<div class="flex flex-col gap-1 items-end">' +
+            '<div class="bg-primary-container text-on-primary p-3.5 rounded-2xl rounded-br-none shadow-sm font-body-md text-body-md">' + escapeHtml(msg.contenuto) + '</div>' +
+            '<span class="text-[10px] text-on-surface-variant font-label-md pr-1">' + formatTime(msg.createdAt) + '</span>' +
+          '</div>';
+      } else {
+        var senderInit = (msg.senderNickname || '?').charAt(0).toUpperCase();
+        msgEl.innerHTML =
+          '<div class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant text-[10px] shrink-0 mt-auto">' + senderInit + '</div>' +
+          '<div class="flex flex-col gap-1 items-start">' +
+            '<div class="bg-surface-container-lowest border border-outline-variant text-on-surface p-3.5 rounded-2xl rounded-bl-none shadow-sm font-body-md text-body-md">' + escapeHtml(msg.contenuto) + '</div>' +
+            '<span class="text-[10px] text-on-surface-variant font-label-md pl-1">' + formatTime(msg.createdAt) + '</span>' +
+          '</div>';
+      }
+      container.appendChild(msgEl);
+    });
+
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function sendMessage() {
+    if (!activeChat) return;
+    var input = document.getElementById('message-input');
+    var content = input.value.trim();
+    if (!content) return;
+
+    var otherUserId = isTeacher ? activeChat.studentId : activeChat.teacherId;
+    var btn = document.getElementById('send-btn');
+    btn.disabled = true;
+
+    SheetAuth.apiFetch('/api/chats/' + otherUserId + '/messages', {
+      method: 'POST',
+      body: JSON.stringify({ contenuto: content })
+    })
+      .then(function (res) {
+        if (!res.ok) return res.json().then(function (e) { throw new Error(e.errorMessage || 'Errore'); });
+        return res.json();
+      })
+      .then(function (msg) {
+        if (activeChat && activeChat.id === 0) {
+          activeChat.id = msg.chatId;
+          activeChat.lastMessageAt = msg.createdAt;
+        }
+        appendMessage(msg);
+        input.value = '';
+        input.style.height = 'auto';
+        btn.disabled = false;
+        loadChats();
+      })
+      .catch(function (err) {
+        btn.disabled = false;
+        alert('Errore nell\'invio del messaggio: ' + err.message);
+      });
+  }
+
+  function appendMessage(msg) {
+    if (!activeChat || msg.chatId !== activeChat.id) return;
+    var container = document.getElementById('messages-container');
+
+    var isMine = msg.senderId === currentUserId;
+    var msgEl = document.createElement('div');
+    msgEl.className = 'flex gap-3 max-w-[80%]' + (isMine ? ' self-end' : '');
+    msgEl.setAttribute('data-message-id', msg.id);
+
+    if (isMine) {
+      msgEl.innerHTML =
+        '<div class="flex flex-col gap-1 items-end">' +
+          '<div class="bg-primary-container text-on-primary p-3.5 rounded-2xl rounded-br-none shadow-sm font-body-md text-body-md">' + escapeHtml(msg.contenuto) + '</div>' +
+          '<span class="text-[10px] text-on-surface-variant font-label-md pr-1">' + formatTime(msg.createdAt) + '</span>' +
+        '</div>';
+    } else {
+      var senderInit = (msg.senderNickname || '?').charAt(0).toUpperCase();
+      msgEl.innerHTML =
+        '<div class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant text-[10px] shrink-0 mt-auto">' + senderInit + '</div>' +
+        '<div class="flex flex-col gap-1 items-start">' +
+          '<div class="bg-surface-container-lowest border border-outline-variant text-on-surface p-3.5 rounded-2xl rounded-bl-none shadow-sm font-body-md text-body-md">' + escapeHtml(msg.contenuto) + '</div>' +
+          '<span class="text-[10px] text-on-surface-variant font-label-md pl-1">' + formatTime(msg.createdAt) + '</span>' +
+        '</div>';
+    }
+
+    container.appendChild(msgEl);
+    container.scrollTop = container.scrollHeight;
+    markAsRead(activeChat.id);
+  }
+
+  function markAsRead(chatId) {
+    SheetAuth.apiFetch('/api/chats/' + chatId + '/read', { method: 'POST' }).catch(function () {});
+  }
+
+  function onTyping() {
+    if (!activeChat || !connection || connection.state !== 'Connected') return;
+    connection.invoke('StartTyping', activeChat.id).catch(function () {});
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(function () {
+      connection.invoke('StopTyping', activeChat.id).catch(function () {});
+    }, 2000);
+  }
+
+  function setupSignalR() {
+    connection = new signalR.HubConnectionBuilder()
+      .withUrl('/hubs/chat', { accessTokenFactory: function () { return SheetAuth.getToken(); } })
+      .withAutomaticReconnect()
+      .build();
+
+    connection.on('ReceiveMessage', function (msg) {
+      if (activeChat && msg.chatId === activeChat.id) {
+        appendMessage(msg);
+        markAsRead(activeChat.id);
+      }
+      loadChats();
+    });
+
+    connection.on('UserTyping', function (chatId, nickname) {
+      if (activeChat && chatId === activeChat.id) {
+        var indicator = document.getElementById('typing-indicator');
+        indicator.textContent = nickname + ' sta scrivendo...';
+        indicator.classList.remove('hidden');
+      }
+    });
+
+    connection.on('UserStoppedTyping', function (chatId) {
+      if (activeChat && chatId === activeChat.id) {
+        document.getElementById('typing-indicator').classList.add('hidden');
+      }
+    });
+
+    connection.start().catch(function (err) { console.error('SignalR error:', err); });
+  }
+
+  function searchContacts(query) {
+    var url = isTeacher ? '/api/teachers/me/students' : '/api/teachers';
+    var headers = {};
+    var token = SheetAuth.getToken();
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+
+    fetch(url, { headers: headers })
+      .then(function (res) { if (!res.ok) throw new Error('Errore'); return res.json(); })
+      .then(function (data) {
+        showSearchResults(data, query);
+      })
+      .catch(function () {});
+  }
+
+  function showSearchResults(results, query) {
+    var list = document.getElementById('chat-list');
+    var existing = list.querySelector('.search-results');
+    if (existing) existing.remove();
+
+    var matched = (results || []).filter(function (r) {
+      var name = (r.nickname || '').toLowerCase();
+      return name.includes(query.toLowerCase());
+    }).slice(0, 5);
+
+    if (matched.length === 0) return;
+
+    var resultsDiv = document.createElement('div');
+    resultsDiv.className = 'search-results bg-surface-bright border-b border-outline-variant';
+
+    matched.forEach(function (r) {
+      var item = document.createElement('div');
+      item.className = 'p-3 flex items-center gap-3 cursor-pointer hover:bg-surface-container-low transition-colors';
+      item.innerHTML =
+        '<div class="w-10 h-10 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant font-label-md">' + (r.nickname || '?').charAt(0).toUpperCase() + '</div>' +
+        '<div><p class="font-body-md text-body-md text-on-surface">' + escapeHtml(r.nickname) + '</p></div>';
+      item.addEventListener('click', function () {
+        resultsDiv.remove();
+        document.getElementById('new-chat-search').value = '';
+
+        var existingChat = chats.find(function (c) {
+          return isTeacher ? (c.studentId === r.id) : (c.teacherId === r.userId || c.teacherId === r.id);
+        });
+        if (existingChat) { openChat(existingChat); return; }
+
+        var otherId = isTeacher ? r.id : (r.userId || r.id);
+        var chat = {
+          id: 0,
+          studentId: isTeacher ? r.id : currentUserId,
+          studentNickname: isTeacher ? r.nickname : (SheetAuth.getUser() || {}).nickname,
+          teacherId: isTeacher ? currentUserId : otherId,
+          teacherNickname: isTeacher ? (SheetAuth.getUser() || {}).nickname : r.nickname,
+          unreadCount: 0,
+          lastMessage: null,
+          lastMessageAt: new Date().toISOString(),
+          createdAt: new Date().toISOString()
+        };
+        openChat(chat);
+      });
+      resultsDiv.appendChild(item);
+    });
+
+    list.insertBefore(resultsDiv, list.firstChild);
+  }
+
+  function clearSearchResults() {
+    var existing = document.querySelector('.search-results');
+    if (existing) existing.remove();
+  }
+
+  document.getElementById('new-chat-search').addEventListener('blur', function () {
+    setTimeout(clearSearchResults, 200);
+  });
+
+  function showChatMessages() {
+    document.getElementById('chat-list-pane').classList.add('hidden');
+    document.getElementById('chat-messages-pane').classList.remove('hidden');
+    document.getElementById('chat-messages-pane').classList.add('flex');
+  }
+
+  function showChatList() {
+    document.getElementById('chat-list-pane').classList.remove('hidden');
+    document.getElementById('chat-messages-pane').classList.add('hidden');
+  }
+
+  function formatTime(dateStr) {
+    if (!dateStr) return '';
+    var d = new Date(dateStr);
+    var now = new Date();
+    var diff = now - d;
+    if (diff < 86400000 && d.getDate() === now.getDate()) {
+      return d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+    }
+    if (diff < 172800000) return 'Ieri';
+    if (diff < 604800000) {
+      var days = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
+      return days[d.getDay()];
+    }
+    return d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+  }
+
+  function formatDateLabel(d) {
+    var now = new Date();
+    if (d.toDateString() === now.toDateString()) return 'Oggi';
+    var yesterday = new Date(now); yesterday.setDate(yesterday.getDate() - 1);
+    if (d.toDateString() === yesterday.toDateString()) return 'Ieri';
+    return d.toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    var div = document.createElement('div');
+    div.appendChild(document.createTextNode(str));
+    return div.innerHTML;
+  }
+</script>
+}
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<title>Forum - SheetLearning</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+</head>
+<body class="bg-background text-on-surface font-body-md">
+}
+
+<!-- Header & Actions -->
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+  <div>
+    <h1 class="font-headline-md text-headline-md text-on-surface">Forum della Community</h1>
+    <p class="font-body-md text-body-md text-on-surface-variant mt-2 max-w-2xl">
+      Discuti tecniche, condividi progressi e connettiti con altri musicisti.
+    </p>
+  </div>
+  <div class="flex flex-col sm:flex-row items-center gap-4">
+    <div class="relative w-full sm:w-64">
+      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+      <input id="search-input" class="w-full bg-surface-container-lowest border border-outline-variant text-on-surface font-body-md text-body-md rounded-lg pl-10 pr-4 py-2.5 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all" placeholder="Search discussions..." type="text" />
+    </div>
+    <a href="/forum/new" class="w-full sm:w-auto bg-primary-container text-on-primary-container font-label-md text-label-md px-5 py-2.5 rounded-lg flex items-center justify-center gap-2 hover:opacity-90 transition-opacity shadow-sm whitespace-nowrap">
+      <span class="material-symbols-outlined text-[18px]">add</span>
+      Nuovo Post
+    </a>
+  </div>
+</div>
+
+<!-- Filters + Content Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+  <!-- Main Feed -->
+  <div class="lg:col-span-8 flex flex-col gap-6">
+    <!-- Filter Pills -->
+    <div class="flex flex-wrap items-center gap-3 border-b border-outline-variant pb-4 mb-2">
+      <button class="filter-btn bg-primary-container text-on-primary-container font-label-md text-label-md px-4 py-1.5 rounded-full border border-transparent shadow-sm" data-order="recenti">Recenti</button>
+      <button class="filter-btn bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md px-4 py-1.5 rounded-full border border-outline-variant hover:bg-surface-variant transition-colors" data-order="votati">Piu Votati</button>
+    </div>
+
+    <!-- Loading -->
+    <div id="loading" class="text-center py-12 text-on-surface-variant font-body-md text-body-md">
+      <span class="material-symbols-outlined animate-spin text-[24px] mb-2 block">progress_activity</span>
+      Caricamento...
+    </div>
+
+    <!-- Error -->
+    <div id="error-message" class="hidden p-4 bg-error-container/30 border border-error/30 rounded-lg text-on-error-container font-body-md text-body-md"></div>
+
+    <!-- Posts Container -->
+    <div id="posts-container" class="hidden flex flex-col gap-6"></div>
+
+    <!-- Load More -->
+    <button id="load-more-btn" class="hidden w-full py-4 border border-outline-variant rounded-xl text-primary font-label-md text-label-md hover:bg-surface-container-low transition-colors" onclick="loadPosts(currentPage + 1)">
+      Carica altre discussioni
+    </button>
+
+    <!-- No Posts -->
+    <div id="no-posts" class="hidden text-center py-12 text-on-surface-variant font-body-md text-body-md">
+      Nessuna discussione trovata. <a href="/forum/new" class="text-primary hover:underline">Crea il primo post</a>
+    </div>
+  </div>
+
+  <!-- Right Sidebar -->
+  <div class="lg:col-span-4 flex flex-col gap-6">
+    <div class="glass-panel border border-outline-variant rounded-xl p-6 relative overflow-hidden">
+      <div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2"></div>
+      <div class="relative z-10">
+        <div class="flex items-center gap-2 mb-4 text-primary">
+          <span class="material-symbols-outlined">campaign</span>
+          <h3 class="font-label-md text-label-md uppercase tracking-widest">Community Update</h3>
+        </div>
+        <h4 class="font-headline-sm text-headline-sm text-on-surface mb-2">Condividi i tuoi progressi</h4>
+        <p class="font-body-md text-body-md text-on-surface-variant mb-4">
+          Ogni settimana i post piu votati vengono messi in evidenza. Partecipa alle discussioni e fai sentire la tua voce.
+        </p>
+        <a href="/forum/new" class="text-primary font-label-md text-label-md flex items-center gap-1 hover:underline">
+          Crea un post <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+  <script>
+    var currentPage = 1;
+    var currentOrder = 'recenti';
+
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('.filter-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.filter-btn').forEach(function (b) {
+            b.className = 'filter-btn bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md px-4 py-1.5 rounded-full border border-outline-variant hover:bg-surface-variant transition-colors';
+          });
+          btn.className = 'filter-btn bg-primary-container text-on-primary-container font-label-md text-label-md px-4 py-1.5 rounded-full border border-transparent shadow-sm';
+          currentOrder = btn.dataset.order;
+          currentPage = 1;
+          document.getElementById('posts-container').innerHTML = '';
+          loadPosts(1);
+        });
+      });
+
+      loadPosts(1);
+    });
+
+    async function loadPosts(page) {
+      var loading = document.getElementById('loading');
+      var container = document.getElementById('posts-container');
+      var loadMore = document.getElementById('load-more-btn');
+      var noPosts = document.getElementById('no-posts');
+      var errorEl = document.getElementById('error-message');
+
+      loading.classList.remove('hidden');
+      container.classList.add('hidden');
+      loadMore.classList.add('hidden');
+      noPosts.classList.add('hidden');
+      errorEl.classList.add('hidden');
+
+      try {
+        var token = SheetAuth.getToken();
+        var headers = token ? { 'Authorization': 'Bearer ' + token } : {};
+        var res = await fetch('/api/posts?page=' + page + '&pageSize=20&orderBy=' + currentOrder, { headers: headers });
+
+        if (!res.ok) throw new Error('Errore nel caricamento dei post');
+
+        var data = await res.json();
+        var posts = data.posts || data;
+
+        if (page === 1) container.innerHTML = '';
+
+        if (!posts || posts.length === 0) {
+          if (page === 1) {
+            noPosts.classList.remove('hidden');
+          }
+        } else {
+          posts.forEach(function (post) {
+            container.appendChild(createPostCard(post));
+          });
+          container.classList.remove('hidden');
+
+          if (data.totalCount && page * 20 < data.totalCount) {
+            loadMore.classList.remove('hidden');
+            currentPage = page;
+          }
+        }
+      } catch (err) {
+        errorEl.textContent = err.message;
+        errorEl.classList.remove('hidden');
+      } finally {
+        loading.classList.add('hidden');
+      }
+    }
+
+    function createPostCard(post) {
+      var article = document.createElement('article');
+      article.className = 'bg-surface-container-lowest border border-outline-variant rounded-xl p-5 md:p-6 hover:shadow-[0_4px_6px_rgba(27,31,59,0.04),0_10px_15px_rgba(27,31,59,0.08)] transition-all duration-300 flex gap-4 md:gap-6 group';
+
+      // Vote column
+      var voteCol = document.createElement('div');
+      voteCol.className = 'flex flex-col items-center gap-1 min-w-[40px]';
+      var upBtn = document.createElement('button');
+      upBtn.className = (post.userVote === 'upvote' ? 'text-primary bg-primary-fixed' : 'text-on-surface-variant hover:text-primary') + ' transition-colors p-1 rounded-full hover:bg-primary-fixed';
+      upBtn.innerHTML = '<span class="material-symbols-outlined text-[24px]">keyboard_arrow_up</span>';
+      upBtn.onclick = function (e) { e.stopPropagation(); votePost(post.id, 'upvote', upBtn, downBtn, voteCount); };
+      var voteCount = document.createElement('span');
+      voteCount.className = 'font-label-md text-label-md text-on-surface';
+      voteCount.textContent = post.upvoteCount - post.downvoteCount;
+      var downBtn = document.createElement('button');
+      downBtn.className = (post.userVote === 'downvote' ? 'text-primary bg-primary-fixed' : 'text-on-surface-variant hover:text-error') + ' transition-colors p-1 rounded-full hover:bg-error-container';
+      downBtn.innerHTML = '<span class="material-symbols-outlined text-[24px]">keyboard_arrow_down</span>';
+      downBtn.onclick = function (e) { e.stopPropagation(); votePost(post.id, 'downvote', upBtn, downBtn, voteCount); };
+      voteCol.appendChild(upBtn);
+      voteCol.appendChild(voteCount);
+      voteCol.appendChild(downBtn);
+
+      // Content column
+      var contentCol = document.createElement('div');
+      contentCol.className = 'flex-grow flex flex-col';
+
+      // Author row
+      var authorRow = document.createElement('div');
+      authorRow.className = 'flex items-center gap-3 mb-3';
+      var avatar = document.createElement('div');
+      avatar.className = 'w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant text-[10px] font-label-md';
+      avatar.textContent = (post.autore.nickname || '?').charAt(0).toUpperCase();
+      var nickname = document.createElement('span');
+      nickname.className = 'font-label-md text-label-md text-on-surface';
+      nickname.textContent = post.autore.nickname;
+      var role = document.createElement('span');
+      role.className = 'font-label-md text-[10px] px-2 py-0.5 rounded-full ' + (post.autore.ruolo === 'Insegnante' ? 'bg-tertiary-container/20 text-tertiary' : 'bg-surface-container text-on-surface-variant');
+      role.textContent = post.autore.ruolo === 'Insegnante' ? 'Docente' : 'Studente';
+      var dot = document.createElement('span');
+      dot.className = 'text-outline-variant';
+      dot.textContent = '\u2022';
+      var time = document.createElement('span');
+      time.className = 'font-body-md text-body-md text-on-surface-variant text-[13px]';
+      time.textContent = timeAgo(post.createdAt);
+      authorRow.appendChild(avatar);
+      authorRow.appendChild(nickname);
+      authorRow.appendChild(role);
+      authorRow.appendChild(dot);
+      authorRow.appendChild(time);
+
+      // Title
+      var title = document.createElement('h2');
+      title.className = 'font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors cursor-pointer';
+      title.textContent = post.titolo;
+      title.onclick = function () { window.location.href = '/forum/' + post.id; };
+
+      // Snippet
+      var snippet = document.createElement('p');
+      snippet.className = 'font-body-md text-body-md text-on-surface-variant mt-2 line-clamp-2';
+      snippet.textContent = truncate(post.contenuto, 200);
+
+      // Footer
+      var footer = document.createElement('div');
+      footer.className = 'flex items-center gap-4 mt-4 pt-4 border-t border-surface-container';
+      var commentsLink = document.createElement('a');
+      commentsLink.href = '/forum/' + post.id;
+      commentsLink.className = 'flex items-center gap-1.5 text-on-surface-variant hover:text-primary cursor-pointer transition-colors';
+      commentsLink.innerHTML = '<span class="material-symbols-outlined text-[18px]">chat_bubble</span><span class="font-label-md text-label-md text-[13px]">' + post.commentCount + ' Commenti</span>';
+      footer.appendChild(commentsLink);
+
+      contentCol.appendChild(authorRow);
+      contentCol.appendChild(title);
+      contentCol.appendChild(snippet);
+      contentCol.appendChild(footer);
+
+      article.appendChild(voteCol);
+      article.appendChild(contentCol);
+      return article;
+    }
+
+    async function votePost(postId, voto, upBtn, downBtn, countEl) {
+      try {
+        var res = await SheetAuth.apiFetch('/api/votes', {
+          method: 'POST',
+          body: JSON.stringify({ targetType: 'post', targetId: postId, voto: voto })
+        });
+        if (res.ok) {
+          upBtn.className = (voto === 'upvote' ? 'text-primary bg-primary-fixed' : 'text-on-surface-variant hover:text-primary') + ' transition-colors p-1 rounded-full hover:bg-primary-fixed';
+          downBtn.className = (voto === 'downvote' ? 'text-primary bg-primary-fixed' : 'text-on-surface-variant hover:text-error') + ' transition-colors p-1 rounded-full hover:bg-error-container';
+          countEl.textContent = parseInt(countEl.textContent) + (voto === 'upvote' ? 1 : -1);
+        }
+      } catch (err) {}
+    }
+
+    function timeAgo(dateStr) {
+      var now = new Date();
+      var date = new Date(dateStr);
+      var diff = Math.floor((now - date) / 1000);
+      if (diff < 60) return 'Ora';
+      if (diff < 3600) return Math.floor(diff / 60) + ' min fa';
+      if (diff < 86400) return Math.floor(diff / 3600) + ' ore fa';
+      if (diff < 604800) return Math.floor(diff / 86400) + ' giorni fa';
+      return date.toLocaleDateString('it-IT');
+    }
+
+    function truncate(text, max) {
+      if (!text) return '';
+      return text.length > max ? text.substring(0, max) + '...' : text;
+    }
+  </script>
+}
+</body>
+</html>

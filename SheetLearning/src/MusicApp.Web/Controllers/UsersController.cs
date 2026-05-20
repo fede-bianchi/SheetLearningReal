@@ -31,6 +31,8 @@ public class UsersController : ControllerBase
     private readonly GetMyPaymentsHandler _getMyPaymentsHandler;
     private readonly GetFsrsAnalyticsHandler _fsrsHandler;
     private readonly IRefreshCookieHelper _refreshCookieHelper;
+    private readonly IUserRepository _userRepo;
+    private readonly ILessonBundlePurchaseRepository _bundlePurchaseRepo;
 
     public UsersController(
         GetMyProfileHandler getMyProfileHandler,
@@ -45,7 +47,9 @@ public class UsersController : ControllerBase
         GetMySubscriptionHandler getMySubscriptionHandler,
         GetMyPaymentsHandler getMyPaymentsHandler,
         GetFsrsAnalyticsHandler fsrsHandler,
-        IRefreshCookieHelper refreshCookieHelper)
+        IRefreshCookieHelper refreshCookieHelper,
+        IUserRepository userRepo,
+        ILessonBundlePurchaseRepository bundlePurchaseRepo)
     {
         _getMyProfileHandler = getMyProfileHandler;
         _updateMyProfileHandler = updateMyProfileHandler;
@@ -60,6 +64,8 @@ public class UsersController : ControllerBase
         _getMyPaymentsHandler = getMyPaymentsHandler;
         _fsrsHandler = fsrsHandler;
         _refreshCookieHelper = refreshCookieHelper;
+        _userRepo = userRepo;
+        _bundlePurchaseRepo = bundlePurchaseRepo;
     }
 
     [HttpGet("me")]
@@ -244,6 +250,26 @@ public class UsersController : ControllerBase
         var userId = GetCurrentUserId();
         var result = await _getMyBundlePurchasesHandler.HandleAsync(userId);
         return Ok(result.Value);
+    }
+
+    [HttpGet("me/dashboard")]
+    [Authorize]
+    public async Task<IActionResult> GetMyDashboard()
+    {
+        var userId = GetCurrentUserId();
+        var user = await _userRepo.GetByIdAsync(userId);
+        if (user is null)
+            return NotFound(new ApiError(ErrorCodes.UserNotFound, "Utente non trovato."));
+
+        var lezioniRimanenti = await _bundlePurchaseRepo
+            .GetTotalRemainingLessonsAsync(userId);
+
+        return Ok(new
+        {
+            saldo = user.Saldo,
+            lezioniRimanenti = lezioniRimanenti,
+            piano = user.Plan.Nome
+        });
     }
 
     [HttpGet("me/subscription")]

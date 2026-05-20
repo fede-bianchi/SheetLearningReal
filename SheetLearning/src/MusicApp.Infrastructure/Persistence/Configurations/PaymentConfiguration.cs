@@ -45,7 +45,7 @@ public class PaymentConfiguration : IEntityTypeConfiguration<Payment>
 
         builder.Property(e => e.Tipo)
             .HasColumnName("tipo")
-            .HasColumnType("ENUM('abbonamento_pro','bundle_lezioni','lezione_singola')")
+            .HasColumnType("ENUM('abbonamento_pro','bundle_lezioni','lezione_singola','pro','ultra')")
             .IsRequired();
 
         builder.Property(e => e.CreatedAt)

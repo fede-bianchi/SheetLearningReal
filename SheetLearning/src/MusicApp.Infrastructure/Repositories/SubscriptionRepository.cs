@@ -39,4 +39,10 @@ public class SubscriptionRepository : ISubscriptionRepository
         await _context.SaveChangesAsync();
         return subscription;
     }
+
+    public async Task<bool> ExistsByPaymentAsync(int paymentId)
+    {
+        return await _context.Subscriptions
+            .AnyAsync(s => s.PaymentId == paymentId);
+    }
 }

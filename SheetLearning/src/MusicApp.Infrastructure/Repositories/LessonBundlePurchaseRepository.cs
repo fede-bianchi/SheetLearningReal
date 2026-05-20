@@ -44,4 +44,31 @@ public class LessonBundlePurchaseRepository : ILessonBundlePurchaseRepository
         await _context.SaveChangesAsync();
         return purchase;
     }
+
+    public async Task<int> GetTotalRemainingLessonsAsync(int userId)
+    {
+        var purchases = await _context.LessonBundlePurchases
+            .Where(p => p.UserId == userId
+                     && p.LezioniUsate < p.LezioniTotali
+                     && (p.ExpiresAt == null || p.ExpiresAt > DateTime.UtcNow))
+            .ToListAsync();
+
+        return purchases.Sum(p => p.LezioniTotali - p.LezioniUsate);
+    }
+
+    public async Task<LessonBundlePurchase?> GetFirstActiveWithRemainingAsync(int userId)
+    {
+        return await _context.LessonBundlePurchases
+            .Where(p => p.UserId == userId
+                     && p.LezioniUsate < p.LezioniTotali
+                     && (p.ExpiresAt == null || p.ExpiresAt > DateTime.UtcNow))
+            .OrderBy(p => p.CreatedAt)
+            .FirstOrDefaultAsync();
+    }
+
+    public async Task<bool> ExistsByPaymentAsync(int paymentId)
+    {
+        return await _context.LessonBundlePurchases
+            .AnyAsync(p => p.PaymentId == paymentId);
+    }
 }

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<title>Dashboard - SheetLearning</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+</head>
+<body class="bg-background text-on-surface font-body-md">
+var isTeacher = Model.Role == "Insegnante";
+}
+
+<header class="mb-8">
+  <h2 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface mb-2">
+    Bentornato<span id="nickname-display">, ""</span>!
+  </h2>
+  <p class="font-body-lg text-body-lg text-on-surface-variant" id="greeting-sub">
+    ...
+  </p>
+</header>
+
+<div id="loading" class="text-center py-12 text-on-surface-variant">
+  <span class="material-symbols-outlined animate-spin text-[28px] mb-2 block">progress_activity</span>
+  Caricamento dashboard...
+</div>
+
+<div id="error-message" class="hidden mb-6 p-4 bg-error-container/30 border border-error/30 rounded-lg text-on-error-container font-body-md text-body-md"></div>
+
+{
+  <div id="teacher-content" class="hidden space-y-8">
+    <section id="teacher-kpi" class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6"><div class="flex items-center gap-4 mb-4"><div class="w-10 h-10 rounded-lg bg-primary-container/10 flex items-center justify-center text-primary-container"><span class="material-symbols-outlined">calendar_today</span></div><h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Lezioni Questa Settimana</h3></div><div class="flex items-end gap-2"><span id="kpi-lessons" class="font-headline-md text-headline-md text-on-surface">--</span></div></div>
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6"><div class="flex items-center gap-4 mb-4"><div class="w-10 h-10 rounded-lg bg-secondary-container/20 flex items-center justify-center text-secondary"><span class="material-symbols-outlined">groups</span></div><h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Studenti Attivi</h3></div><div class="flex items-end gap-2"><span id="kpi-students" class="font-headline-md text-headline-md text-on-surface">--</span></div></div>
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6"><div class="flex items-center gap-4 mb-4"><div class="w-10 h-10 rounded-lg bg-surface-variant flex items-center justify-center text-on-surface-variant"><span class="material-symbols-outlined">euro</span></div><h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Saldo</h3></div><div class="flex items-end gap-2"><span id="kpi-saldo" class="font-headline-md text-headline-md text-on-surface">--</span></div></div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter">
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
+        <div class="flex justify-between items-center mb-6"><h3 class="font-headline-sm text-headline-sm text-on-surface">Prossime Lezioni</h3><a href="/lessons" class="font-label-md text-label-md text-primary hover:text-primary-container transition-colors">Vedi tutte</a></div>
+        <div id="teacher-lessons"><p class="text-on-surface-variant font-body-md text-body-md">Nessuna lezione prenotata.</p></div>
+      </div>
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
+        <div class="flex justify-between items-center mb-6"><h3 class="font-headline-sm text-headline-sm text-on-surface">I Miei Studenti</h3></div>
+        <div id="teacher-students"><p class="text-on-surface-variant font-body-md text-body-md">Nessuno studente ancora.</p></div>
+      </div>
+    </div>
+  </div>
+}
+else
+{
+  <div id="student-content" class="hidden space-y-8">
+    <section id="student-kpi" class="grid grid-cols-1 md:grid-cols-4 gap-gutter">
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6"><div class="flex items-center gap-4 mb-4"><div class="w-10 h-10 rounded-lg bg-primary-container/10 flex items-center justify-center text-primary-container"><span class="material-symbols-outlined">trending_up</span></div><h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Esercizi Completati</h3></div><div class="flex items-end gap-2"><span id="kpi-completed" class="font-headline-md text-headline-md text-on-surface">--</span></div></div>
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6"><div class="flex items-center gap-4 mb-4"><div class="w-10 h-10 rounded-lg bg-secondary-container/20 flex items-center justify-center text-secondary"><span class="material-symbols-outlined">school</span></div><h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Lezioni Rimanenti</h3></div><div class="flex items-end gap-2"><span id="kpi-lezioni" class="font-headline-md text-headline-md text-on-surface">--</span></div></div>
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6"><div class="flex items-center gap-4 mb-4"><div class="w-10 h-10 rounded-lg bg-secondary-container/20 flex items-center justify-center text-secondary"><span class="material-symbols-outlined">military_tech</span></div><h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Best Score</h3></div><div class="flex items-end gap-2"><span id="kpi-best" class="font-headline-md text-headline-md text-on-surface">--</span></div></div>
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6"><div class="flex items-center gap-4 mb-4"><div class="w-10 h-10 rounded-lg bg-surface-variant flex items-center justify-center text-on-surface-variant"><span class="material-symbols-outlined">calendar_today</span></div><h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Ultimo Allenamento</h3></div><div class="flex items-end gap-2"><span id="kpi-last" class="font-headline-sm text-headline-sm text-on-surface">--</span></div></div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+      <div id="suggested-card" class="lg:col-span-2 bg-primary-container text-on-primary-container rounded-xl p-8 relative overflow-hidden">
+        <div class="absolute -right-20 -top-20 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
+        <div class="relative z-10">
+          <div class="inline-block px-3 py-1 rounded-full bg-white/20 font-label-md text-label-md text-white mb-6">Consigliato per te</div>
+          <h3 id="suggested-title" class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-primary mb-4">--</h3>
+          <p id="suggested-desc" class="font-body-lg text-body-lg text-primary-fixed mb-8 max-w-md">--</p>
+          <a id="suggested-link" href="/exercises" class="inline-flex bg-white text-primary-container px-8 py-3 rounded-lg font-label-md text-label-md hover:bg-surface-container-lowest transition-colors items-center gap-2 shadow-sm">
+            <span class="material-symbols-outlined">play_arrow</span> Avvia Esercizio
+          </a>
+        </div>
+      </div>
+
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col">
+        <h3 class="font-headline-sm text-headline-sm text-on-surface mb-4">Statistiche Rapide</h3>
+        <div id="quick-stats-chart" class="flex-1 flex flex-col justify-center">
+          <div class="w-full h-40 flex items-end justify-between gap-2 border-b border-outline-variant/30 pb-2">
+            <div class="w-full rounded-t-sm h-[10%] bg-primary-container/20"></div><div class="w-full rounded-t-sm h-[10%] bg-primary-container/20"></div><div class="w-full rounded-t-sm h-[10%] bg-primary-container/20"></div><div class="w-full rounded-t-sm h-[10%] bg-primary-container/20"></div><div class="w-full rounded-t-sm h-[10%] bg-primary-container/20"></div>
+          </div>
+          <div class="flex justify-between mt-2 font-label-md text-label-md text-outline"><span>L</span><span>M</span><span>M</span><span>G</span><span>V</span></div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-3 bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
+        <div class="flex justify-between items-center mb-6"><h3 class="font-headline-sm text-headline-sm text-on-surface">Attivita Recente</h3></div>
+        <div id="recent-activity"><p class="text-on-surface-variant font-body-md text-body-md">Nessuna attivita recente. Inizia un esercizio!</p></div>
+      </div>
+    </section>
+  </div>
+}
+
+@section Scripts {
+<script>
+  var isTeacher = ...;
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var user = SheetAuth.getUser();
+    if (user && user.nickname) {
+      document.getElementById('nickname-display').textContent = ', ' + user.nickname;
+    }
+    if (isTeacher) loadTeacherDashboard();
+    else loadStudentDashboard();
+  });
+
+  function timeAgo(d) { if(!d)return''; var n=new Date(),t=new Date(d),s=Math.floor((n-t)/1000); if(s<60)return'ora'; if(s<3600)return Math.floor(s/60)+' min fa'; if(s<86400)return Math.floor(s/3600)+' ore fa'; if(s<604800)return Math.floor(s/86400)+' gg fa'; return t.toLocaleDateString('it-IT'); }
+
+  async function loadStudentDashboard() {
+    var loading=document.getElementById('loading'),content=document.getElementById('student-content'),errorEl=document.getElementById('error-message');
+    try {
+      var headers={}; var token=SheetAuth.getToken(); if(token)headers['Authorization']='Bearer '+token;
+      var [progRes,scoreRes,attRes,dashRes]=await Promise.all([
+        fetch('/api/users/me/progress',{headers:headers}),
+        fetch('/api/users/me/best-scores',{headers:headers}),
+        fetch('/api/users/me/attempts',{headers:headers}),
+        fetch('/api/users/me/dashboard',{headers:headers})
+      ]);
+      if(!progRes.ok&&!scoreRes.ok)throw new Error('Errore nel caricamento');
+      var progress=progRes.ok?await progRes.json():null;
+      var bestScores=scoreRes.ok?await scoreRes.json():null;
+      var attempts=attRes.ok?await attRes.json():null;
+      var dashboard=dashRes.ok?await dashRes.json():null;
+
+      loading.classList.add('hidden');content.classList.remove('hidden');
+
+      // KPI
+      var completed=0,total=0;
+      if(progress&&progress.eserciziProgress){progress.eserciziProgress.forEach(function(p){if(p.livelli)p.livelli.forEach(function(l){total++;if(l.completato)completed++;});});}
+      document.getElementById('kpi-completed').textContent=completed+'/'+total;
+
+      document.getElementById('kpi-lezioni').textContent=dashboard?dashboard.lezioniRimanenti:'0';
+
+      var bestNum=0,bestName='';
+      if(bestScores&&bestScores.length>0){bestScores.forEach(function(b){if(b.punteggioMigliore>bestNum){bestNum=b.punteggioMigliore;bestName=b.nomeEsercizio;}});}
+      document.getElementById('kpi-best').textContent=bestNum>0?bestNum+' - '+bestName:'--';
+
+      if(attempts&&attempts.length>0){document.getElementById('kpi-last').textContent=timeAgo(attempts[0].createdAt);}
+      else{document.getElementById('kpi-last').textContent='Mai';}
+
+      // Suggested exercise
+      var suggest={name:'Lettura Note',desc:'Inizia con gli esercizi base di lettura delle note sul pentagramma.',link:'/exercises/note-reading'};
+      if(progress&&progress.eserciziProgress){progress.eserciziProgress.forEach(function(p){if(p.livelli)p.livelli.forEach(function(l){if(l.sbloccato&&!l.completato&&!suggest.found){suggest.name=p.nomeEsercizio+' Lv'+l.numeroLivello;suggest.desc=l.descrizione||'Livello successivo da completare';suggest.link='/exercises/'+(p.exerciseTypeId===1?'note-reading':p.exerciseTypeId===2?'chord-reading':'rhythm');suggest.found=true;}});});}
+      document.getElementById('suggested-title').textContent='Suggerimento: '+suggest.name;
+      document.getElementById('suggested-desc').textContent=suggest.desc;
+      document.getElementById('suggested-link').href=suggest.link;
+
+      // Quick stats chart
+      if(attempts&&attempts.length>0){
+        var weekDays={};for(var i=0;i<5;i++){var d=new Date();d.setDate(d.getDate()-(4-i));weekDays[d.toDateString()]=i;}
+        var bars=[0,0,0,0,0];
+        attempts.forEach(function(a){var dy=new Date(a.createdAt).toDateString();if(weekDays[dy]!==undefined)bars[weekDays[dy]]++;});
+        var max=Math.max.apply(null,bars)||1;
+        var container=document.querySelector('#quick-stats-chart .w-full.h-40');
+        var children=container.querySelectorAll('.w-full');
+        children.forEach(function(c,i){c.style.height=Math.max(10,Math.round(bars[i]/max*100))+'%';c.style.backgroundColor=i===4?'var(--color-primary-container)':'rgba(108,92,231,'+(0.1+(i+1)*0.15)+')';});
+      }
+
+      // Recent activity
+      if(attempts&&attempts.length>0){
+        var list=document.createElement('div');list.className='space-y-3';
+        attempts.slice(0,5).forEach(function(a){
+          var iconMap={1:'music_note',2:'piano',3:'routine'};
+          var el=document.createElement('div');el.className='flex items-center justify-between p-3 rounded-lg hover:bg-surface-container-low transition-colors';
+          el.innerHTML='<div class="flex items-center gap-3"><div class="w-10 h-10 rounded-lg bg-surface-variant flex items-center justify-center text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">'+(iconMap[a.exerciseTypeId]||'exercise')+'</span></div><div><div class="font-body-md text-body-md text-on-surface font-semibold">'+a.nomeEsercizio+(a.difficolta?' Lv'+a.difficolta:'')+'</div><div class="font-label-md text-label-md text-on-surface-variant">'+timeAgo(a.createdAt)+'</div></div></div><div class="font-headline-sm text-headline-sm text-on-surface">'+a.punteggio+'</div>';
+          list.appendChild(el);
+        });
+        document.getElementById('recent-activity').innerHTML='';document.getElementById('recent-activity').appendChild(list);
+      }
+    } catch(err) { loading.classList.add('hidden');errorEl.textContent=err.message;errorEl.classList.remove('hidden'); }
+  }
+
+  async function loadTeacherDashboard() {
+    var loading=document.getElementById('loading'),content=document.getElementById('teacher-content'),errorEl=document.getElementById('error-message');
+    try {
+      var headers={};var token=SheetAuth.getToken();if(token)headers['Authorization']='Bearer '+token;
+      var [studentsRes,slotsRes,bookingsRes,dashRes]=await Promise.all([
+        fetch('/api/teachers/me/students',{headers:headers}),
+        fetch('/api/teachers/me/slots',{headers:headers}),
+        fetch('/api/bookings',{headers:headers}),
+        fetch('/api/users/me/dashboard',{headers:headers})
+      ]);
+      var students=studentsRes.ok?await studentsRes.json():[];
+      var bookings=bookingsRes.ok?await bookingsRes.json():[];
+      var dashboard=dashRes.ok?await dashRes.json():null;
+
+      loading.classList.add('hidden');content.classList.remove('hidden');
+
+      document.getElementById('kpi-students').textContent=students.length;
+      var confirmed=bookings.filter(function(b){return b.stato==='Confermato';});
+      document.getElementById('kpi-lessons').textContent=confirmed.length;
+      document.getElementById('kpi-saldo').textContent=(dashboard?dashboard.saldo.toFixed(2):'0.00')+'€';
+
+      // Prossime lezioni
+      if(confirmed.length>0){
+        var list=document.createElement('div');list.className='space-y-3';
+        confirmed.slice(0,3).forEach(function(b){
+          var el=document.createElement('div');el.className='flex items-center justify-between p-3 rounded-lg hover:bg-surface-container-low transition-colors border border-transparent hover:border-outline-variant';
+          var d=new Date(b.dataOraInizio);
+          el.innerHTML='<div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full bg-primary-container/20 flex items-center justify-center"><span class="material-symbols-outlined text-primary">person</span></div><div><div class="font-body-md text-body-md text-on-surface font-semibold">'+b.studentNickname+'</div></div></div><div class="text-right"><div class="font-label-md text-label-md text-on-surface">'+d.toLocaleDateString('it-IT')+', '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'</div></div>';
+          list.appendChild(el);
+        });
+        document.getElementById('teacher-lessons').innerHTML='';document.getElementById('teacher-lessons').appendChild(list);
+      }
+
+      // I miei studenti
+      if(students.length>0){
+        var sList=document.createElement('div');sList.className='space-y-3';
+        students.slice(0,5).forEach(function(s){
+          var el=document.createElement('div');el.className='flex items-center justify-between p-3 rounded-lg hover:bg-surface-container-low transition-colors';
+          el.innerHTML='<div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-label-md font-bold">'+s.nickname.charAt(0).toUpperCase()+'</div><div><div class="font-body-md text-body-md text-on-surface font-semibold">'+s.nickname+'</div><div class="font-label-md text-label-md text-on-surface-variant">'+(s.strumento||'')+'</div></div></div>';
+          sList.appendChild(el);
+        });
+        document.getElementById('teacher-students').innerHTML='';document.getElementById('teacher-students').appendChild(sList);
+      }
+    } catch(err) { loading.classList.add('hidden');errorEl.textContent=err.message;errorEl.classList.remove('hidden'); }
+  }
+</script>
+}
+</body>
+</html>

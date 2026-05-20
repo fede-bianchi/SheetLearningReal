@@ -4,6 +4,7 @@ using MusicApp.Application.DTOs;
 using MusicApp.Application.Interfaces;
 using MusicApp.Application.Options;
 using MusicApp.Application.UseCases;
+using MusicApp.Application.Validators;
 using MusicApp.Domain.Entities;
 
 namespace MusicApp.Application.UseCases.Auth;
@@ -18,6 +19,7 @@ public class RegisterUserHandler
     private readonly IJwtService _jwtService;
     private readonly ISessionRepository _sessionRepository;
     private readonly JwtOptions _jwtOptions;
+    private readonly IEmailService _emailService;
 
     public RegisterUserHandler(
         IUserRepository userRepository,
@@ -25,7 +27,8 @@ public class RegisterUserHandler
         IPasswordHasher passwordHasher,
         IJwtService jwtService,
         ISessionRepository sessionRepository,
-        IOptions<JwtOptions> jwtOptions)
+        IOptions<JwtOptions> jwtOptions,
+        IEmailService emailService)
     {
         _userRepository = userRepository;
         _teacherProfileRepository = teacherProfileRepository;
@@ -33,6 +36,7 @@ public class RegisterUserHandler
         _jwtService = jwtService;
         _sessionRepository = sessionRepository;
         _jwtOptions = jwtOptions.Value;
+        _emailService = emailService;
     }
 
     public async Task<Result<(AuthResponse Response, string RefreshToken, DateTime RefreshTokenExpiry)>> HandleAsync(RegisterRequest request)
@@ -58,6 +62,13 @@ public class RegisterUserHandler
                 "Devi avere almeno 18 anni per registrarti.");
         }
 
+        if (!EmailValidatorHelper.IsValidDomain(request.Email))
+        {
+            return Result<(AuthResponse Response, string RefreshToken, DateTime RefreshTokenExpiry)>.Fail(
+                ErrorCodes.InvalidEmailDomain,
+                "L'indirizzo email non e valido o il dominio non ha server di posta configurati.");
+        }
+
         var user = new User
         {
             Nome = request.Nome,
@@ -73,6 +84,12 @@ public class RegisterUserHandler
         };
 
         var createdUser = await _userRepository.CreateAsync(user);
+
+        _ = Task.Run(async () =>
+        {
+            try { await _emailService.SendWelcomeEmailAsync(createdUser.Email, createdUser.Nome); }
+            catch { }
+        });
 
         if (createdUser.RoleId == 2)
         {

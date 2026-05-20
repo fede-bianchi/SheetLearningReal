@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<title>Forum/PostDetail - SheetLearning</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+</head>
+<body class="bg-background text-on-surface font-body-md">
+}
+
+<div class="max-w-3xl mx-auto">
+  <!-- Back link -->
+  <a href="/forum" class="inline-flex items-center gap-1 text-on-surface-variant hover:text-primary font-body-md text-body-md mb-6 transition-colors">
+    <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+    Torna al Forum
+  </a>
+
+  <!-- Loading -->
+  <div id="loading" class="text-center py-16 text-on-surface-variant font-body-md text-body-md">
+    <span class="material-symbols-outlined animate-spin text-[24px] mb-2 block">progress_activity</span>
+    Caricamento post...
+  </div>
+
+  <!-- Error -->
+  <div id="error-message" class="hidden p-4 bg-error-container/30 border border-error/30 rounded-lg text-on-error-container font-body-md text-body-md mb-6"></div>
+
+  <!-- Post Detail Container -->
+  <div id="post-detail" class="hidden">
+    <article id="post-content" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 md:p-8 mb-8"></article>
+
+    <!-- Comments Section -->
+    <div class="mb-8">
+      <h2 class="font-headline-sm text-headline-sm text-on-surface mb-6" id="comments-title">Commenti</h2>
+
+      <!-- New Comment Form -->
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 mb-6">
+        <h3 class="font-label-md text-label-md text-on-surface mb-3">Aggiungi un commento</h3>
+        <div id="comment-form-div">
+          <textarea id="comment-text" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-3 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all resize-y min-h-[80px]" placeholder="Scrivi un commento..." required></textarea>
+          <div class="flex justify-end mt-3">
+            <button type="button" class="bg-primary-container text-on-primary-container px-5 py-2 rounded-lg font-label-md text-label-md hover:opacity-90 transition-opacity flex items-center gap-2" id="comment-submit-btn" onclick="submitComment()">
+              <span id="comment-submit-text">Pubblica</span>
+              <span id="comment-submit-spinner" class="hidden material-symbols-outlined animate-spin text-[16px]">progress_activity</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comments Container -->
+      <div id="comments-container" class="space-y-4"></div>
+
+      <!-- No Comments -->
+      <div id="no-comments" class="hidden text-center py-8 text-on-surface-variant font-body-md text-body-md">
+        Nessun commento. Sii il primo a commentare!
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden Reply Form Template -->
+<div id="reply-form-template" class="hidden">
+  <form class="reply-form mt-3 ml-4 pl-4 border-l-2 border-primary-container/30" onsubmit="submitReply(event)">
+    <input type="hidden" class="reply-parent-id" />
+    <textarea class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-3 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all resize-y min-h-[60px] text-[13px]" placeholder="Rispondi a questo commento..." required></textarea>
+    <div class="flex justify-end gap-2 mt-2">
+      <button type="button" class="cancel-reply px-3 py-1.5 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low transition-colors" onclick="cancelReply(event)">Annulla</button>
+      <button type="submit" class="bg-primary-container text-on-primary-container px-4 py-1.5 rounded-lg font-label-md text-label-md hover:opacity-90 transition-opacity">Rispondi</button>
+    </div>
+  </form>
+</div>
+
+@section Scripts {
+  <script>
+    var postId = "";
+
+    document.addEventListener('DOMContentLoaded', function () {
+      loadPostDetail();
+    });
+
+    async function loadPostDetail() {
+      try {
+        var headers = {};
+        var token = SheetAuth.getToken();
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+
+        var res = await fetch('/api/posts/' + postId, { headers: headers });
+        if (!res.ok) {
+          if (res.status === 404) throw new Error('Post non trovato.');
+          var err = await res.json().catch(() => ({}));
+          throw new Error(err.message || err.title || 'Errore nel caricamento del post');
+        }
+
+        var post = await res.json();
+        renderPost(post);
+        renderComments(post.commentiTopLevel || []);
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('post-detail').classList.remove('hidden');
+      } catch (err) {
+        document.getElementById('loading').classList.add('hidden');
+        var errEl = document.getElementById('error-message');
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function renderPost(post) {
+      var article = document.getElementById('post-content');
+      article.innerHTML = '';
+
+      var authorRow = document.createElement('div');
+      authorRow.className = 'flex items-center gap-3 mb-4';
+      authorRow.innerHTML =
+        '<div class="w-10 h-10 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant font-label-md font-bold">' + (post.autore.nickname || '?').charAt(0).toUpperCase() + '</div>' +
+        '<div><span class="font-label-md text-label-md text-on-surface">' + escapeHtml(post.autore.nickname) + '</span>' +
+        '<span class="font-label-md text-[10px] px-2 py-0.5 rounded-full ml-2 ' + (post.autore.ruolo === 'Insegnante' ? 'bg-tertiary-container/20 text-tertiary' : 'bg-surface-container text-on-surface-variant') + '">' + (post.autore.ruolo === 'Insegnante' ? 'Docente' : 'Studente') + '</span></div>' +
+        '<span class="ml-auto font-body-md text-body-md text-on-surface-variant text-[13px]">' + timeAgo(post.createdAt) + '</span>';
+      article.appendChild(authorRow);
+
+      var title = document.createElement('h1');
+      title.className = 'font-headline-md text-headline-md text-on-surface mb-4';
+      title.textContent = post.titolo;
+      article.appendChild(title);
+
+      var body = document.createElement('div');
+      body.className = 'font-body-lg text-body-lg text-on-surface leading-relaxed whitespace-pre-wrap';
+      body.textContent = post.contenuto;
+      article.appendChild(body);
+
+      var footer = document.createElement('div');
+      footer.className = 'flex items-center gap-4 mt-6 pt-4 border-t border-surface-container';
+      footer.innerHTML =
+        '<button class="vote-btn flex items-center gap-1 ' + (post.userVote === 'upvote' ? 'text-primary' : 'text-on-surface-variant hover:text-primary') + ' transition-colors p-1 rounded-full hover:bg-primary-fixed" onclick="votePost(\'upvote\')"><span class="material-symbols-outlined text-[20px]">keyboard_arrow_up</span></button>' +
+        '<span id="vote-count" class="font-label-md text-label-md text-on-surface">' + (post.upvoteCount - post.downvoteCount) + '</span>' +
+        '<button class="vote-btn flex items-center gap-1 ' + (post.userVote === 'downvote' ? 'text-primary' : 'text-on-surface-variant hover:text-error') + ' transition-colors p-1 rounded-full hover:bg-error-container" onclick="votePost(\'downvote\')"><span class="material-symbols-outlined text-[20px]">keyboard_arrow_down</span></button>';
+      article.appendChild(footer);
+    }
+
+    function renderComments(comments) {
+      var container = document.getElementById('comments-container');
+      var noComments = document.getElementById('no-comments');
+      container.innerHTML = '';
+
+      if (!comments || comments.length === 0) {
+        noComments.classList.remove('hidden');
+        document.getElementById('comments-title').textContent = 'Commenti (0)';
+        return;
+      }
+
+      noComments.classList.add('hidden');
+      var total = countAllComments(comments);
+      document.getElementById('comments-title').textContent = 'Commenti (' + total + ')';
+
+      comments.forEach(function (comment) {
+        container.appendChild(createCommentElement(comment, 0));
+      });
+    }
+
+    function countAllComments(comments) {
+      var count = 0;
+      comments.forEach(function (c) {
+        count++;
+        if (c.risposte) count += countAllComments(c.risposte);
+      });
+      return count;
+    }
+
+    function createCommentElement(comment, depth) {
+      var div = document.createElement('div');
+      div.className = 'bg-surface-container-lowest border border-outline-variant rounded-xl p-4 md:p-5' + (depth > 0 ? ' mt-2' : '');
+      div.style.marginLeft = (depth * 8) + 'px';
+
+      var authorRow = document.createElement('div');
+      authorRow.className = 'flex items-center gap-2 mb-2';
+      authorRow.innerHTML =
+        '<div class="w-7 h-7 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant text-[9px] font-label-md font-bold">' + (comment.autore.nickname || '?').charAt(0).toUpperCase() + '</div>' +
+        '<span class="font-label-md text-label-md text-on-surface">' + escapeHtml(comment.autore.nickname) + '</span>' +
+        '<span class="font-label-md text-[9px] px-1.5 py-0.5 rounded-full ' + (comment.autore.ruolo === 'Insegnante' ? 'bg-tertiary-container/20 text-tertiary' : 'bg-surface-container text-on-surface-variant') + '">' + (comment.autore.ruolo === 'Insegnante' ? 'Docente' : 'Studente') + '</span>' +
+        '<span class="ml-auto font-body-md text-body-md text-on-surface-variant text-[11px]">' + timeAgo(comment.createdAt) + '</span>';
+      div.appendChild(authorRow);
+
+      var body = document.createElement('p');
+      body.className = 'font-body-md text-body-md text-on-surface mb-3 whitespace-pre-wrap';
+      body.textContent = comment.contenuto;
+      div.appendChild(body);
+
+      var actions = document.createElement('div');
+      actions.className = 'flex items-center gap-3';
+      var replyBtn = document.createElement('button');
+      replyBtn.className = 'text-on-surface-variant hover:text-primary font-label-md text-label-md flex items-center gap-1 transition-colors';
+      replyBtn.innerHTML = '<span class="material-symbols-outlined text-[16px]">reply</span> Rispondi';
+      replyBtn.onclick = function () { showReplyForm(div, comment.id); };
+      actions.appendChild(replyBtn);
+      div.appendChild(actions);
+
+      // Nested replies
+      if (comment.risposte && comment.risposte.length > 0) {
+        var repliesContainer = document.createElement('div');
+        repliesContainer.className = 'mt-3';
+        comment.risposte.forEach(function (reply) {
+          repliesContainer.appendChild(createCommentElement(reply, depth + 1));
+        });
+        div.appendChild(repliesContainer);
+      }
+
+      // Reply form container (hidden initially)
+      var replyFormContainer = document.createElement('div');
+      replyFormContainer.className = 'reply-form-container mt-3 ml-4 pl-4 border-l-2 border-primary-container/30 hidden';
+      replyFormContainer.innerHTML =
+        '<div class="reply-form space-y-2">' +
+        '<input type="hidden" class="reply-parent-id" value="' + comment.id + '" />' +
+        '<textarea class="reply-textarea w-full bg-surface-container-low border border-outline-variant rounded-lg p-3 font-body-md text-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all resize-y min-h-[60px] text-[13px]" placeholder="Rispondi a ' + escapeHtml(comment.autore.nickname) + '..." required></textarea>' +
+        '<div class="flex justify-end gap-2">' +
+        '<button type="button" class="cancel-reply px-3 py-1.5 rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low transition-colors">Annulla</button>' +
+        '<button type="button" class="send-reply bg-primary-container text-on-primary-container px-4 py-1.5 rounded-lg font-label-md text-label-md hover:opacity-90 transition-opacity">Rispondi</button>' +
+        '</div></div>';
+      div.appendChild(replyFormContainer);
+
+      replyFormContainer.querySelector('.send-reply').addEventListener('click', function () {
+        var parentId = parseInt(replyFormContainer.querySelector('.reply-parent-id').value) || null;
+        var textarea = replyFormContainer.querySelector('.reply-textarea');
+        submitReply(parentId, textarea, replyFormContainer);
+      });
+      replyFormContainer.querySelector('.cancel-reply').addEventListener('click', function () {
+        replyFormContainer.classList.add('hidden');
+      });
+
+      return div;
+    }
+
+    function showReplyForm(commentEl, commentId) {
+      var formContainer = commentEl.querySelector('.reply-form-container');
+      if (formContainer) {
+        formContainer.classList.remove('hidden');
+        formContainer.querySelector('textarea').focus();
+      }
+    }
+
+    async function submitReply(parentId, textarea, formContainer) {
+      var contenuto = textarea.value.trim();
+      if (!contenuto) return;
+
+      var sendBtn = formContainer.querySelector('.send-reply');
+      sendBtn.disabled = true;
+      sendBtn.textContent = 'Invio...';
+
+      try {
+        var res = await SheetAuth.apiFetch('/api/posts/' + postId + '/comments', {
+          method: 'POST',
+          body: JSON.stringify({ contenuto: contenuto, parentCommentId: parentId })
+        });
+        if (!res.ok) {
+          var err = await res.json().catch(() => ({}));
+          throw new Error(err.message || err.title || 'Errore');
+        }
+        loadPostDetail();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Rispondi';
+      }
+    }
+
+    async function submitComment() {
+      var textarea = document.getElementById('comment-text');
+      var contenuto = textarea.value.trim();
+      if (!contenuto) return;
+
+      var submitBtn = document.getElementById('comment-submit-btn');
+      var submitText = document.getElementById('comment-submit-text');
+      var submitSpinner = document.getElementById('comment-submit-spinner');
+      submitBtn.disabled = true;
+      submitText.textContent = 'Invio...';
+      submitSpinner.classList.remove('hidden');
+
+      try {
+        var res = await SheetAuth.apiFetch('/api/posts/' + postId + '/comments', {
+          method: 'POST',
+          body: JSON.stringify({ contenuto: contenuto })
+        });
+        if (!res.ok) {
+          var err = await res.json().catch(() => ({}));
+          throw new Error(err.message || err.title || 'Errore');
+        }
+        textarea.value = '';
+        loadPostDetail();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        submitBtn.disabled = false;
+        submitText.textContent = 'Pubblica';
+        submitSpinner.classList.add('hidden');
+      }
+    }
+
+    async function votePost(voto) {
+      try {
+        var res = await SheetAuth.apiFetch('/api/votes', {
+          method: 'POST',
+          body: JSON.stringify({ targetType: 'post', targetId: postId, voto: voto })
+        });
+        if (res.ok) loadPostDetail();
+      } catch (err) {}
+    }
+
+    function timeAgo(dateStr) {
+      var now = new Date();
+      var date = new Date(dateStr);
+      var diff = Math.floor((now - date) / 1000);
+      if (diff < 60) return 'Ora';
+      if (diff < 3600) return Math.floor(diff / 60) + ' min fa';
+      if (diff < 86400) return Math.floor(diff / 3600) + ' ore fa';
+      if (diff < 604800) return Math.floor(diff / 86400) + ' giorni fa';
+      return date.toLocaleDateString('it-IT');
+    }
+
+    function escapeHtml(text) {
+      var div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+}
+</body>
+</html>

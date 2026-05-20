@@ -27,7 +27,7 @@
     <section id="teacher-kpi" class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
       <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6"><div class="flex items-center gap-4 mb-4"><div class="w-10 h-10 rounded-lg bg-primary-container/10 flex items-center justify-center text-primary-container"><span class="material-symbols-outlined">calendar_today</span></div><h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Lezioni Questa Settimana</h3></div><div class="flex items-end gap-2"><span id="kpi-lessons" class="font-headline-md text-headline-md text-on-surface">--</span></div></div>
       <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6"><div class="flex items-center gap-4 mb-4"><div class="w-10 h-10 rounded-lg bg-secondary-container/20 flex items-center justify-center text-secondary"><span class="material-symbols-outlined">groups</span></div><h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Studenti Attivi</h3></div><div class="flex items-end gap-2"><span id="kpi-students" class="font-headline-md text-headline-md text-on-surface">--</span></div></div>
-      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6"><div class="flex items-center gap-4 mb-4"><div class="w-10 h-10 rounded-lg bg-surface-variant flex items-center justify-center text-on-surface-variant"><span class="material-symbols-outlined">euro</span></div><h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Guadagno Mensile</h3></div><div class="flex items-end gap-2"><span id="kpi-earnings" class="font-headline-md text-headline-md text-on-surface">--</span></div></div>
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6"><div class="flex items-center gap-4 mb-4"><div class="w-10 h-10 rounded-lg bg-surface-variant flex items-center justify-center text-on-surface-variant"><span class="material-symbols-outlined">euro</span></div><h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Saldo</h3></div><div class="flex items-end gap-2"><span id="kpi-saldo" class="font-headline-md text-headline-md text-on-surface">--</span></div></div>
     </section>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter">
@@ -45,8 +45,9 @@
 else
 {
   <div id="student-content" class="hidden space-y-8">
-    <section id="student-kpi" class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+    <section id="student-kpi" class="grid grid-cols-1 md:grid-cols-4 gap-gutter">
       <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6"><div class="flex items-center gap-4 mb-4"><div class="w-10 h-10 rounded-lg bg-primary-container/10 flex items-center justify-center text-primary-container"><span class="material-symbols-outlined">trending_up</span></div><h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Esercizi Completati</h3></div><div class="flex items-end gap-2"><span id="kpi-completed" class="font-headline-md text-headline-md text-on-surface">--</span></div></div>
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6"><div class="flex items-center gap-4 mb-4"><div class="w-10 h-10 rounded-lg bg-secondary-container/20 flex items-center justify-center text-secondary"><span class="material-symbols-outlined">school</span></div><h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Lezioni Rimanenti</h3></div><div class="flex items-end gap-2"><span id="kpi-lezioni" class="font-headline-md text-headline-md text-on-surface">--</span></div></div>
       <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6"><div class="flex items-center gap-4 mb-4"><div class="w-10 h-10 rounded-lg bg-secondary-container/20 flex items-center justify-center text-secondary"><span class="material-symbols-outlined">military_tech</span></div><h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Best Score</h3></div><div class="flex items-end gap-2"><span id="kpi-best" class="font-headline-md text-headline-md text-on-surface">--</span></div></div>
       <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6"><div class="flex items-center gap-4 mb-4"><div class="w-10 h-10 rounded-lg bg-surface-variant flex items-center justify-center text-on-surface-variant"><span class="material-symbols-outlined">calendar_today</span></div><h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Ultimo Allenamento</h3></div><div class="flex items-end gap-2"><span id="kpi-last" class="font-headline-sm text-headline-sm text-on-surface">--</span></div></div>
     </section>
@@ -101,15 +102,17 @@ else
     var loading=document.getElementById('loading'),content=document.getElementById('student-content'),errorEl=document.getElementById('error-message');
     try {
       var headers={}; var token=SheetAuth.getToken(); if(token)headers['Authorization']='Bearer '+token;
-      var [progRes,scoreRes,attRes]=await Promise.all([
+      var [progRes,scoreRes,attRes,dashRes]=await Promise.all([
         fetch('/api/users/me/progress',{headers:headers}),
         fetch('/api/users/me/best-scores',{headers:headers}),
-        fetch('/api/users/me/attempts',{headers:headers})
+        fetch('/api/users/me/attempts',{headers:headers}),
+        fetch('/api/users/me/dashboard',{headers:headers})
       ]);
       if(!progRes.ok&&!scoreRes.ok)throw new Error('Errore nel caricamento');
       var progress=progRes.ok?await progRes.json():null;
       var bestScores=scoreRes.ok?await scoreRes.json():null;
       var attempts=attRes.ok?await attRes.json():null;
+      var dashboard=dashRes.ok?await dashRes.json():null;
 
       loading.classList.add('hidden');content.classList.remove('hidden');
 
@@ -117,6 +120,8 @@ else
       var completed=0,total=0;
       if(progress&&progress.eserciziProgress){progress.eserciziProgress.forEach(function(p){if(p.livelli)p.livelli.forEach(function(l){total++;if(l.completato)completed++;});});}
       document.getElementById('kpi-completed').textContent=completed+'/'+total;
+
+      document.getElementById('kpi-lezioni').textContent=dashboard?dashboard.lezioniRimanenti:'0';
 
       var bestNum=0,bestName='';
       if(bestScores&&bestScores.length>0){bestScores.forEach(function(b){if(b.punteggioMigliore>bestNum){bestNum=b.punteggioMigliore;bestName=b.nomeEsercizio;}});}
@@ -161,20 +166,22 @@ else
     var loading=document.getElementById('loading'),content=document.getElementById('teacher-content'),errorEl=document.getElementById('error-message');
     try {
       var headers={};var token=SheetAuth.getToken();if(token)headers['Authorization']='Bearer '+token;
-      var [studentsRes,slotsRes,bookingsRes]=await Promise.all([
+      var [studentsRes,slotsRes,bookingsRes,dashRes]=await Promise.all([
         fetch('/api/teachers/me/students',{headers:headers}),
         fetch('/api/teachers/me/slots',{headers:headers}),
-        fetch('/api/bookings',{headers:headers})
+        fetch('/api/bookings',{headers:headers}),
+        fetch('/api/users/me/dashboard',{headers:headers})
       ]);
       var students=studentsRes.ok?await studentsRes.json():[];
       var bookings=bookingsRes.ok?await bookingsRes.json():[];
+      var dashboard=dashRes.ok?await dashRes.json():null;
 
       loading.classList.add('hidden');content.classList.remove('hidden');
 
       document.getElementById('kpi-students').textContent=students.length;
       var confirmed=bookings.filter(function(b){return b.stato==='Confermato';});
       document.getElementById('kpi-lessons').textContent=confirmed.length;
-      document.getElementById('kpi-earnings').textContent=(confirmed.length*20).toFixed(0)+'€';
+      document.getElementById('kpi-saldo').textContent=(dashboard?dashboard.saldo.toFixed(2):'0.00')+'€';
 
       // Prossime lezioni
       if(confirmed.length>0){

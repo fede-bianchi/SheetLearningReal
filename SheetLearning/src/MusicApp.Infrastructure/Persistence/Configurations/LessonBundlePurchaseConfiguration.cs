@@ -20,8 +20,7 @@ public class LessonBundlePurchaseConfiguration : IEntityTypeConfiguration<Lesson
             .IsRequired();
 
         builder.Property(e => e.BundleId)
-            .HasColumnName("bundle_id")
-            .IsRequired();
+            .HasColumnName("bundle_id");
 
         builder.Property(e => e.LezioniTotali)
             .HasColumnName("lezioni_totali")
@@ -52,6 +51,7 @@ public class LessonBundlePurchaseConfiguration : IEntityTypeConfiguration<Lesson
         builder.HasOne(e => e.Bundle)
             .WithMany()
             .HasForeignKey(e => e.BundleId)
+            .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(e => e.Payment)

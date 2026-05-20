@@ -1,0 +1,1 @@
+dotnet run --project src/MusicApp.Web/MusicApp.Web.csproj --launch-profile https 2>&1 | ForEach-Object { Write-Host $_ }

@@ -506,7 +506,7 @@ namespace MusicApp.Infrastructure.Persistence.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("BundleId")
+                    b.Property<int?>("BundleId")
                         .HasColumnType("int")
                         .HasColumnName("bundle_id");
 
@@ -836,7 +836,7 @@ namespace MusicApp.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Tipo")
                         .IsRequired()
-                        .HasColumnType("ENUM('abbonamento_pro','bundle_lezioni','lezione_singola')")
+                        .HasColumnType("ENUM('abbonamento_pro','bundle_lezioni','lezione_singola','pro','ultra')")
                         .HasColumnName("tipo");
 
                     b.Property<DateTime>("UpdatedAt")
@@ -884,6 +884,12 @@ namespace MusicApp.Infrastructure.Persistence.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("varchar(50)")
                         .HasColumnName("nome");
+
+                    b.Property<int>("NumeroLezioni")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0)
+                        .HasColumnName("numero_lezioni");
 
                     b.Property<decimal>("PrezzoMensile")
                         .HasColumnType("DECIMAL(10,2)")
@@ -1217,6 +1223,12 @@ namespace MusicApp.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("role_id");
 
+                    b.Property<decimal>("Saldo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("DECIMAL(10,2)")
+                        .HasDefaultValue(0.00m)
+                        .HasColumnName("saldo");
+
                     b.Property<string>("Strumento")
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(255)
@@ -1501,8 +1513,7 @@ namespace MusicApp.Infrastructure.Persistence.Migrations
                     b.HasOne("MusicApp.Domain.Entities.LessonBundle", "Bundle")
                         .WithMany()
                         .HasForeignKey("BundleId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("MusicApp.Domain.Entities.Payment", "Payment")
                         .WithMany()

@@ -56,12 +56,19 @@ internal static class UserMappings
             1 => "Admin",
             2 => "Insegnante",
             3 => "Utente Pro",
+            4 => "Utente",
+            5 => "Utente Ultra",
             _ => "Utente"
         };
     }
 
     private static string ResolvePlanName(int planId)
     {
-        return planId == 2 ? "Pro" : "Standard";
+        return planId switch
+        {
+            2 => "Pro",
+            3 => "Ultra",
+            _ => "Standard"
+        };
     }
 }

@@ -28,6 +28,12 @@ public class PaymentRepository : IPaymentRepository
         return payment;
     }
 
+    public async Task<Payment?> GetByIdAsync(int id)
+    {
+        return await _context.Payments
+            .FirstOrDefaultAsync(p => p.Id == id);
+    }
+
     public async Task<Payment?> GetByReferimentoEsternoAsync(string riferimentoEsterno)
     {
         return await _context.Payments

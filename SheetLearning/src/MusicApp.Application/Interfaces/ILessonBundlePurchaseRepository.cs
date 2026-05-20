@@ -8,4 +8,7 @@ public interface ILessonBundlePurchaseRepository
     Task<LessonBundlePurchase?> GetByIdAsync(int id);
     Task<LessonBundlePurchase> CreateAsync(LessonBundlePurchase purchase);
     Task<LessonBundlePurchase> UpdateAsync(LessonBundlePurchase purchase);
+    Task<int> GetTotalRemainingLessonsAsync(int userId);
+    Task<LessonBundlePurchase?> GetFirstActiveWithRemainingAsync(int userId);
+    Task<bool> ExistsByPaymentAsync(int paymentId);
 }

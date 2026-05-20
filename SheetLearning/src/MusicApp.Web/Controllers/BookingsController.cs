@@ -113,6 +113,12 @@ public class BookingsController : ControllerBase
                 ErrorCodes.BundleExpired => StatusCode(
                     StatusCodes.Status422UnprocessableEntity,
                     new ApiError(result.ErrorCode!, result.ErrorMessage!)),
+                ErrorCodes.NoActivePlan => StatusCode(
+                    StatusCodes.Status402PaymentRequired,
+                    new ApiError(result.ErrorCode!, result.ErrorMessage!)),
+                ErrorCodes.NoRemainingLessons => StatusCode(
+                    StatusCodes.Status402PaymentRequired,
+                    new ApiError(result.ErrorCode!, result.ErrorMessage!)),
                 _ => StatusCode(
                     StatusCodes.Status400BadRequest,
                     new ApiError(result.ErrorCode ?? "BAD_REQUEST",

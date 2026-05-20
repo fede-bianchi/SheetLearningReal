@@ -61,6 +61,12 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .HasColumnName("plan_id")
             .IsRequired();
 
+        builder.Property(e => e.Saldo)
+            .HasColumnName("saldo")
+            .HasColumnType("DECIMAL(10,2)")
+            .HasDefaultValue(0.00m)
+            .IsRequired();
+
         builder.Property(e => e.IsActive)
             .HasColumnName("is_active")
             .HasColumnType("TINYINT(1)")

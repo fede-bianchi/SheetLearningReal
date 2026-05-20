@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<title>Exercises/Rhythm - SheetLearning</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+</head>
+<body class="bg-background text-on-surface font-body-md">
+}
+
+<div class="max-w-2xl mx-auto flex flex-col gap-4 min-h-[calc(100vh-200px)] pb-6">
+  <header class="flex items-center justify-between">
+    <div class="flex items-center gap-4">
+      <a href="/exercises" class="p-2 rounded-full hover:bg-surface-variant transition-colors text-on-surface-variant">
+        <span class="material-symbols-outlined">arrow_back</span>
+      </a>
+      <h2 class="font-headline-md text-headline-md text-on-surface">Ritmo</h2>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="px-3 py-1 rounded-full font-label-md text-label-md bg-primary-container/10 text-primary">
+        L<span id="level-num">1</span>
+      </div>
+    </div>
+  </header>
+
+  <div id="diff-row" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-3">
+    <div class="flex items-center gap-3">
+      <span class="font-label-md text-label-md text-on-surface-variant">Difficoltà</span>
+      <input type="range" id="diff-slider" min="1" max="30" value="1" class="flex-1 h-2 bg-surface-variant rounded-full appearance-none cursor-pointer" onchange="onLevelChange(this.value)" />
+      <span id="diff-label" class="font-headline-sm text-headline-sm text-on-surface w-10 text-right">1</span>
+    </div>
+  </div>
+
+  <div class="flex justify-between items-center gap-3 py-2 border-b border-outline-variant/30">
+    <div class="flex flex-col items-center flex-1"><span class="font-label-md text-[11px] text-on-surface-variant uppercase">Score</span><span id="stat-score" class="font-headline-sm text-headline-sm text-on-surface font-mono">0/0</span></div>
+    <div class="w-px h-8 bg-outline-variant/30"></div>
+    <div class="flex flex-col items-center flex-1"><span class="font-label-md text-[11px] text-on-surface-variant uppercase">Streak</span><span id="stat-streak" class="font-headline-sm text-headline-sm text-primary font-mono">0</span></div>
+    <div class="w-px h-8 bg-outline-variant/30"></div>
+    <div class="flex flex-col items-center flex-1"><span class="font-label-md text-[11px] text-on-surface-variant uppercase">BPM</span><span id="stat-bpm" class="font-headline-sm text-headline-sm text-on-surface font-mono">80</span></div>
+    <div class="w-px h-8 bg-outline-variant/30"></div>
+    <div class="flex flex-col items-center flex-1"><span class="font-label-md text-[11px] text-on-surface-variant uppercase">Tol.</span><span id="stat-tolerance" class="font-headline-sm text-headline-sm text-on-surface font-mono">±150</span></div>
+  </div>
+
+  <div id="staff-panel" class="bg-white border border-[#E0E4F0] rounded-xl overflow-hidden shadow-sm">
+    <div class="flex items-center justify-center p-4 bg-surface-bright min-h-[100px]" id="staff-area">
+      <svg id="rhythm-svg" viewBox="0 0 600 120" class="w-full max-w-[600px]">
+        <g id="bar-lines"></g>
+        <g id="beat-highlights"></g>
+        <g id="rhythm-layer"></g>
+        <g id="time-sig"></g>
+      </svg>
+    </div>
+  </div>
+
+  <div id="countdown-overlay" class="hidden text-center py-8">
+    <span id="countdown-num" class="font-display-lg text-display-lg text-primary animate-pulse">3</span>
+  </div>
+
+  <div id="tap-panel" class="bg-surface-container-lowest border-2 border-outline-variant rounded-2xl p-8 text-center cursor-pointer select-none transition-all duration-100 active:scale-[0.98] relative overflow-hidden" onclick="handleTap()">
+    <div id="tap-glow" class="absolute inset-0 rounded-2xl transition-opacity duration-200 opacity-0"></div>
+    <span class="font-headline-sm text-headline-sm text-on-surface relative z-10">TAPPA QUI</span>
+    <p class="font-body-md text-body-md text-on-surface-variant mt-1 relative z-10">o premi [Spazio]</p>
+  </div>
+
+  <div id="metro-row" class="flex items-center justify-center gap-2 py-1">
+    <div id="metro-dots" class="flex gap-2"></div>
+  </div>
+
+  <div id="controls" class="flex items-center justify-center gap-4">
+    <button id="start-btn" class="px-8 py-3 rounded-lg bg-primary-container text-on-primary-container font-headline-sm text-headline-sm hover:opacity-90 transition-opacity flex items-center gap-2 shadow-sm" onclick="startSession()">
+      <span class="material-symbols-outlined">play_arrow</span> Avvia
+    </button>
+    <div class="flex items-center gap-2">
+      <span class="font-label-md text-label-md text-on-surface-variant">BPM</span>
+      <input type="range" id="bpm-slider" min="50" max="140" value="80" class="w-24 h-1.5 bg-surface-variant rounded-full appearance-none cursor-pointer"
+        oninput="var v=parseInt(this.value);document.getElementById('bpm-val').textContent=v;bpm=v;document.getElementById('stat-bpm').textContent=v"/>
+      <span id="bpm-val" class="font-mono text-on-surface text-[14px] font-headline-sm text-headline-sm w-8">80</span>
+    </div>
+  </div>
+
+  <div id="completed-overlay" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center">
+    <div class="bg-surface-container-lowest rounded-2xl p-8 max-w-sm w-full mx-4 text-center shadow-2xl">
+      <span id="comp-icon" class="material-symbols-outlined text-[56px] text-primary mb-3 block">military_tech</span>
+      <h3 id="comp-title" class="font-headline-sm text-headline-sm text-on-surface mb-1">Sessione completata!</h3>
+      <div class="grid grid-cols-2 gap-3 my-4">
+        <div class="bg-surface-container rounded-lg p-3"><div class="font-headline-sm text-headline-sm text-on-surface" id="final-score">0</div><div class="font-label-md text-label-md text-on-surface-variant">Tap on beat</div></div>
+        <div class="bg-surface-container rounded-lg p-3"><div class="font-headline-sm text-headline-sm text-on-surface" id="final-acc">0%</div><div class="font-label-md text-label-md text-on-surface-variant">Accuratezza</div></div>
+        <div class="bg-surface-container rounded-lg p-3"><div class="font-headline-sm text-headline-sm text-on-surface" id="final-streak">0</div><div class="font-label-md text-label-md text-on-surface-variant">Max Streak</div></div>
+        <div class="bg-surface-container rounded-lg p-3"><div class="font-headline-sm text-headline-sm text-on-surface" id="final-avg">0ms</div><div class="font-label-md text-label-md text-on-surface-variant">Offset medio</div></div>
+      </div>
+      <div class="flex gap-3">
+        <button onclick="location.href='/exercises'" class="flex-1 px-4 py-2.5 rounded-lg border border-outline-variant font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-low transition-colors">Esci</button>
+        <button onclick="restartSession()" class="flex-1 px-4 py-2.5 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md hover:opacity-90 transition-opacity">Riprova</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+  <script>
+    var audioCtx=null;
+    function ac(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx;}
+    function tick(freq,vol){
+      try{var t=ac().currentTime;var o=ac().createOscillator();var g=ac().createGain();o.type='square';o.frequency.value=freq;
+      g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.05);
+      o.connect(g);g.connect(ac().destination);o.start(t);o.stop(t+0.06);}catch(e){}
+    }
+
+    function genPattern(diff){
+      var timeSig=diff<=10?4:diff<=20?3:diff<=25?6:4;
+      var bars=diff<=8?2:diff<=18?4:6;
+      var use8=diff>=11,use16=diff>=21,useRest=diff>=8;
+      var sb=use16?4:use8?2:1;
+      var tb=timeSig*bars, ts=tb*sb;
+      var ev=[];
+      for(var i=0;i<ts;i++){
+        var pos=i/sb,si=i%sb;
+        if(sb===1){ev.push({pos:pos,rest:false});}
+        else if(sb===2){if(si===0)ev.push({pos:pos,rest:false});else if(Math.random()<0.6)ev.push({pos:pos,rest:false});}
+        else if(sb===4){if(si===0)ev.push({pos:pos,rest:false});else if(si===2&&Math.random()<0.6)ev.push({pos:pos,rest:false});else if(Math.random()<0.2)ev.push({pos:pos,rest:false});}
+      }
+      if(useRest){for(var j=0;j<ev.length;j++){if(Math.random()<0.1)ev[j].rest=true;}}
+      return{timeSig:timeSig,bars:bars,events:ev,sb:sb,totalBeats:tb};
+    }
+
+    var bw=48;
+    function drawPattern(pat,highlights,currentBeat){
+      var layer=document.getElementById('rhythm-layer');layer.innerHTML='';
+      var bl=document.getElementById('bar-lines');bl.innerHTML='';
+      var ts=document.getElementById('time-sig');ts.innerHTML='';
+      var bh=document.getElementById('beat-highlights');bh.innerHTML='';
+      var t1=document.createElementNS('http://www.w3.org/2000/svg','text');t1.setAttribute('x','24');t1.setAttribute('y','48');t1.setAttribute('font-size','16');t1.setAttribute('font-family','serif');t1.setAttribute('fill','#1B1F3B');t1.textContent=pat.timeSig;ts.appendChild(t1);
+      var t2=document.createElementNS('http://www.w3.org/2000/svg','text');t2.setAttribute('x','24');t2.setAttribute('y','66');t2.setAttribute('font-size','16');t2.setAttribute('font-family','serif');t2.setAttribute('fill','#1B1F3B');t2.textContent=4;ts.appendChild(t2);
+      var stY=70;
+      pat.events.forEach(function(e,i){
+        var x=50+e.pos*bw;
+        var color=highlights&&highlights[i]?highlights[i]:'#1B1F3B';
+        var beatLandmark=(e.pos%1)<0.01;
+        var isCurrent=beatLandmark&&currentBeat!==undefined&&Math.abs(e.pos-currentBeat)<0.05;
+        if(isCurrent){var rect=document.createElementNS('http://www.w3.org/2000/svg','rect');rect.setAttribute('x',x-8);rect.setAttribute('y',stY-22);rect.setAttribute('width','20');rect.setAttribute('height','32');rect.setAttribute('fill','rgba(108,92,231,0.12)');rect.setAttribute('rx','3');bh.appendChild(rect);color='#6C5CE7';}
+        var g=document.createElementNS('http://www.w3.org/2000/svg','g');
+        if(e.rest){
+          if(e.pos%1<0.01){var r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('x',x-4);r.setAttribute('y',stY-9);r.setAttribute('width',8);r.setAttribute('height',5);r.setAttribute('fill','none');r.setAttribute('stroke',color);r.setAttribute('stroke-width','1');layer.appendChild(r);}
+          else{var r2=document.createElementNS('http://www.w3.org/2000/svg','path');r2.setAttribute('d','M'+(x-3)+' '+(stY-12)+' Q'+x+' '+(stY-2)+' '+(x+3)+' '+(stY-12));r2.setAttribute('fill','none');r2.setAttribute('stroke',color);r2.setAttribute('stroke-width','1');g.appendChild(r2);}
+        }else{
+          var h=document.createElementNS('http://www.w3.org/2000/svg','ellipse');h.setAttribute('cx',x);h.setAttribute('cy',stY);h.setAttribute('rx','5.5');h.setAttribute('ry','4.5');h.setAttribute('fill',color);h.setAttribute('transform','rotate(-15,'+x+','+stY+')');g.appendChild(h);
+          var isQuarter=e.pos%1<0.01;
+          if(isQuarter){var s=document.createElementNS('http://www.w3.org/2000/svg','line');s.setAttribute('x1',x+5);s.setAttribute('y1',stY);s.setAttribute('x2',x+5);s.setAttribute('y2',stY-22);s.setAttribute('stroke',color);s.setAttribute('stroke-width','1.2');g.appendChild(s);}
+          if(e.pos%0.5<0.01&&!isQuarter){var qf=document.createElementNS('http://www.w3.org/2000/svg','path');qf.setAttribute('d','M'+(x+5)+' '+(stY-22)+' Q'+(x+13)+' '+(stY-16)+' '+(x+11)+' '+(stY-8));qf.setAttribute('fill','none');qf.setAttribute('stroke',color);qf.setAttribute('stroke-width','1.2');g.appendChild(qf);}
+          if(e.pos%0.25<0.01&&e.pos%0.5>0.01&&e.pos%1>0.01){var sf1=document.createElementNS('http://www.w3.org/2000/svg','path');sf1.setAttribute('d','M'+(x+5)+' '+(stY-22)+' Q'+(x+13)+' '+(stY-16)+' '+(x+11)+' '+(stY-8));sf1.setAttribute('fill','none');sf1.setAttribute('stroke',color);sf1.setAttribute('stroke-width','1.2');g.appendChild(sf1);var sf2=document.createElementNS('http://www.w3.org/2000/svg','path');sf2.setAttribute('d','M'+(x+5)+' '+(stY-17)+' Q'+(x+15)+' '+(stY-11)+' '+(x+13)+' '+(stY-5));sf2.setAttribute('fill','none');sf2.setAttribute('stroke',color);sf2.setAttribute('stroke-width','1.2');g.appendChild(sf2);}
+        }
+        layer.appendChild(g);
+      });
+      for(var b=0;b<=pat.totalBeats;b++){if(b%pat.timeSig===0){var bLine=document.createElementNS('http://www.w3.org/2000/svg','line');var bx=50+b*bw;bLine.setAttribute('x1',bx);bLine.setAttribute('y1',stY-25);bLine.setAttribute('x2',bx);bLine.setAttribute('y2',stY+25);bLine.setAttribute('stroke','#1B1F3B');bLine.setAttribute('stroke-width',b===0?'2':'1.2');bl.appendChild(bLine);}}
+    }
+
+    var levelDiff=1,sessionPatterns=[],sessionIdx=0,sessionScore=0,sessionTotal=0,sessionStreak=0,sessionMaxStreak=0,sessionOffsets=[];
+    var execPattern=null,bpm=80,execTapTimes=[],execExpectedTimes=[],execActive=false,execStartTime=0;
+    var metroInterval=null,metroBeatIdx=0,tapHighlights=[],totalBeatsPlayed=0;
+    var nextEvtIdx=0;
+    var savedPct=0;
+
+    function getTol(){return levelDiff<=10?150:levelDiff<=20?100:50;}
+
+    function applyLevel(lv){
+      levelDiff=parseInt(lv);
+      document.getElementById('level-num').textContent=lv;document.getElementById('diff-slider').value=lv;document.getElementById('diff-label').textContent=lv;
+      document.getElementById('stat-tolerance').textContent='\u00B1'+getTol();
+      sessionIdx=0;sessionScore=0;sessionTotal=0;sessionStreak=0;sessionMaxStreak=0;sessionOffsets=[];sessionPatterns=[];execActive=false;stopMetronome();
+      for(var i=0;i<3;i++)sessionPatterns.push(genPattern(levelDiff));
+      document.getElementById('completed-overlay').classList.add('hidden');
+      document.getElementById('tap-panel').style.opacity='0.5';document.getElementById('tap-panel').style.pointerEvents='none';
+      document.getElementById('start-btn').style.display='';document.getElementById('countdown-overlay').classList.add('hidden');
+      document.getElementById('metro-dots').innerHTML='';showPattern();
+    }
+
+    function onLevelChange(v){if(sessionIdx>0&&!confirm('Cambiare livello resetta la sessione?')){document.getElementById('diff-slider').value=levelDiff;return;}applyLevel(parseInt(v));}
+
+    function showPattern(){execPattern=sessionPatterns[sessionIdx];tapHighlights=[];drawPattern(execPattern,null,null);document.getElementById('beat-highlights').innerHTML='';updateStats();}
+
+    function buildDots(beats){var d=document.getElementById('metro-dots');d.innerHTML='';for(var i=0;i<beats;i++){var dot=document.createElement('div');dot.className='w-3 h-3 rounded-full transition-colors duration-100';dot.style.backgroundColor='#c4c9d4';dot.id='dot-'+i;d.appendChild(dot);}}
+
+    function highlightDot(idx,beats){for(var i=0;i<beats;i++){var d=document.getElementById('dot-'+i);if(d)d.style.backgroundColor=i===idx?'#6C5CE7':'#c4c9d4';}}
+
+    function startSession(){
+      execPattern=sessionPatterns[sessionIdx];bpm=parseInt(document.getElementById('bpm-slider').value);
+      document.getElementById('stat-bpm').textContent=bpm;
+      document.getElementById('start-btn').style.display='none';
+      document.getElementById('tap-panel').style.opacity='1';document.getElementById('tap-panel').style.pointerEvents='auto';
+      var co=document.getElementById('countdown-overlay'),cn=document.getElementById('countdown-num');
+      co.classList.remove('hidden');var cd=3;cn.textContent=cd;
+      var beatDur=60000/bpm;
+      var ci=setInterval(function(){cd--;if(cd<=0){clearInterval(ci);co.classList.add('hidden');beginPlayback();return;}cn.textContent=cd;tick(660,0.15);},beatDur);
+      tick(880,0.15);
+    }
+
+    function beginPlayback(){
+      execActive=true;execTapTimes=[];tapHighlights=[];nextEvtIdx=0;
+      var beatDur=60000/bpm;
+      totalBeatsPlayed=execPattern.totalBeats;
+      execExpectedTimes=execPattern.events.filter(function(e){return!e.rest;}).map(function(e){return e.pos*beatDur;});
+      execStartTime=Date.now();
+      buildDots(execPattern.timeSig);metroBeatIdx=0;highlightDot(0,execPattern.timeSig);
+      tick(880,0.2);drawPattern(execPattern,null,(metroBeatIdx-execPattern.timeSig)/execPattern.timeSig);
+
+      metroInterval=setInterval(function(){
+        metroBeatIdx++;
+        if(metroBeatIdx>=totalBeatsPlayed){stopMetronome();endPlayback();return;}
+        var bib=metroBeatIdx%execPattern.timeSig;tick(bib===0?880:660,0.15);
+        highlightDot(bib,execPattern.timeSig);
+        drawPattern(execPattern,null,metroBeatIdx);
+        document.getElementById('tap-panel').style.borderColor='#6C5CE7';
+        setTimeout(function(){if(execActive)document.getElementById('tap-panel').style.borderColor='#c4c9d4';},80);
+      },beatDur);
+    }
+
+    function handleTap(){
+      if(!execActive||!execStartTime)return;
+      var now=Date.now()-execStartTime;
+      var tol=getTol();
+      var t3=tol/3,t23=tol*2/3;
+
+      // Skip missed events that the tap has already passed
+      while(nextEvtIdx<execExpectedTimes.length){
+        var skEvt=execExpectedTimes[nextEvtIdx];
+        if(now-skEvt > tol*2){
+          tapHighlights[nextEvtIdx]='#ef4444';
+          sessionTotal++;sessionStreak=0;
+          sessionOffsets.push(tol*2+1);
+          nextEvtIdx++;
+        }else break;
+      }
+
+      if(nextEvtIdx>=execExpectedTimes.length)return;
+      var expected=execExpectedTimes[nextEvtIdx];
+
+      // If tap is too early (before the expected window), ignore
+      if(expected-now > tol*2)return;
+
+      var diff=Math.abs(now-expected);
+      var accScore=diff<=t3?1.0:diff<=t23?0.75:diff<=tol?0.5:diff<=tol*2?0.25:0;
+      var correct=accScore>=0.75;
+      var partial=accScore>=0.25;
+
+      sessionScore+=accScore;
+      sessionTotal++;
+      if(correct){sessionStreak++;if(sessionStreak>sessionMaxStreak)sessionMaxStreak=sessionStreak;}
+      else if(partial){}else{sessionStreak=0;}
+      sessionOffsets.push(diff);
+      tapHighlights[nextEvtIdx]=accScore>=0.75?'#10b981':accScore>=0.5?'#f59e0b':accScore>=0.25?'#f97316':'#ef4444';
+      nextEvtIdx++;
+      updateStats();
+      var panel=document.getElementById('tap-panel'),glow=document.getElementById('tap-glow');
+      var color=accScore>=0.75?'#10b981':accScore>=0.5?'#f59e0b':accScore>=0.25?'#f97316':'#ef4444';
+      panel.style.borderColor=color;glow.style.backgroundColor=color;glow.style.opacity='0.25';
+      tick(1000,0.12);
+      setTimeout(function(){panel.style.borderColor='#c4c9d4';glow.style.opacity='0';},220);
+    }
+
+    function stopMetronome(){if(metroInterval)clearInterval(metroInterval);metroInterval=null;execActive=false;}
+
+    function endPlayback(){
+      execActive=false;
+      document.getElementById('tap-panel').style.opacity='0.5';document.getElementById('tap-panel').style.pointerEvents='none';
+      document.getElementById('start-btn').style.display='';document.getElementById('metro-dots').innerHTML='';
+      stopMetronome();drawPattern(execPattern,tapHighlights,null);sessionIdx++;updateStats();
+      setTimeout(function(){if(sessionIdx>=sessionPatterns.length){finishSession();return;}showPattern();},1200);
+    }
+
+    function updateStats(){
+      document.getElementById('stat-score').textContent=sessionScore.toFixed(1)+'/'+sessionTotal;
+      document.getElementById('stat-streak').textContent=sessionStreak;
+    }
+
+    function finishSession(){
+      stopMetronome();execActive=false;
+      document.getElementById('completed-overlay').classList.remove('hidden');
+      document.getElementById('final-score').textContent=sessionScore.toFixed(1);
+      var maxPossible=sessionPatterns.reduce(function(s,p){return s+p.events.length;},0);
+      var avgPct=maxPossible>0?Math.round(sessionScore/Math.max(sessionTotal,maxPossible)*100):0;
+      savedPct=avgPct;
+      document.getElementById('final-acc').textContent=avgPct+'%';
+      document.getElementById('final-streak').textContent=sessionMaxStreak;
+      var ao=sessionOffsets.length>0?Math.round(sessionOffsets.reduce(function(a,b){return a+b},0)/sessionOffsets.length):0;
+      document.getElementById('final-avg').textContent=ao+'ms';
+      document.getElementById('comp-title').textContent=avgPct>=80?'Ottimo ritmo!':avgPct>=50?'Buona sessione!':'Continua!';
+      document.getElementById('comp-icon').textContent=avgPct>=80?'military_tech':'school';
+      submitAttempt();
+    }
+
+    function restartSession(){applyLevel(levelDiff);}
+    document.addEventListener('keydown',function(e){if(e.key===' '||e.code==='Space'){e.preventDefault();handleTap();}});
+
+    async function submitAttempt(){
+      if(sessionTotal===0)return;
+      try{
+        var res = await SheetAuth.apiFetch('/api/attempts',{method:'POST',
+        body:JSON.stringify({exerciseTypeId:3,levelId:null,difficolta:levelDiff,punteggio:savedPct,
+          tempoRispostaMs:null,exerciseSubtype:'esecuzione',toleranceWindowMs:getTol(),errori:[],inputSource:'keyboard'})});
+        if(!res.ok) console.error('Rhythm save failed:', res.status);
+      }catch(e){ console.error('Rhythm save error:', e); }
+    }
+
+    document.addEventListener('DOMContentLoaded',function(){var sl="";if(sl<1||sl>30)sl=1;applyLevel(sl);});
+  </script>
+}
+</body>
+</html>

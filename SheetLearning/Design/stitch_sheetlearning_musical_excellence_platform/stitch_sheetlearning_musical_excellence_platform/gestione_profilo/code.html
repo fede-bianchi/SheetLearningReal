@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+
+<html lang="it"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Impostazioni Profilo - SheetLearning</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-on-surface": "#eff1f5",
+                        "on-primary-container": "#faf6ff",
+                        "error-container": "#ffdad6",
+                        "secondary-fixed": "#e3dfff",
+                        "error": "#ba1a1a",
+                        "surface-tint": "#5847d2",
+                        "on-tertiary-fixed": "#151935",
+                        "on-surface-variant": "#474554",
+                        "on-secondary": "#ffffff",
+                        "on-primary-fixed": "#160066",
+                        "outline": "#787586",
+                        "surface-container-high": "#e7e8ec",
+                        "on-secondary-fixed-variant": "#413996",
+                        "inverse-primary": "#c6bfff",
+                        "surface-bright": "#f8f9fd",
+                        "inverse-surface": "#2e3134",
+                        "on-primary-fixed-variant": "#4029ba",
+                        "tertiary-fixed-dim": "#c1c4e9",
+                        "primary-container": "#6c5ce7",
+                        "on-secondary-container": "#352c8a",
+                        "primary-fixed-dim": "#c6bfff",
+                        "tertiary-fixed": "#dfe0ff",
+                        "outline-variant": "#c8c4d7",
+                        "on-tertiary": "#ffffff",
+                        "surface-dim": "#d9dade",
+                        "surface-container-highest": "#e1e2e6",
+                        "surface": "#f8f9fd",
+                        "on-background": "#191c1f",
+                        "on-error": "#ffffff",
+                        "surface-variant": "#e1e2e6",
+                        "secondary": "#5952af",
+                        "tertiary": "#535776",
+                        "on-secondary-fixed": "#140067",
+                        "surface-container-low": "#f2f3f7",
+                        "surface-container": "#edeef2",
+                        "on-tertiary-fixed-variant": "#414563",
+                        "tertiary-container": "#6c6f90",
+                        "on-primary": "#ffffff",
+                        "secondary-fixed-dim": "#c5c0ff",
+                        "on-error-container": "#93000a",
+                        "on-surface": "#191c1f",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-container": "#a19afd",
+                        "primary-fixed": "#e4dfff",
+                        "primary": "#5341cd",
+                        "on-tertiary-container": "#f8f6ff",
+                        "background": "#f8f9fd"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "margin-desktop": "40px",
+                        "container-max-width": "1440px",
+                        "unit": "8px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-sm": ["Plus Jakarta Sans"],
+                        "body-md": ["Inter"],
+                        "display-lg": ["Plus Jakarta Sans"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "body-lg": ["Inter"],
+                        "label-md": ["Inter"],
+                        "display-lg-mobile": ["Plus Jakarta Sans"]
+                    },
+                    "fontSize": {
+                        "headline-sm": ["20px", { "lineHeight": "1.4", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "body-md": ["14px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "display-lg": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.03em", "fontWeight": "800" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-lg": ["16px", { "lineHeight": "1.6", "fontWeight": "500" }],
+                        "label-md": ["12px", { "lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "display-lg-mobile": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "800" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.filled {
+            font-variation-settings: 'FILL' 1;
+        }
+        
+        /* Custom scrollbar for webkit */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c8c4d7;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a19afd;
+        }
+    </style>
+</head>
+<body class="bg-surface-bright text-on-surface font-body-md text-body-md antialiased flex flex-col min-h-screen">
+<!-- SideNavBar -->
+<aside class="hidden md:flex bg-[#1B1F3B] fixed left-0 top-0 h-full w-[280px] flex-col py-unit-gutter shadow-lg z-20">
+<div class="px-gutter mb-8 flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container font-headline-md text-headline-md">S</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-primary-fixed">SheetLearning</span>
+<span class="font-label-md text-label-md text-on-surface-variant opacity-70">Student Portal</span>
+</div>
+</div>
+<nav class="flex-1 px-4 space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150 group" href="#">
+<span class="material-symbols-outlined group-hover:text-secondary-container transition-colors">dashboard</span>
+<span class="font-body-lg text-body-lg">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150 group" href="#">
+<span class="material-symbols-outlined group-hover:text-secondary-container transition-colors">fitness_center</span>
+<span class="font-body-lg text-body-lg">Exercises</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150 group" href="#">
+<span class="material-symbols-outlined group-hover:text-secondary-container transition-colors">trending_up</span>
+<span class="font-body-lg text-body-lg">Progression</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150 group" href="#">
+<span class="material-symbols-outlined group-hover:text-secondary-container transition-colors">forum</span>
+<span class="font-body-lg text-body-lg">Forum</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150 group" href="#">
+<span class="material-symbols-outlined group-hover:text-secondary-container transition-colors">school</span>
+<span class="font-body-lg text-body-lg">Teachers</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150 group" href="#">
+<span class="material-symbols-outlined group-hover:text-secondary-container transition-colors">menu_book</span>
+<span class="font-body-lg text-body-lg">Lessons</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150 group" href="#">
+<span class="material-symbols-outlined group-hover:text-secondary-container transition-colors">chat</span>
+<span class="font-body-lg text-body-lg">Chat</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150 group" href="#">
+<span class="material-symbols-outlined group-hover:text-secondary-container transition-colors">payments</span>
+<span class="font-body-lg text-body-lg">Subscription</span>
+</a>
+</nav>
+</aside>
+<!-- Main Content Wrapper -->
+<div class="flex-1 flex flex-col md:ml-[280px] min-h-screen">
+<!-- TopAppBar -->
+<header class="bg-surface-lowest dark:bg-surface-dim docked full-width top-0 flex justify-between items-center h-16 px-margin-desktop border-b border-outline-variant shadow-sm z-10 sticky">
+<div class="flex items-center gap-4">
+<div class="md:hidden">
+<span class="font-headline-sm text-headline-sm text-primary">SheetLearning</span>
+</div>
+<div class="hidden md:flex relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="pl-10 pr-4 py-2 bg-surface-container-low border-none rounded-full text-body-md focus:ring-2 focus:ring-primary-container outline-none w-64 transition-all focus:w-80" placeholder="Cerca..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-4">
+<button class="text-on-surface-variant hover:text-primary-container duration-200 ease-in-out">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-primary border-b-2 border-primary pb-1 duration-200 ease-in-out">
+<span class="material-symbols-outlined filled" style="font-variation-settings: 'FILL' 1;">settings</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary-container duration-200 ease-in-out">
+<span class="material-symbols-outlined">help</span>
+</button>
+</div>
+<div class="w-8 h-8 rounded-full overflow-hidden border border-outline-variant cursor-pointer">
+<img alt="User Avatar" class="w-full h-full object-cover" data-alt="A close-up studio portrait of a young professional with a warm, approachable smile. They are wearing a simple, modern dark grey crewneck sweater. The lighting is soft and even, typical of a high-key corporate headshot, with a clean, slightly blurred light-grey background that keeps the focus entirely on the subject. The overall aesthetic is clean, modern, and perfectly suited for a user profile avatar." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCDQL9NV_qpDr42WZ_NbY-83Um9j9yfzgWSW1WFjDTJp4Cx-q-f6wf5c03D3yGW4DRIN_FroGdAX2xycq5FPK_xhntj46wTerUFqe2mbrS1BXGKjlbdSycmve7FCB1_zGFxCoU5p4Ba6iYljt40PKtHarpw04_4RKqi4o1kaNtlgZnqfU-J4bBy2UoJ3OpLJ91Eu13B4KUrSBJslaIFY2wyzGQgTR06RNtj1pkPpTBI_knRTD3RD91iSxbvhDImQAiFiFvZVJ74I7w"/>
+</div>
+</div>
+</header>
+<!-- Main Canvas -->
+<main class="flex-1 p-margin-mobile md:p-margin-desktop overflow-y-auto">
+<div class="max-w-container-max-width mx-auto">
+<div class="mb-8">
+<h1 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-background mb-2">Impostazioni Profilo</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Gestisci le tue informazioni personali, la sicurezza e le preferenze del tuo account SheetLearning.</p>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+<!-- Left Column: Avatar & Quick Actions -->
+<div class="lg:col-span-1 space-y-gutter">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col items-center text-center shadow-sm hover:shadow-md transition-shadow duration-300">
+<div class="relative w-32 h-32 rounded-full mb-4 group cursor-pointer">
+<img alt="Profile Avatar Large" class="w-full h-full object-cover rounded-full border-4 border-surface-bright shadow-sm" data-alt="A close-up studio portrait of a young professional with a warm, approachable smile. They are wearing a simple, modern dark grey crewneck sweater. The lighting is soft and even, typical of a high-key corporate headshot, with a clean, slightly blurred light-grey background that keeps the focus entirely on the subject. The overall aesthetic is clean, modern, and perfectly suited for a user profile avatar." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDgSHtrRHHiPcBhGu_bGeA5y3P8jZ_4WGnTv1ky_n8f17p-OApZBiMd05Sg-djaUV18Xp8zyJ3U1WOa9JxzqeNeZ1Q-ItDM2RW_JrecqszuGxtyWPT9pQJtTZQJIWWbig9RZBdylWw0DE6oZK8JejDA84FuUzsZqUcRXs-PsyF_6OrmhWMlfril7CpvgMW4b8dGn900pDlHFA5nzgf19ud5XvLPqw9l1YINkms-OE4bLZ0vuUHgDYDVpC2gcieLCROJbu6p4DcuQVg"/>
+<div class="absolute inset-0 bg-inverse-surface/60 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+<span class="material-symbols-outlined text-on-secondary text-3xl">photo_camera</span>
+</div>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-background mb-1">Marco Rossi</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6">Pianista Classico</p>
+<button class="w-full py-2 px-4 rounded-lg bg-primary-container/10 text-primary-container font-label-md text-label-md hover:bg-primary-container/20 transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">upload</span>
+                                Carica Nuova Foto
+                            </button>
+</div>
+</div>
+<!-- Right Column: Forms -->
+<div class="lg:col-span-2 space-y-gutter">
+<!-- Personal Information Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 md:p-8 shadow-sm">
+<h3 class="font-headline-sm text-headline-sm text-on-background mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">person</span>
+                                Informazioni Personali
+                            </h3>
+<form class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="space-y-2">
+<label class="font-label-md text-label-md text-on-surface-variant block">Nome Completo</label>
+<input class="w-full bg-surface-bright border border-outline-variant rounded-lg px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 outline-none transition-all" type="text" value="Marco Rossi"/>
+</div>
+<div class="space-y-2">
+<label class="font-label-md text-label-md text-on-surface-variant block">Nickname</label>
+<input class="w-full bg-surface-bright border border-outline-variant rounded-lg px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 outline-none transition-all" type="text" value="marcor_piano"/>
+</div>
+<div class="space-y-2 md:col-span-2">
+<label class="font-label-md text-label-md text-on-surface-variant block">Indirizzo Email</label>
+<input class="w-full bg-surface-bright border border-outline-variant rounded-lg px-4 py-2.5 font-body-md text-body-md text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 outline-none transition-all" type="email" value="marco.rossi@example.com"/>
+</div>
+<div class="md:col-span-2 flex justify-end mt-2">
+<button class="bg-primary-container text-on-primary-container rounded-lg px-6 py-2.5 font-label-md text-label-md hover:opacity-90 transition-opacity shadow-sm shadow-[rgba(27,31,59,0.08)]" type="button">
+                                        Salva Modifiche
+                                    </button>
+</div>
+</form>
+</div>
+<!-- Security & Preferences Row (Bento split) -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<!-- Security Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 shadow-sm">
+<h3 class="font-headline-sm text-headline-sm text-on-background mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined text-error">lock</span>
+                                    Sicurezza
+                                </h3>
+<form class="space-y-4">
+<div class="space-y-2">
+<label class="font-label-md text-label-md text-on-surface-variant block">Password Attuale</label>
+<input class="w-full bg-surface-bright border border-outline-variant rounded-lg px-4 py-2 font-body-md text-body-md text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 outline-none transition-all" placeholder="••••••••" type="password"/>
+</div>
+<div class="space-y-2">
+<label class="font-label-md text-label-md text-on-surface-variant block">Nuova Password</label>
+<input class="w-full bg-surface-bright border border-outline-variant rounded-lg px-4 py-2 font-body-md text-body-md text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 outline-none transition-all" placeholder="Inserisci nuova password" type="password"/>
+</div>
+<div class="pt-4">
+<button class="w-full border border-outline-variant text-on-surface rounded-lg px-4 py-2 font-label-md text-label-md hover:bg-surface-container-low transition-colors" type="button">
+                                            Aggiorna Password
+                                        </button>
+</div>
+</form>
+</div>
+<!-- Account Preferences Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 shadow-sm">
+<h3 class="font-headline-sm text-headline-sm text-on-background mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary">tune</span>
+                                    Preferenze Account
+                                </h3>
+<div class="space-y-6">
+<div class="flex items-center justify-between">
+<div>
+<p class="font-body-lg text-body-lg text-on-background">Lingua Piattaforma</p>
+<p class="font-label-md text-label-md text-on-surface-variant">Seleziona la tua lingua preferita.</p>
+</div>
+<select class="bg-surface-bright border border-outline-variant rounded-lg px-3 py-1.5 font-body-md text-body-md text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/20 outline-none cursor-pointer">
+<option value="it">Italiano</option>
+<option value="en">English</option>
+<option value="fr">Français</option>
+</select>
+</div>
+<hr class="border-outline-variant"/>
+<div class="flex items-center justify-between">
+<div>
+<p class="font-body-lg text-body-lg text-on-background">Notifiche Email</p>
+<p class="font-label-md text-label-md text-on-surface-variant">Ricevi aggiornamenti sui corsi.</p>
+</div>
+<!-- Toggle Switch Mockup -->
+<div class="w-11 h-6 bg-primary-container rounded-full relative cursor-pointer">
+<div class="absolute right-1 top-1 w-4 h-4 bg-on-secondary rounded-full shadow-sm"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-low full-width bottom-0 border-t border-outline-variant flex flex-col md:flex-row justify-between items-center py-unit-gutter px-margin-desktop z-10 mt-auto">
+<div class="flex items-center gap-2 mb-4 md:mb-0">
+<span class="font-headline-sm text-headline-sm text-primary">SheetLearning</span>
+<span class="font-body-md text-body-md text-on-surface ml-4">© 2024 SheetLearning Platform. All rights reserved.</span>
+</div>
+<div class="flex gap-6">
+<a class="font-body-md text-body-md text-on-surface-variant hover:underline opacity-80 hover:opacity-100 transition-opacity" href="#">Terms of Service</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:underline opacity-80 hover:opacity-100 transition-opacity" href="#">Privacy Policy</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:underline opacity-80 hover:opacity-100 transition-opacity" href="#">Contact Support</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:underline opacity-80 hover:opacity-100 transition-opacity" href="#">About Us</a>
+</div>
+</footer>
+</div>
+</body></html>

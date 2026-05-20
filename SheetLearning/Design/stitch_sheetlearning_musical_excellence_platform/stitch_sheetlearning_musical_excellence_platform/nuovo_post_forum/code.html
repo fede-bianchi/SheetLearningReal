@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+
+<html lang="it"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SheetLearning - Nuovo Post</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-on-surface": "#eff1f5",
+                        "on-primary-container": "#faf6ff",
+                        "error-container": "#ffdad6",
+                        "secondary-fixed": "#e3dfff",
+                        "error": "#ba1a1a",
+                        "surface-tint": "#5847d2",
+                        "on-tertiary-fixed": "#151935",
+                        "on-surface-variant": "#474554",
+                        "on-secondary": "#ffffff",
+                        "on-primary-fixed": "#160066",
+                        "outline": "#787586",
+                        "surface-container-high": "#e7e8ec",
+                        "on-secondary-fixed-variant": "#413996",
+                        "inverse-primary": "#c6bfff",
+                        "surface-bright": "#f8f9fd",
+                        "inverse-surface": "#2e3134",
+                        "on-primary-fixed-variant": "#4029ba",
+                        "tertiary-fixed-dim": "#c1c4e9",
+                        "primary-container": "#6c5ce7",
+                        "on-secondary-container": "#352c8a",
+                        "primary-fixed-dim": "#c6bfff",
+                        "tertiary-fixed": "#dfe0ff",
+                        "outline-variant": "#c8c4d7",
+                        "on-tertiary": "#ffffff",
+                        "surface-dim": "#d9dade",
+                        "surface-container-highest": "#e1e2e6",
+                        "surface": "#f8f9fd",
+                        "on-background": "#191c1f",
+                        "on-error": "#ffffff",
+                        "surface-variant": "#e1e2e6",
+                        "secondary": "#5952af",
+                        "tertiary": "#535776",
+                        "on-secondary-fixed": "#140067",
+                        "surface-container-low": "#f2f3f7",
+                        "surface-container": "#edeef2",
+                        "on-tertiary-fixed-variant": "#414563",
+                        "tertiary-container": "#6c6f90",
+                        "on-primary": "#ffffff",
+                        "secondary-fixed-dim": "#c5c0ff",
+                        "on-error-container": "#93000a",
+                        "on-surface": "#191c1f",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary-container": "#a19afd",
+                        "primary-fixed": "#e4dfff",
+                        "primary": "#5341cd",
+                        "on-tertiary-container": "#f8f6ff",
+                        "background": "#f8f9fd"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "margin-desktop": "40px",
+                        "container-max-width": "1440px",
+                        "unit": "8px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-sm": ["Plus Jakarta Sans"],
+                        "body-md": ["Inter"],
+                        "display-lg": ["Plus Jakarta Sans"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "body-lg": ["Inter"],
+                        "label-md": ["Inter"],
+                        "display-lg-mobile": ["Plus Jakarta Sans"]
+                    },
+                    "fontSize": {
+                        "headline-sm": ["20px", { "lineHeight": "1.4", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "body-md": ["14px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "display-lg": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.03em", "fontWeight": "800" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-lg": ["16px", { "lineHeight": "1.6", "fontWeight": "500" }],
+                        "label-md": ["12px", { "lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "display-lg-mobile": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "800" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .fill-icon {
+            font-variation-settings: 'FILL' 1;
+        }
+        
+        /* Glassmorphism effect */
+        .glass-overlay {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f8f9fd; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c8c4d7; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a19afd; 
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex antialiased">
+<!-- SideNavBar (Hidden on Mobile) -->
+<nav class="hidden md:flex flex-col bg-[#1B1F3B] fixed left-0 top-0 h-full w-[280px] shadow-lg py-unit-gutter z-20">
+<div class="px-gutter mb-8 flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-headline-md">
+                S
+            </div>
+<div>
+<h1 class="font-headline-sm text-headline-sm text-on-primary-fixed">SheetLearning</h1>
+<p class="font-label-md text-label-md text-on-surface-variant opacity-70">Student Portal</p>
+</div>
+</div>
+<ul class="flex-1 px-4 space-y-2">
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-body-md text-body-md">Dashboard</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined">fitness_center</span>
+<span class="font-body-md text-body-md">Exercises</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined">trending_up</span>
+<span class="font-body-md text-body-md">Progression</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg bg-primary-container/10 text-secondary-container font-bold active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined fill-icon">forum</span>
+<span class="font-body-md text-body-md">Forum</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined">school</span>
+<span class="font-body-md text-body-md">Teachers</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="font-body-md text-body-md">Lessons</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined">chat</span>
+<span class="font-body-md text-body-md">Chat</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150" href="#">
+<span class="material-symbols-outlined">payments</span>
+<span class="font-body-md text-body-md">Subscription</span>
+</a>
+</li>
+</ul>
+<div class="px-4 mt-auto">
+<div class="flex items-center gap-3 px-4 py-3 border-t border-outline-variant/20 pt-6">
+<img alt="Student Profile Picture" class="w-10 h-10 rounded-full object-cover border-2 border-primary-container/30" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAnppd8xoUi2C_EQDu-lGuQ6Ink6pBLEYic5-4VI9xSV-x2hLvdqgJc9Fi6hSriVVnLbtcJasQy-D6qnlJicCib4TJiQfCToV-mIweyI5a7m8SDDouL9BKdBSEk72sLcblKlOgGid8jO03kN5MVrNywPPLBO8MxWbkYwRmFGGxkFEJ-8O22SujtJltxYtxCCnya9NHJmow6gLDxRlBAWaQiTBOOYRSkJRjKPGExuUgqW5Gv4IOip7pblXtuCZ5Z-csGXGnGwW04Buk"/>
+<div class="overflow-hidden">
+<p class="font-body-md text-body-md text-secondary-container truncate">mario.rossi@edu.it</p>
+<p class="font-label-md text-label-md text-on-surface-variant opacity-70">Pianoforte - Livello 4</p>
+</div>
+</div>
+</div>
+</nav>
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col md:ml-[280px] w-full min-h-screen relative">
+<!-- TopAppBar -->
+<header class="bg-surface-lowest dark:bg-surface-dim flex justify-between items-center h-16 px-margin-mobile md:px-margin-desktop border-b border-outline-variant shadow-sm z-10 sticky top-0">
+<div class="flex items-center gap-4">
+<button class="md:hidden text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<div class="relative w-64 hidden sm:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
+<input class="w-full pl-10 pr-4 py-2 bg-surface rounded-full border border-outline-variant text-body-md font-body-md focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" placeholder="Cerca nel forum..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-2 sm:gap-4">
+<button class="text-on-surface-variant hover:text-primary-container duration-200 ease-in-out p-2 rounded-full hover:bg-surface-container">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary-container duration-200 ease-in-out p-2 rounded-full hover:bg-surface-container">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary-container duration-200 ease-in-out p-2 rounded-full hover:bg-surface-container hidden sm:block">
+<span class="material-symbols-outlined">help</span>
+</button>
+</div>
+</header>
+<!-- Canvas Area - Creation Focus -->
+<div class="flex-1 px-margin-mobile py-8 md:px-margin-desktop md:py-12 bg-surface-bright flex justify-center items-start">
+<!-- Composer Modal/Card -->
+<div class="w-full max-w-[800px] bg-surface-container-lowest rounded-xl shadow-[0_10px_15px_rgba(27,31,59,0.08),0_4px_6px_rgba(27,31,59,0.04)] border border-outline-variant/50 overflow-hidden flex flex-col">
+<!-- Modal Header -->
+<div class="px-6 py-4 border-b border-outline-variant/30 flex justify-between items-center bg-surface/30">
+<div class="flex items-center gap-3">
+<button class="text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Crea Nuovo Post</h2>
+</div>
+<div class="flex items-center gap-2">
+<button class="text-outline hover:text-error transition-colors p-1 rounded-full hover:bg-error-container/20">
+<span class="material-symbols-outlined">delete_outline</span>
+</button>
+</div>
+</div>
+<!-- Form Body -->
+<div class="p-6 md:p-8 space-y-6 flex-1">
+<!-- Title Input -->
+<div class="space-y-2">
+<label class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider" for="post-title">Titolo della Discussione</label>
+<input class="w-full px-4 py-3 bg-surface-container-lowest border border-outline-variant rounded-lg text-headline-sm font-headline-sm text-on-surface placeholder:text-outline/50 placeholder:font-body-lg focus:border-primary focus:ring-0 focus:shadow-[0_0_0_3px_rgba(108,92,231,0.2)] outline-none transition-all" id="post-title" placeholder="Es: Consigli per l'interpretazione dello Studio Op. 10 No. 4 di Chopin" type="text"/>
+</div>
+<!-- Category Chips -->
+<div class="space-y-3">
+<label class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider flex items-center gap-2">
+                            Categoria <span class="material-symbols-outlined text-[16px]">info</span>
+</label>
+<div class="flex flex-wrap gap-2">
+<!-- Selected Chip -->
+<button class="px-4 py-1.5 rounded-full bg-primary-container text-on-primary-container font-label-md text-label-md border border-primary-container flex items-center gap-1 transition-transform active:scale-95">
+<span class="material-symbols-outlined text-[16px] fill-icon">done</span>
+                                Teoria Musicale
+                            </button>
+<!-- Unselected Chips -->
+<button class="px-4 py-1.5 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md border border-outline-variant/30 hover:bg-surface-container-high transition-colors active:scale-95">
+                                Tecnica Pratica
+                            </button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md border border-outline-variant/30 hover:bg-surface-container-high transition-colors active:scale-95">
+                                Strumentazione &amp; Gear
+                            </button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md border border-outline-variant/30 hover:bg-surface-container-high transition-colors active:scale-95">
+                                Performance
+                            </button>
+<button class="px-4 py-1.5 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md border border-outline-variant/30 hover:bg-surface-container-high transition-colors active:scale-95 border-dashed">
+                                + Nuova Tag
+                            </button>
+</div>
+</div>
+<!-- Rich Text Editor -->
+<div class="space-y-2 flex-1 flex flex-col">
+<label class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Corpo del Messaggio</label>
+<div class="border border-outline-variant rounded-lg overflow-hidden flex-1 flex flex-col focus-within:border-primary focus-within:shadow-[0_0_0_3px_rgba(108,92,231,0.2)] transition-all bg-surface-container-lowest">
+<!-- Editor Toolbar -->
+<div class="bg-surface-container-low px-3 py-2 border-b border-outline-variant/50 flex flex-wrap gap-1 items-center">
+<button class="p-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" title="Grassetto">
+<span class="material-symbols-outlined text-[20px]">format_bold</span>
+</button>
+<button class="p-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" title="Corsivo">
+<span class="material-symbols-outlined text-[20px]">format_italic</span>
+</button>
+<button class="p-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" title="Sottolineato">
+<span class="material-symbols-outlined text-[20px]">format_underlined</span>
+</button>
+<div class="w-px h-5 bg-outline-variant/50 mx-1"></div>
+<button class="p-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" title="Lista puntata">
+<span class="material-symbols-outlined text-[20px]">format_list_bulleted</span>
+</button>
+<button class="p-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" title="Lista numerata">
+<span class="material-symbols-outlined text-[20px]">format_list_numbered</span>
+</button>
+<div class="w-px h-5 bg-outline-variant/50 mx-1"></div>
+<button class="p-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" title="Inserisci Spartito/Immagine">
+<span class="material-symbols-outlined text-[20px]">music_note</span>
+</button>
+<button class="p-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" title="Inserisci Link">
+<span class="material-symbols-outlined text-[20px]">link</span>
+</button>
+<div class="ml-auto">
+<button class="p-1.5 rounded text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors text-label-md font-label-md flex items-center gap-1">
+<span class="material-symbols-outlined text-[18px]">code</span>
+                                        Markdown
+                                    </button>
+</div>
+</div>
+<!-- Editor Textarea -->
+<textarea class="w-full flex-1 min-h-[250px] p-4 bg-transparent border-none resize-y outline-none font-body-md text-body-md text-on-surface placeholder:text-outline/50" placeholder="Descrivi qui la tua domanda, osservazione o condividi il tuo materiale..."></textarea>
+<!-- Attachment Area (Empty State) -->
+<div class="px-4 py-3 bg-surface-container-lowest border-t border-outline-variant/30 flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg border border-dashed border-outline flex items-center justify-center text-outline bg-surface-container-low hover:bg-surface-container-high cursor-pointer transition-colors">
+<span class="material-symbols-outlined">attach_file</span>
+</div>
+<span class="text-label-md font-label-md text-outline">Trascina qui spartiti (PDF) o audio (MP3)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Action Footer -->
+<div class="px-6 py-4 bg-surface-container-low border-t border-outline-variant flex justify-between items-center rounded-b-xl">
+<button class="font-body-lg text-body-lg text-on-surface-variant hover:text-on-surface transition-colors px-4 py-2">
+                        Salva come Bozza
+                    </button>
+<div class="flex items-center gap-3">
+<button class="px-6 py-2.5 rounded-lg bg-secondary/15 text-primary font-body-lg text-body-lg border border-transparent hover:bg-secondary/25 transition-colors font-semibold">
+                            Anteprima
+                        </button>
+<button class="px-8 py-2.5 rounded-lg bg-primary-container text-on-primary font-body-lg text-body-lg hover:shadow-[inset_0_0_10px_rgba(255,255,255,0.2)] transition-all font-semibold flex items-center gap-2 active:scale-95">
+<span class="material-symbols-outlined text-[20px]">send</span>
+                            Pubblica
+                        </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer -->
+<footer class="bg-surface-container-low border-t border-outline-variant py-unit-gutter px-margin-mobile md:px-margin-desktop mt-auto flex flex-col md:flex-row justify-between items-center gap-4">
+<div class="font-headline-sm text-headline-sm text-primary">
+                SheetLearning
+            </div>
+<div class="font-body-md text-body-md text-on-surface opacity-80 hover:opacity-100 transition-opacity">
+                © 2024 SheetLearning Platform. All rights reserved.
+            </div>
+<div class="flex gap-4 font-body-md text-body-md text-on-surface-variant">
+<a class="hover:underline hover:text-primary" href="#">Terms of Service</a>
+<a class="hover:underline hover:text-primary" href="#">Privacy Policy</a>
+<a class="hover:underline hover:text-primary" href="#">Contact Support</a>
+<a class="hover:underline hover:text-primary" href="#">About Us</a>
+</div>
+</footer>
+</main>
+</body></html>

@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Chat - SheetLearning</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "primary": "#5341cd",
+                      "surface-container-low": "#f2f3f7",
+                      "surface-bright": "#f8f9fd",
+                      "secondary-container": "#a19afd",
+                      "on-background": "#191c1f",
+                      "on-primary-container": "#faf6ff",
+                      "background": "#f8f9fd",
+                      "tertiary-fixed": "#dfe0ff",
+                      "surface": "#f8f9fd",
+                      "on-tertiary-fixed": "#151935",
+                      "on-secondary-fixed-variant": "#413996",
+                      "on-primary": "#ffffff",
+                      "surface-container": "#edeef2",
+                      "on-tertiary-container": "#f8f6ff",
+                      "inverse-primary": "#c6bfff",
+                      "on-error": "#ffffff",
+                      "on-error-container": "#93000a",
+                      "outline-variant": "#c8c4d7",
+                      "primary-fixed": "#e4dfff",
+                      "primary-container": "#6c5ce7",
+                      "on-primary-fixed-variant": "#4029ba",
+                      "error": "#ba1a1a",
+                      "on-tertiary": "#ffffff",
+                      "on-secondary-container": "#352c8a",
+                      "inverse-surface": "#2e3134",
+                      "primary-fixed-dim": "#c6bfff",
+                      "inverse-on-surface": "#eff1f5",
+                      "on-tertiary-fixed-variant": "#414563",
+                      "tertiary": "#535776",
+                      "outline": "#787586",
+                      "error-container": "#ffdad6",
+                      "on-primary-fixed": "#160066",
+                      "on-surface": "#191c1f",
+                      "secondary-fixed-dim": "#c5c0ff",
+                      "on-secondary-fixed": "#140067",
+                      "tertiary-fixed-dim": "#c1c4e9",
+                      "surface-container-highest": "#e1e2e6",
+                      "tertiary-container": "#6c6f90",
+                      "surface-variant": "#e1e2e6",
+                      "on-surface-variant": "#474554",
+                      "surface-container-high": "#e7e8ec",
+                      "on-secondary": "#ffffff",
+                      "surface-container-lowest": "#ffffff",
+                      "secondary-fixed": "#e3dfff",
+                      "secondary": "#5952af",
+                      "surface-tint": "#5847d2",
+                      "surface-dim": "#d9dade"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "unit": "8px",
+                      "gutter": "24px",
+                      "container-max-width": "1440px",
+                      "margin-mobile": "16px",
+                      "margin-desktop": "40px"
+              },
+              "fontFamily": {
+                      "headline-md": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "headline-sm": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "display-lg": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "body-md": [
+                              "Inter"
+                      ],
+                      "display-lg-mobile": [
+                              "Plus Jakarta Sans"
+                      ],
+                      "body-lg": [
+                              "Inter"
+                      ],
+                      "label-md": [
+                              "Inter"
+                      ]
+              },
+              "fontSize": {
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "1.3",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-sm": [
+                              "20px",
+                              {
+                                      "lineHeight": "1.4",
+                                      "letterSpacing": "-0.01em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "display-lg": [
+                              "48px",
+                              {
+                                      "lineHeight": "1.1",
+                                      "letterSpacing": "-0.03em",
+                                      "fontWeight": "800"
+                              }
+                      ],
+                      "body-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "1.6",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "display-lg-mobile": [
+                              "32px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "800"
+                              }
+                      ],
+                      "body-lg": [
+                              "16px",
+                              {
+                                      "lineHeight": "1.6",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "label-md": [
+                              "12px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "letterSpacing": "0.05em",
+                                      "fontWeight": "600"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+      </script>
+<style>
+          .glass-panel {
+              background: rgba(255, 255, 255, 0.8);
+              backdrop-filter: blur(12px);
+              -webkit-backdrop-filter: blur(12px);
+              border: 1px solid #E0E4F0;
+          }
+          .custom-scrollbar::-webkit-scrollbar {
+              width: 6px;
+          }
+          .custom-scrollbar::-webkit-scrollbar-track {
+              background: transparent;
+          }
+          .custom-scrollbar::-webkit-scrollbar-thumb {
+              background-color: #c8c4d7;
+              border-radius: 20px;
+          }
+      </style>
+</head>
+<body class="bg-background text-on-surface font-body-md min-h-screen flex">
+<!-- SideNavBar -->
+<nav class="hidden md:flex flex-col h-full py-unit-gutter fixed left-0 top-0 w-[280px] bg-[#1B1F3B] shadow-lg z-50">
+<div class="px-6 mb-8 flex items-center gap-4">
+<img alt="Student Profile Picture" class="w-12 h-12 rounded-full border-2 border-primary-container object-cover" data-alt="A close up, high-quality portrait of a young music student with a focused expression, against a neutral light background. The lighting is soft and natural, emphasizing a modern and professional aesthetic suitable for an educational platform avatar. Deep shadows are minimized for clarity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZZoh5K2QvbR2dB2MeXtssPEspoxhFixekd_Mjaa6CKMSwuKBsCvTB5PNJ6hxLhMwX7qxKOlrygJgK7vi6ZMeB9MlMf2Ewq_tPXedvjuF2kku7Wdvo0ujq9fS6QQrpyFO71LJX33w4ymbjaFI_ubkKzkt02he26ILNjQHYII8F8umRTc5pm_VPpqgt0B1swGnQ7up7NyW_8Hxp6G_-ZCfFPIYnXR4OJq71sd8OFGFiNiExFQVdnXfqMP4K3iK-VrBuXfkZyGoI50E"/>
+<div>
+<h1 class="font-headline-md text-headline-md text-on-primary-fixed text-white">SheetLearning</h1>
+<p class="font-body-md text-body-md text-secondary-container">Student Portal</p>
+</div>
+</div>
+<ul class="flex flex-col gap-2 px-4 flex-1">
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150 group" href="#">
+<span class="material-symbols-outlined text-[#A29BFE] group-hover:text-primary-container transition-colors">dashboard</span>
+<span class="font-body-md text-body-md text-[#A29BFE] group-hover:text-primary-container transition-colors">Dashboard</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150 group" href="#">
+<span class="material-symbols-outlined text-[#A29BFE] group-hover:text-primary-container transition-colors">fitness_center</span>
+<span class="font-body-md text-body-md text-[#A29BFE] group-hover:text-primary-container transition-colors">Exercises</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150 group" href="#">
+<span class="material-symbols-outlined text-[#A29BFE] group-hover:text-primary-container transition-colors">trending_up</span>
+<span class="font-body-md text-body-md text-[#A29BFE] group-hover:text-primary-container transition-colors">Progression</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150 group" href="#">
+<span class="material-symbols-outlined text-[#A29BFE] group-hover:text-primary-container transition-colors">forum</span>
+<span class="font-body-md text-body-md text-[#A29BFE] group-hover:text-primary-container transition-colors">Forum</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150 group" href="#">
+<span class="material-symbols-outlined text-[#A29BFE] group-hover:text-primary-container transition-colors">school</span>
+<span class="font-body-md text-body-md text-[#A29BFE] group-hover:text-primary-container transition-colors">Teachers</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150 group" href="#">
+<span class="material-symbols-outlined text-[#A29BFE] group-hover:text-primary-container transition-colors">menu_book</span>
+<span class="font-body-md text-body-md text-[#A29BFE] group-hover:text-primary-container transition-colors">Lessons</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-secondary-container font-bold hover:bg-primary-container/10 transition-colors active:scale-95 duration-150 bg-primary-container/10" href="#">
+<span class="material-symbols-outlined text-secondary-container">chat</span>
+<span class="font-body-md text-body-md text-secondary-container">Chat</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant opacity-70 hover:bg-primary-container/10 transition-colors active:scale-95 duration-150 group" href="#">
+<span class="material-symbols-outlined text-[#A29BFE] group-hover:text-primary-container transition-colors">payments</span>
+<span class="font-body-md text-body-md text-[#A29BFE] group-hover:text-primary-container transition-colors">Subscription</span>
+</a>
+</li>
+</ul>
+</nav>
+<!-- Main Content Area -->
+<main class="flex-1 ml-0 md:ml-[280px] flex flex-col h-screen overflow-hidden bg-background">
+<!-- TopAppBar -->
+<header class="flex justify-between items-center h-16 px-margin-mobile md:px-margin-desktop bg-surface-lowest border-b border-outline-variant shadow-sm shrink-0">
+<div class="flex items-center gap-4 w-full max-w-md">
+<h2 class="font-headline-sm text-headline-sm text-primary md:hidden">SheetLearning</h2>
+<div class="relative w-full hidden md:block">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
+<input class="w-full bg-surface-bright border border-outline-variant rounded-full py-2 pl-10 pr-4 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all" placeholder="Search conversations..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 text-on-surface-variant hover:text-primary-container duration-200 ease-in-out relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-primary-container rounded-full border border-surface-lowest"></span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary-container duration-200 ease-in-out">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary-container duration-200 ease-in-out">
+<span class="material-symbols-outlined">help</span>
+</button>
+</div>
+</header>
+<!-- Chat Split Pane -->
+<div class="flex flex-1 overflow-hidden p-unit-gutter gap-unit-gutter max-w-container-max-width mx-auto w-full">
+<!-- Left Pane: Conversations List -->
+<aside class="w-full md:w-[340px] flex flex-col bg-surface-lowest rounded-xl border border-outline-variant shadow-sm overflow-hidden shrink-0 hidden md:flex">
+<div class="p-4 border-b border-outline-variant bg-surface-bright">
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-4">Messages</h3>
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
+<input class="w-full bg-surface-lowest border border-outline-variant rounded-lg py-2 pl-10 pr-4 font-body-md text-body-md text-on-surface focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all" placeholder="Search teachers..." type="text"/>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto custom-scrollbar">
+<!-- Active Conversation -->
+<div class="p-4 flex items-start gap-3 cursor-pointer bg-primary-fixed/20 border-l-4 border-primary-container hover:bg-primary-fixed/30 transition-colors">
+<div class="relative shrink-0">
+<img alt="Elena Rostova" class="w-12 h-12 rounded-full object-cover border border-outline-variant" data-alt="Portrait of a professional female piano teacher in her 30s. She has a warm, encouraging smile and is wearing smart-casual clothing suitable for teaching. The background is softly blurred, showing a hint of a grand piano in a well-lit, modern music studio." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDT4sA-1lfvJRF8v3XOlTFJgtrom42YJ7G18Wizeba2SJTlz84sh3iBsunHgqtg0sWr5oFhxurwctGVEQO6dLd4ex_oL6fjm5dWE1oCpHfQBXhZOgemSXsnjdMxeyIqGQ7_af4nwa8HmWrR7LYfHFUA0ePKRyqzdELxnVCj5ZZJoHct-RNNFtMZl7IYQ9a2ppI3fVIQ7zSbGJRDVpjJ1gf9ATqMIIs_t4sfmyD1b31nfx9o0PsTZjEM7gIFL8_F0hka9VxPAbRS6h4"/>
+<span class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-surface-lowest rounded-full"></span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-1">
+<h4 class="font-label-md text-label-md text-on-surface truncate">Elena Rostova</h4>
+<span class="font-label-md text-[10px] text-primary-container font-bold">10:42 AM</span>
+</div>
+<p class="font-body-md text-[13px] text-on-surface-variant truncate">That fingering looks much better!</p>
+</div>
+<div class="shrink-0 pt-1">
+<span class="bg-primary-container text-white text-[10px] font-bold px-2 py-0.5 rounded-full">2</span>
+</div>
+</div>
+<!-- Inactive Conversations -->
+<div class="p-4 flex items-start gap-3 cursor-pointer hover:bg-surface-bright transition-colors border-b border-outline-variant/50">
+<div class="relative shrink-0">
+<img alt="David Chen" class="w-12 h-12 rounded-full object-cover border border-outline-variant" data-alt="Portrait of a male violin instructor. He looks focused and academic, wearing glasses and a neat collared shirt. The lighting is bright and neutral, typical of an educational setting. A subtle blurred texture suggests a classroom background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDtgOFtuHlnBGLCkDArpDztYYUNaPntxAQz1jzqV2bheM_V_kSuCML43_hOX0iXuyXAWgF-vgChOwYUDU1VlSIqX32O8XU15JC3wvbercM35wfmyWu54RphKDOHWT36K1OjBp4oLYd_bxtr89qH9y9qfk4ILqPekZAGb5MiBOAS7GP-ShbURDKv7ewu8FtNBUm4OLFtfLiiCjTw5mieatJo-jkWjdaHfWI5h2ZtUJr5j2xJLYZ8vaAHdNS7OxfzrpFWU5QKy4-lcUE"/>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-1">
+<h4 class="font-label-md text-label-md text-on-surface truncate">David Chen</h4>
+<span class="font-label-md text-[10px] text-on-surface-variant">Yesterday</span>
+</div>
+<p class="font-body-md text-[13px] text-on-surface-variant truncate">Don't forget to practice the scales.</p>
+</div>
+</div>
+<div class="p-4 flex items-start gap-3 cursor-pointer hover:bg-surface-bright transition-colors border-b border-outline-variant/50">
+<div class="relative shrink-0">
+<img alt="Sarah Jenkins" class="w-12 h-12 rounded-full object-cover border border-outline-variant" data-alt="Portrait of a female vocal coach. She has an expressive, friendly face and is wearing a stylish blouse. The setting is bright and professional, conveying a supportive and creative atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCvJ30aOKJ4C6gtxdezImo3x-iEPyTtekv3cSSzwOQzSTaJuKoB4CnrybkYAjkay1tEylAX82RZvNHQvagGuJSSo5jLsXgOYQZiuSFIaqt3yoS5PUgqItMt1-fZ2Wk3Y9b17Ou9RoTVMFQGdR5_TZHEK4by3fB8uIeRHWZhnPqbzJdPt74-sP71JPASaUgKaqY5D2EaBo2MWaR_IYocMfpOKmrEwvkpwjvHian47ennAZphCKl4G5SilXzk84tj2s_WvW0DOYs5Yw4"/>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-1">
+<h4 class="font-label-md text-label-md text-on-surface truncate">Sarah Jenkins</h4>
+<span class="font-label-md text-[10px] text-on-surface-variant">Mon</span>
+</div>
+<p class="font-body-md text-[13px] text-on-surface-variant truncate">Great tone in the upper register today.</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Right Pane: Active Chat Window -->
+<section class="flex-1 flex flex-col bg-surface-lowest rounded-xl border border-outline-variant shadow-sm overflow-hidden relative">
+<!-- Chat Header -->
+<div class="px-6 py-4 border-b border-outline-variant bg-surface-bright flex items-center justify-between z-10 glass-panel absolute top-0 left-0 right-0">
+<div class="flex items-center gap-4">
+<button class="md:hidden text-on-surface-variant p-1 -ml-2">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<div class="relative">
+<img alt="Elena Rostova" class="w-10 h-10 rounded-full object-cover border border-outline-variant" data-alt="Portrait of a professional female piano teacher in her 30s. She has a warm, encouraging smile and is wearing smart-casual clothing suitable for teaching. The background is softly blurred, showing a hint of a grand piano in a well-lit, modern music studio." src="https://lh3.googleusercontent.com/aida-public/AB6AXuASoYjcf0ainPjExrYroJJwqNAV0_cqeOVyW2qtdNeAGbp5W8GWx7mJaI1ep8WByekiPokA9TWpS2xQyigvfM0861xBBrtUpkYbd9uT9sN1TZ9bTCKbsMM6jzRorJNJ7jiswkRBxr6ERz2u5JHh7Z9ijX62ergIWQDpfI-M6uoX9zjzkhp8StSlIBIynA6TVdjIufBSKEfHutaC9gxgpbycn1BSlKrrEnJdtxw1mGYjB4qIyruWyY1j69d86W3FlTHdN7mlUeroFG4"/>
+<span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 border-2 border-surface-lowest rounded-full"></span>
+</div>
+<div>
+<h3 class="font-headline-sm text-[16px] text-on-surface">Elena Rostova</h3>
+<p class="font-body-md text-[12px] text-on-surface-variant">Piano Teacher • Online</p>
+</div>
+</div>
+<div class="flex gap-2">
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined">videocam</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Chat History Area -->
+<div class="flex-1 overflow-y-auto custom-scrollbar p-6 pt-24 pb-6 flex flex-col gap-6 bg-[#FAFAFC]">
+<!-- Date Separator -->
+<div class="flex justify-center">
+<span class="bg-surface-container-low text-on-surface-variant font-label-md text-[11px] px-3 py-1 rounded-full border border-outline-variant/30">Today</span>
+</div>
+<!-- Teacher Message (Received) -->
+<div class="flex gap-3 max-w-[80%]">
+<img alt="Elena Rostova" class="w-8 h-8 rounded-full object-cover shrink-0 mt-auto" data-alt="Portrait of a professional female piano teacher in her 30s. She has a warm, encouraging smile and is wearing smart-casual clothing suitable for teaching. The background is softly blurred, showing a hint of a grand piano in a well-lit, modern music studio." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAy_UGHKgfmfr2w88t_perf4p7TDzIXmb-WeRbPSUou7Ofa-XMjH0yyijXajG08cKD-v_hGP2mFCzh684Gt5sY1O-NivA8M3RwjA0D_pRXj1O0UpLm2453V5InTVYWdQpeWbr1eCDaCyQ4A8ITAfybha6VQnSNp2d7qsTDGQtkT6vY3tbKAe-2sguODCU0tYF9HvFcSp3o5hTUsfY4KR_LFkTxD-1z6UlsNvBlIYH99QGbSwm5u4iRoz5w0RO39jzWUmpY5gPAgT3o"/>
+<div class="flex flex-col gap-1 items-start">
+<div class="bg-surface-lowest border border-outline-variant text-on-surface p-3.5 rounded-2xl rounded-bl-none shadow-sm font-body-md text-body-md">
+                                Hello! Did you manage to look over the new Chopin nocturne piece I sent yesterday?
+                            </div>
+<span class="text-[10px] text-on-surface-variant font-label-md pl-1">10:15 AM</span>
+</div>
+</div>
+<!-- Student Message (Sent) -->
+<div class="flex gap-3 max-w-[80%] self-end">
+<div class="flex flex-col gap-1 items-end">
+<div class="bg-primary-container text-white p-3.5 rounded-2xl rounded-br-none shadow-sm font-body-md text-body-md">
+                                Hi Elena! Yes, I've been practicing the first two pages. The left-hand arpeggios are a bit tricky in measure 14.
+                            </div>
+<div class="flex items-center gap-1 pr-1">
+<span class="text-[10px] text-on-surface-variant font-label-md">10:30 AM</span>
+<span class="material-symbols-outlined text-[14px] text-primary-container">done_all</span>
+</div>
+</div>
+</div>
+<!-- Student Message (Sent - Attachment) -->
+<div class="flex gap-3 max-w-[80%] self-end mt-[-16px]">
+<div class="flex flex-col gap-1 items-end">
+<div class="bg-primary-container text-white p-3.5 rounded-2xl rounded-br-none rounded-tr-sm shadow-sm font-body-md text-body-md flex items-center gap-3">
+<div class="bg-white/20 p-2 rounded-lg">
+<span class="material-symbols-outlined text-white">audio_file</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-white text-[12px]">measure_14_practice.m4a</span>
+<span class="text-white/70 text-[10px]">0:45 • 1.2 MB</span>
+</div>
+</div>
+<div class="flex items-center gap-1 pr-1">
+<span class="text-[10px] text-on-surface-variant font-label-md">10:32 AM</span>
+<span class="material-symbols-outlined text-[14px] text-primary-container">done_all</span>
+</div>
+</div>
+</div>
+<!-- Teacher Message (Received) -->
+<div class="flex gap-3 max-w-[80%]">
+<img alt="Elena Rostova" class="w-8 h-8 rounded-full object-cover shrink-0 mt-auto" data-alt="Portrait of a professional female piano teacher in her 30s. She has a warm, encouraging smile and is wearing smart-casual clothing suitable for teaching. The background is softly blurred, showing a hint of a grand piano in a well-lit, modern music studio." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDTiaS7ntQGqFHPiLNqS0B_T_20QlBBLt8hLZN_SLwTgDOJgtQ3KbcxVklR5KNgfOb2dfJEkVJ-2KmHrdE0TbYTXHqEfQFspf9coL9LVoQzA4y1weRfrg1tYoh9b8L1Pd8Y3O5Kunq7laEu8VkDcz6wo23njzhNTP_QLCsnWPzugk34kKgD4mIO8JLcz9PKkcqJM_JfvnTQr-Y6iK1B_Seil_mPPQledk6uQYyHhYHEMgtNvmCcMFVjAoFVkDGXihWISOyRi3tp9gk"/>
+<div class="flex flex-col gap-1 items-start">
+<div class="bg-surface-lowest border border-outline-variant text-on-surface p-3.5 rounded-2xl rounded-bl-none shadow-sm font-body-md text-body-md">
+                                I just listened to the recording. That fingering looks much better! Try to keep the wrist more relaxed during the transition.
+                            </div>
+<span class="text-[10px] text-on-surface-variant font-label-md pl-1">10:42 AM</span>
+</div>
+</div>
+<!-- Typing Indicator -->
+<div class="flex gap-3 max-w-[80%] items-end mt-2">
+<img alt="Elena Rostova" class="w-6 h-6 rounded-full object-cover shrink-0" data-alt="Portrait of a professional female piano teacher in her 30s. She has a warm, encouraging smile and is wearing smart-casual clothing suitable for teaching. The background is softly blurred, showing a hint of a grand piano in a well-lit, modern music studio." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBua4MGU8ECH4z73k0OK8LMUTNJtM4PQRmIX_ThntQfgiBKdDY-IswQfOSlTpGnCPjze-voLUIViFe5UQTjea9Y3RDfL239dPQwUMwtlFR5N_VUab9djKbsV8tsL6nBptwf30jJ0SLzrAPn5f0pKHfmQJevx1wCS8r2nFCvOmuI1gJIhAKxgNF2JyTMDuU8O4-DJlkIWUY9qF8PT5Yo3BEvtj_wVGNH1NVo-UuoehbfUrHC_KBgEc9rWpErkc_r5lnkTV-PmkUcSt8"/>
+<span class="text-[12px] font-body-md text-on-surface-variant italic">Elena sta scrivendo...</span>
+</div>
+</div>
+<!-- Message Input Area -->
+<div class="p-4 bg-surface-lowest border-t border-outline-variant">
+<div class="flex items-end gap-2 bg-surface-bright border border-outline-variant rounded-2xl p-2 focus-within:border-primary-container focus-within:ring-1 focus-within:ring-primary-container transition-all shadow-sm">
+<button class="p-2 text-outline hover:text-primary-container transition-colors rounded-full hover:bg-surface-container-low shrink-0 mb-1">
+<span class="material-symbols-outlined">attach_file</span>
+</button>
+<textarea class="w-full bg-transparent border-none focus:ring-0 resize-none max-h-[120px] min-h-[44px] py-3 font-body-md text-body-md text-on-surface placeholder:text-outline custom-scrollbar" placeholder="Type a message..." rows="1"></textarea>
+<button class="p-2 text-outline hover:text-primary-container transition-colors rounded-full hover:bg-surface-container-low shrink-0 mb-1">
+<span class="material-symbols-outlined">mic</span>
+</button>
+<button class="p-3 bg-primary-container text-white rounded-xl hover:bg-[#5847d2] transition-colors shadow-sm shrink-0 mb-0.5 ml-1 flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">send</span>
+</button>
+</div>
+<div class="mt-2 text-center hidden md:block">
+<span class="text-[11px] font-label-md text-outline">Press Enter to send, Shift + Enter for new line</span>
+</div>
+</div>
+</section>
+</div>
+</main>
+</body></html>

@@ -37,6 +37,22 @@
               <span class="font-bold text-on-surface">Piano:</span> <span id="display-plan"></span>
             </p>
           </div>
+          <div id="upgrade-section" class="mt-6 w-full space-y-3 hidden">
+            <button id="upgrade-pro-btn" class="w-full bg-primary-container text-on-primary-container rounded-lg px-4 py-3 font-label-md text-label-md hover:opacity-90 transition-opacity shadow-sm flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-[18px]">workspace_premium</span>
+              Passa a Pro — 10 Lezioni (€<span id="pro-price">29.99</span>)
+            </button>
+            <button id="upgrade-ultra-btn" class="w-full bg-secondary-container text-on-secondary-container rounded-lg px-4 py-3 font-label-md text-label-md hover:opacity-90 transition-opacity shadow-sm flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-[18px]">diamond</span>
+              Passa a Ultra — 20 Lezioni (€<span id="ultra-price">49.99</span>)
+            </button>
+          </div>
+          <div id="plan-extra-section" class="mt-6 w-full space-y-3 hidden">
+            <button id="add-lessons-btn" class="w-full border border-outline-variant text-on-surface rounded-lg px-4 py-3 font-label-md text-label-md hover:bg-surface-container-low transition-colors flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+              Acquista altre lezioni
+            </button>
+          </div>
         </div>
       </div>
 
@@ -145,6 +161,9 @@
 
     document.getElementById('save-profile-btn').addEventListener('click', saveProfile);
     document.getElementById('change-password-btn').addEventListener('click', changePassword);
+    document.getElementById('upgrade-pro-btn').addEventListener('click', checkoutPro);
+    document.getElementById('upgrade-ultra-btn').addEventListener('click', checkoutUltra);
+    document.getElementById('add-lessons-btn').addEventListener('click', addMoreLessons);
   });
 
   function loadProfile() {
@@ -154,6 +173,7 @@
         document.getElementById('loading').classList.add('hidden');
         document.getElementById('profile-content').classList.remove('hidden');
         renderProfile(profile);
+        renderPlanButtons(profile);
       })
       .catch(function (err) {
         document.getElementById('loading').classList.add('hidden');
@@ -274,6 +294,98 @@
     el.textContent = msg;
     el.classList.remove('hidden');
     setTimeout(function () { el.classList.add('hidden'); }, 4000);
+  }
+
+  function renderPlanButtons(profile) {
+    var isTeacher = @(isTeacher ? "true" : "false");
+    var upgradeSection = document.getElementById('upgrade-section');
+    var extraSection = document.getElementById('plan-extra-section');
+
+    if (isTeacher || profile.ruolo === 'Admin') return;
+
+    var plan = profile.piano;
+    if (plan === 'Standard') {
+      upgradeSection.classList.remove('hidden');
+      extraSection.classList.add('hidden');
+    } else {
+      upgradeSection.classList.add('hidden');
+      extraSection.classList.remove('hidden');
+    }
+  }
+
+  function checkoutPro() {
+    var btn = document.getElementById('upgrade-pro-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> Reindirizzamento...';
+
+    SheetAuth.apiFetch('/api/payments/checkout/pro', {
+      method: 'POST',
+      body: JSON.stringify({
+        successUrl: window.location.origin + '/dashboard',
+        cancelUrl: window.location.origin + '/profile'
+      })
+    })
+    .then(function (res) {
+      if (!res.ok) return res.json().then(function (e) { throw new Error(e.errorMessage || 'Errore'); });
+      return res.json();
+    })
+    .then(function (data) {
+      window.location.href = data.sessionUrl;
+    })
+    .catch(function (err) {
+      alert(err.message);
+      btn.disabled = false;
+      btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">workspace_premium</span> Passa a Pro — 10 Lezioni (€<span id="pro-price">29.99</span>)';
+    });
+  }
+
+  function checkoutUltra() {
+    var btn = document.getElementById('upgrade-ultra-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span> Reindirizzamento...';
+
+    SheetAuth.apiFetch('/api/payments/checkout/ultra', {
+      method: 'POST',
+      body: JSON.stringify({
+        successUrl: window.location.origin + '/dashboard',
+        cancelUrl: window.location.origin + '/profile'
+      })
+    })
+    .then(function (res) {
+      if (!res.ok) return res.json().then(function (e) { throw new Error(e.errorMessage || 'Errore'); });
+      return res.json();
+    })
+    .then(function (data) {
+      window.location.href = data.sessionUrl;
+    })
+    .catch(function (err) {
+      alert(err.message);
+      btn.disabled = false;
+      btn.innerHTML = '<span class="material-symbols-outlined text-[18px]">diamond</span> Passa a Ultra — 20 Lezioni (€<span id="ultra-price">49.99</span>)';
+    });
+  }
+
+  function addMoreLessons() {
+    var currentPlan = document.getElementById('display-plan').textContent;
+    var endpoint = currentPlan === 'Ultra' ? '/api/payments/checkout/ultra' : '/api/payments/checkout/pro';
+
+    SheetAuth.apiFetch(endpoint, {
+      method: 'POST',
+      body: JSON.stringify({
+        successUrl: window.location.origin + '/dashboard',
+        cancelUrl: window.location.origin + '/profile'
+      })
+    })
+    .then(function (res) {
+      if (!res.ok) return res.json().then(function (e) { throw new Error(e.errorMessage || 'Errore'); });
+      return res.json();
+    })
+    .then(function (data) {
+      window.location.href = data.sessionUrl;
+    })
+    .catch(function (err) {
+      alert(err.message);
+    });
   }
 </script>
 }

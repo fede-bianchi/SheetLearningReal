@@ -132,8 +132,7 @@
 
     loading.classList.add('hidden');
 
-    var existingItems = list.querySelectorAll('.chat-item');
-    if (existingItems.length > 0) return;
+    list.querySelectorAll('.chat-item').forEach(function (el) { el.remove(); });
 
     if (!chatList || chatList.length === 0) {
       empty.classList.remove('hidden');
@@ -187,6 +186,13 @@
     if (activeItem) activeItem.classList.add('bg-primary-fixed/20', 'border-l-4', 'border-primary-container');
 
     if (window.innerWidth < 768) showChatMessages();
+
+    if (chat.id === 0) {
+      document.getElementById('messages-container').innerHTML =
+        '<div class="flex justify-center"><span class="bg-surface-container-low text-on-surface-variant font-label-md text-[11px] px-3 py-1 rounded-full border border-outline-variant/30">Inizia una conversazione</span></div>';
+      return;
+    }
+
     loadMessages(chat.id);
     markAsRead(chat.id);
     if (connection && connection.state === 'Connected') connection.invoke('JoinChat', chat.id).catch(function () {});
@@ -272,11 +278,15 @@
         return res.json();
       })
       .then(function (msg) {
+        if (activeChat && activeChat.id === 0) {
+          activeChat.id = msg.chatId;
+          activeChat.lastMessageAt = msg.createdAt;
+        }
         appendMessage(msg);
         input.value = '';
         input.style.height = 'auto';
         btn.disabled = false;
-        if (activeChat) loadChats();
+        loadChats();
       })
       .catch(function (err) {
         btn.disabled = false;

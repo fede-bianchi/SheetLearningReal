@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+
+<html lang="it"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Dashboard - SheetLearning</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline-variant": "#c8c4d7",
+                        "on-error": "#ffffff",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary-container": "#f8f6ff",
+                        "on-primary-container": "#faf6ff",
+                        "secondary-container": "#a19afd",
+                        "surface-container-low": "#f2f3f7",
+                        "surface-tint": "#5847d2",
+                        "surface": "#f8f9fd",
+                        "on-error-container": "#93000a",
+                        "on-tertiary-fixed": "#151935",
+                        "primary-fixed": "#e4dfff",
+                        "inverse-on-surface": "#eff1f5",
+                        "on-secondary": "#ffffff",
+                        "inverse-surface": "#2e3134",
+                        "primary": "#5341cd",
+                        "on-surface": "#191c1f",
+                        "primary-fixed-dim": "#c6bfff",
+                        "on-primary": "#ffffff",
+                        "secondary-fixed": "#e3dfff",
+                        "on-primary-fixed": "#160066",
+                        "inverse-primary": "#c6bfff",
+                        "surface-variant": "#e1e2e6",
+                        "on-secondary-fixed": "#140067",
+                        "error-container": "#ffdad6",
+                        "outline": "#787586",
+                        "tertiary-fixed-dim": "#c1c4e9",
+                        "on-surface-variant": "#474554",
+                        "tertiary-container": "#6c6f90",
+                        "on-tertiary-fixed-variant": "#414563",
+                        "tertiary-fixed": "#dfe0ff",
+                        "on-background": "#191c1f",
+                        "secondary": "#5952af",
+                        "tertiary": "#535776",
+                        "surface-container-high": "#e7e8ec",
+                        "surface-bright": "#f8f9fd",
+                        "background": "#f8f9fd",
+                        "primary-container": "#6c5ce7",
+                        "surface-dim": "#d9dade",
+                        "on-secondary-fixed-variant": "#413996",
+                        "on-secondary-container": "#352c8a",
+                        "error": "#ba1a1a",
+                        "on-primary-fixed-variant": "#4029ba",
+                        "secondary-fixed-dim": "#c5c0ff",
+                        "surface-container": "#edeef2",
+                        "on-tertiary": "#ffffff",
+                        "surface-container-highest": "#e1e2e6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "margin-desktop": "40px",
+                        "gutter": "24px",
+                        "unit": "8px",
+                        "container-max-width": "1440px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Plus Jakarta Sans"],
+                        "label-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "headline-sm": ["Plus Jakarta Sans"],
+                        "display-lg-mobile": ["Plus Jakarta Sans"],
+                        "body-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.03em", "fontWeight": "800" }],
+                        "label-md": ["12px", { "lineHeight": "1.2", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "1.6", "fontWeight": "500" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-sm": ["20px", { "lineHeight": "1.4", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "display-lg-mobile": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+                        "body-md": ["14px", { "lineHeight": "1.6", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #F8F9FD;
+        }
+    </style>
+</head>
+<body class="font-body-md text-on-surface antialiased bg-background">
+<!-- TopNavBar (Mobile Only) -->
+<nav class="md:hidden bg-surface dark:bg-inverse-surface text-primary dark:text-primary-fixed font-body-md text-body-md docked full-width top-0 h-14 border-b border-outline-variant dark:border-outline flat no shadows flex justify-between items-center px-margin-mobile w-full max-w-container-max-width mx-auto">
+<div class="text-headline-sm font-headline-sm text-on-surface dark:text-inverse-on-surface">SheetLearning</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors cursor-pointer">dark_mode</span>
+<button class="text-primary font-label-md text-label-md">Login</button>
+<button class="bg-primary-container text-on-primary-container px-4 py-1.5 rounded-full font-label-md text-label-md">Register</button>
+</div>
+</nav>
+<div class="flex h-screen overflow-hidden">
+<!-- SideNavBar (Desktop) -->
+<aside class="hidden md:flex flex-col h-screen fixed left-0 top-0 py-6 z-40 bg-secondary dark:bg-secondary-container text-on-secondary dark:text-on-secondary-container font-label-md text-label-md docked left-0 h-full w-[240px] bg-secondary dark:bg-secondary-container shadow-md">
+<div class="px-6 mb-8">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-bold text-lg">SL</div>
+<div>
+<h1 class="text-headline-sm font-headline-sm font-bold text-white">SheetLearning</h1>
+<p class="text-on-secondary/70 font-label-md text-label-md">Premium Music Education</p>
+</div>
+</div>
+</div>
+<nav class="flex-1 px-4 overflow-y-auto">
+<a class="bg-primary-container text-on-primary-container rounded-lg mx-2 my-1 px-4 py-3 flex items-center gap-3 scale-95 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+                    Dashboard
+                </a>
+<a class="text-on-tertiary-container hover:bg-tertiary-container/20 rounded-lg mx-2 my-1 px-4 py-3 flex items-center gap-3 transition-colors hover:bg-tertiary-container/30 transition-all" href="#">
+<span class="material-symbols-outlined">music_note</span>
+                    Exercises
+                </a>
+<a class="text-on-tertiary-container hover:bg-tertiary-container/20 rounded-lg mx-2 my-1 px-4 py-3 flex items-center gap-3 transition-colors hover:bg-tertiary-container/30 transition-all" href="#">
+<span class="material-symbols-outlined">trending_up</span>
+                    Progression
+                </a>
+<a class="text-on-tertiary-container hover:bg-tertiary-container/20 rounded-lg mx-2 my-1 px-4 py-3 flex items-center gap-3 transition-colors hover:bg-tertiary-container/30 transition-all" href="#">
+<span class="material-symbols-outlined">forum</span>
+                    Forum
+                </a>
+<a class="text-on-tertiary-container hover:bg-tertiary-container/20 rounded-lg mx-2 my-1 px-4 py-3 flex items-center gap-3 transition-colors hover:bg-tertiary-container/30 transition-all" href="#">
+<span class="material-symbols-outlined">school</span>
+                    Teachers
+                </a>
+<a class="text-on-tertiary-container hover:bg-tertiary-container/20 rounded-lg mx-2 my-1 px-4 py-3 flex items-center gap-3 transition-colors hover:bg-tertiary-container/30 transition-all" href="#">
+<span class="material-symbols-outlined">menu_book</span>
+                    Lessons
+                </a>
+<a class="text-on-tertiary-container hover:bg-tertiary-container/20 rounded-lg mx-2 my-1 px-4 py-3 flex items-center gap-3 transition-colors hover:bg-tertiary-container/30 transition-all" href="#">
+<span class="material-symbols-outlined">chat</span>
+                    Chat
+                </a>
+<a class="text-on-tertiary-container hover:bg-tertiary-container/20 rounded-lg mx-2 my-1 px-4 py-3 flex items-center gap-3 transition-colors hover:bg-tertiary-container/30 transition-all" href="#">
+<span class="material-symbols-outlined">payments</span>
+                    Subscription
+                </a>
+</nav>
+<div class="px-4 mt-auto">
+<a class="text-on-tertiary-container hover:bg-tertiary-container/20 rounded-lg mx-2 my-1 px-4 py-3 flex items-center gap-3 transition-colors" href="#">
+<span class="material-symbols-outlined">settings</span>
+                    Settings
+                </a>
+<a class="text-on-tertiary-container hover:bg-tertiary-container/20 rounded-lg mx-2 my-1 px-4 py-3 flex items-center gap-3 transition-colors" href="#">
+<span class="material-symbols-outlined">dark_mode</span>
+                    Theme
+                </a>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 md:ml-[240px] overflow-y-auto px-margin-mobile md:px-margin-desktop py-8 max-w-container-max-width mx-auto w-full">
+<!-- Header -->
+<header class="mb-10 flex justify-between items-end">
+<div>
+<h2 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface mb-2">Bentornato, Marco!</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Pronto per la tua sessione musicale di oggi?</p>
+</div>
+<div class="hidden md:flex items-center gap-4">
+<button class="w-10 h-10 rounded-full border border-outline-variant flex items-center justify-center text-on-surface hover:border-primary hover:text-primary transition-colors bg-surface-container-lowest">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<div class="w-12 h-12 rounded-full bg-surface-variant overflow-hidden border border-outline-variant">
+<img alt="Marco Profile" class="w-full h-full object-cover" data-alt="A professional headshot of a young male musician in a modern, well-lit studio. He has a subtle, confident smile. The lighting is soft and natural, creating a clean, modern aesthetic that fits a premium educational platform. The background is slightly blurred with hints of studio equipment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCppZiXhyV77gB61f-plGa2vKOaDnu8EJTllqrxqjykQjSzYTZMC4q8jPwHGdDwTBj82z0NkhJs50FmH3sJ_4bc5UFyVAGt3WNJqkLNe4uTMF1bn1bpn0JNRNtOTu4SzxA4qOk-0oSBI7dFH5QTO1SRnUXJvtqfnwVg8X30h34aWZnwqRtFh6JA7bCwINUtP5ts936Dm2TW_2daFGQCsrOSMxNtz42OOTMIRDumfo3ehZwcZ57XEbWOW3N3mbfFXSJCrcE6FX_KNOo"/>
+</div>
+</div>
+</header>
+<!-- KPI Row -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-gutter mb-8">
+<!-- Card 1 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 hover:shadow-[0px_4px_6px_rgba(27,31,59,0.04),0px_10px_15px_rgba(27,31,59,0.08)] transition-shadow">
+<div class="flex items-center gap-4 mb-4">
+<div class="w-10 h-10 rounded-lg bg-primary-container/10 flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined">trending_up</span>
+</div>
+<h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Progressione Settimanale</h3>
+</div>
+<div class="flex items-end gap-2">
+<span class="font-headline-md text-headline-md text-on-surface">+15%</span>
+<span class="font-body-md text-body-md text-outline mb-1">vs last week</span>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 hover:shadow-[0px_4px_6px_rgba(27,31,59,0.04),0px_10px_15px_rgba(27,31,59,0.08)] transition-shadow">
+<div class="flex items-center gap-4 mb-4">
+<div class="w-10 h-10 rounded-lg bg-secondary-container/20 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined">military_tech</span>
+</div>
+<h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Best Score</h3>
+</div>
+<div class="flex items-end gap-2">
+<span class="font-headline-md text-headline-md text-on-surface">98/100</span>
+<span class="font-body-md text-body-md text-outline mb-1">Solfeggio L3</span>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 hover:shadow-[0px_4px_6px_rgba(27,31,59,0.04),0px_10px_15px_rgba(27,31,59,0.08)] transition-shadow">
+<div class="flex items-center gap-4 mb-4">
+<div class="w-10 h-10 rounded-lg bg-surface-variant flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">calendar_today</span>
+</div>
+<h3 class="font-label-md text-label-md text-on-surface-variant uppercase">Lezioni Prenotate</h3>
+</div>
+<div class="flex items-end gap-2">
+<span class="font-headline-md text-headline-md text-on-surface">2</span>
+<span class="font-body-md text-body-md text-outline mb-1">this week</span>
+</div>
+</div>
+</section>
+<!-- Bento Grid Layout for Main Content -->
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+<!-- Next Exercise (Spans 2 columns) -->
+<div class="lg:col-span-2 bg-primary-container text-on-primary-container rounded-xl p-8 relative overflow-hidden group">
+<!-- Decorative background element -->
+<div class="absolute -right-20 -top-20 w-64 h-64 bg-white/10 rounded-full blur-3xl group-hover:bg-white/20 transition-all duration-500"></div>
+<div class="relative z-10">
+<div class="inline-block px-3 py-1 rounded-full bg-white/20 font-label-md text-label-md text-white mb-6">Consigliato per te</div>
+<h3 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-white mb-4">Suggerimento: Lettura Note</h3>
+<p class="font-body-lg text-body-lg text-primary-fixed mb-8 max-w-md">Livello 4 - Affina la tua lettura a prima vista con spartiti di media difficoltà. Concentrati sul ritmo.</p>
+<button class="bg-white text-primary-container px-8 py-3 rounded-lg font-label-md text-label-md hover:bg-surface-container-lowest transition-colors flex items-center gap-2 shadow-sm">
+<span class="material-symbols-outlined">play_arrow</span>
+                            Avvia Esercizio
+                        </button>
+</div>
+</div>
+<!-- Quick Stats (1 column) -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col">
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-6">Statistiche Rapide</h3>
+<div class="flex-1 flex flex-col justify-center relative">
+<!-- Chart Placeholder using CSS -->
+<div class="w-full h-40 flex items-end justify-between gap-2 border-b border-outline-variant/30 pb-2">
+<div class="w-full bg-primary-container/20 rounded-t-sm h-[40%] hover:bg-primary-container/40 transition-colors"></div>
+<div class="w-full bg-primary-container/40 rounded-t-sm h-[60%] hover:bg-primary-container/60 transition-colors"></div>
+<div class="w-full bg-primary-container/60 rounded-t-sm h-[30%] hover:bg-primary-container/80 transition-colors"></div>
+<div class="w-full bg-primary-container/80 rounded-t-sm h-[80%] hover:bg-primary-container transition-colors"></div>
+<div class="w-full bg-primary-container rounded-t-sm h-[100%] shadow-[0_0_8px_rgba(108,92,231,0.4)]"></div>
+</div>
+<div class="flex justify-between mt-2 font-label-md text-label-md text-outline">
+<span>L</span><span>M</span><span>M</span><span>G</span><span>V</span>
+</div>
+</div>
+</div>
+<!-- Recent Activity (Full width below) -->
+<div class="lg:col-span-3 bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
+<div class="flex justify-between items-center mb-6">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Attività Recente</h3>
+<a class="font-label-md text-label-md text-primary hover:text-primary-container transition-colors" href="#">Vedi tutto</a>
+</div>
+<ul class="space-y-4">
+<li class="flex items-center justify-between p-4 rounded-lg hover:bg-surface-container-low transition-colors border border-transparent hover:border-outline-variant">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-lg bg-surface-variant flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">piano</span>
+</div>
+<div>
+<h4 class="font-body-lg text-body-lg text-on-surface font-semibold">Scale Maggiori</h4>
+<p class="font-body-md text-body-md text-on-surface-variant">Tecnica - Livello 3</p>
+</div>
+</div>
+<div class="text-right">
+<div class="font-headline-sm text-headline-sm text-on-surface">92/100</div>
+<div class="font-label-md text-label-md text-outline">Oggi, 10:30</div>
+</div>
+</li>
+<li class="flex items-center justify-between p-4 rounded-lg hover:bg-surface-container-low transition-colors border border-transparent hover:border-outline-variant">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-lg bg-surface-variant flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">hearing</span>
+</div>
+<div>
+<h4 class="font-body-lg text-body-lg text-on-surface font-semibold">Dettato Melodico</h4>
+<p class="font-body-md text-body-md text-on-surface-variant">Ear Training - Livello 2</p>
+</div>
+</div>
+<div class="text-right">
+<div class="font-headline-sm text-headline-sm text-on-surface">85/100</div>
+<div class="font-label-md text-label-md text-outline">Ieri, 15:45</div>
+</div>
+</li>
+<li class="flex items-center justify-between p-4 rounded-lg hover:bg-surface-container-low transition-colors border border-transparent hover:border-outline-variant">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 rounded-lg bg-surface-variant flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined">history_edu</span>
+</div>
+<div>
+<h4 class="font-body-lg text-body-lg text-on-surface font-semibold">Teoria Musicale Base</h4>
+<p class="font-body-md text-body-md text-on-surface-variant">Teoria - Livello 1</p>
+</div>
+</div>
+<div class="text-right">
+<div class="font-headline-sm text-headline-sm text-on-surface">100/100</div>
+<div class="font-label-md text-label-md text-outline">2 giorni fa</div>
+</div>
+</li>
+</ul>
+</div>
+</section>
+</main>
+</div>
+</body></html>

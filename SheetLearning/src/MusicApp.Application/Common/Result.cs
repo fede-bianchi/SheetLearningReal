@@ -38,6 +38,7 @@ public static class ErrorCodes
     public const string WrongPassword = "WRONG_PASSWORD";
     public const string NicknameConflict = "NICKNAME_CONFLICT";
     public const string UnderAge = "UNDER_AGE";
+    public const string InvalidEmailDomain = "INVALID_EMAIL_DOMAIN";
 
     public const string ExerciseTypeNotFound = "EXERCISE_TYPE_NOT_FOUND";
     public const string LevelNotFound = "LEVEL_NOT_FOUND";
@@ -83,6 +84,9 @@ public static class ErrorCodes
     public const string WebhookSignatureInvalid      = "WEBHOOK_SIGNATURE_INVALID";
     public const string WebhookEventUnhandled        = "WEBHOOK_EVENT_UNHANDLED";
     public const string PaymentAlreadyProcessed      = "PAYMENT_ALREADY_PROCESSED";
+    public const string NoActivePlan                 = "NO_ACTIVE_PLAN";
+    public const string NoRemainingLessons           = "NO_REMAINING_LESSONS";
+    public const string PlanNotFound                 = "PLAN_NOT_FOUND";
 
     // Phase 6
     public const string ChatNotFound          = "CHAT_NOT_FOUND";

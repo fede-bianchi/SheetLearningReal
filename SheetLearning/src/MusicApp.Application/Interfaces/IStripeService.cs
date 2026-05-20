@@ -11,4 +11,6 @@ public interface IStripeService
         Dictionary<string, string> metadata);
 
     Stripe.Event ConstructWebhookEvent(string payload, string signature);
+
+    Task<Stripe.Checkout.Session?> GetSessionAsync(string sessionId);
 }

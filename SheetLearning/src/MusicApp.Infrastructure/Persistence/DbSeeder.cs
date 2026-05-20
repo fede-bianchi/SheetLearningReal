@@ -19,11 +19,18 @@ public static class DbSeeder
             await context.SaveChangesAsync();
         }
 
+        if (!await context.Roles.AnyAsync(r => r.Id == 5))
+        {
+            context.Roles.Add(new Role { Id = 5, Nome = "Utente Ultra", Descrizione = "Utente con piano Ultra attivo" });
+            await context.SaveChangesAsync();
+        }
+
         if (!await context.Plans.AnyAsync())
         {
             context.Plans.AddRange(
-                new Plan { Id = 1, Nome = "Standard", Descrizione = "Piano gratuito", PrezzoMensile = 0.00m },
-                new Plan { Id = 2, Nome = "Pro", Descrizione = "Piano Pro mensile", PrezzoMensile = 9.99m });
+                new Plan { Id = 1, Nome = "Standard", Descrizione = "Piano gratuito", PrezzoMensile = 0.00m, NumeroLezioni = 0 },
+                new Plan { Id = 2, Nome = "Pro", Descrizione = "Piano Pro - 10 lezioni one-time", PrezzoMensile = 29.99m, NumeroLezioni = 10 },
+                new Plan { Id = 3, Nome = "Ultra", Descrizione = "Piano Ultra - 20 lezioni one-time", PrezzoMensile = 49.99m, NumeroLezioni = 20 });
             await context.SaveChangesAsync();
         }
 

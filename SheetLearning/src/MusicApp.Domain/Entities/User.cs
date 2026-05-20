@@ -13,6 +13,7 @@ public class User
     public string? Strumento { get; set; }
     public int RoleId { get; set; }
     public int PlanId { get; set; }
+    public decimal Saldo { get; set; }
     public bool IsActive { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }

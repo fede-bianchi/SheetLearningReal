@@ -9,18 +9,15 @@ namespace MusicApp.Application.UseCases.Payments;
 
 public class CreateProCheckoutHandler
 {
-    private readonly ISubscriptionRepository _subscriptionRepo;
     private readonly IPaymentRepository _paymentRepo;
     private readonly IStripeService _stripeService;
     private readonly IOptions<PlansOptions> _options;
 
     public CreateProCheckoutHandler(
-        ISubscriptionRepository subscriptionRepo,
         IPaymentRepository paymentRepo,
         IStripeService stripeService,
         IOptions<PlansOptions> options)
     {
-        _subscriptionRepo = subscriptionRepo;
         _paymentRepo = paymentRepo;
         _stripeService = stripeService;
         _options = options;
@@ -29,19 +26,33 @@ public class CreateProCheckoutHandler
     public async Task<Result<CheckoutSessionDto>> HandleAsync(
         int userId, CheckoutRequest request)
     {
-        var active = await _subscriptionRepo.GetActiveByUserAsync(userId);
-        if (active != null)
-            return Result<CheckoutSessionDto>.Fail(
-                ErrorCodes.ActiveSubscriptionExists,
-                "An active Pro subscription already exists.");
+        return await CreatePlanCheckoutAsync(userId, request, 2, "pro");
+    }
+
+    public async Task<Result<CheckoutSessionDto>> HandleUltraAsync(
+        int userId, CheckoutRequest request)
+    {
+        return await CreatePlanCheckoutAsync(userId, request, 3, "ultra");
+    }
+
+    private async Task<Result<CheckoutSessionDto>> CreatePlanCheckoutAsync(
+        int userId, CheckoutRequest request, int planId, string tipo)
+    {
+        var price = tipo == "ultra"
+            ? _options.Value.UltraPriceEur
+            : _options.Value.ProPriceEur;
+
+        var productName = tipo == "ultra"
+            ? "Piano Ultra -- 20 lezioni"
+            : "Piano Pro -- 10 lezioni";
 
         var payment = await _paymentRepo.CreateAsync(new Payment
         {
             UserId = userId,
-            Importo = _options.Value.ProMonthlyPriceEur,
+            Importo = price,
             Valuta = "EUR",
             Stato = "pending",
-            Tipo = "abbonamento_pro",
+            Tipo = tipo,
             MetodoPagamento = "card",
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
@@ -50,13 +61,14 @@ public class CreateProCheckoutHandler
         var metadata = new Dictionary<string, string>
         {
             { "userId", userId.ToString() },
-            { "tipo", "abbonamento_pro" },
+            { "tipo", tipo },
+            { "planId", planId.ToString() },
             { "paymentId", payment.Id.ToString() }
         };
 
         var (sessionUrl, sessionId) = await _stripeService.CreateCheckoutSessionAsync(
-            productName: "Piano Pro -- 1 mese",
-            amount: _options.Value.ProMonthlyPriceEur,
+            productName: productName,
+            amount: price,
             currency: "eur",
             successUrl: request.SuccessUrl,
             cancelUrl: request.CancelUrl,
@@ -65,6 +77,6 @@ public class CreateProCheckoutHandler
         payment.RiferimentoEsterno = sessionId;
         await _paymentRepo.UpdateAsync(payment);
 
-        return Result<CheckoutSessionDto>.Ok(new CheckoutSessionDto(sessionUrl));
+        return Result<CheckoutSessionDto>.Ok(new CheckoutSessionDto(sessionUrl, payment.Id));
     }
 }

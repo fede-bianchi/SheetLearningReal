@@ -37,7 +37,8 @@ public class ChatRepository : IChatRepository
     {
         return await _context.Chats
             .FirstOrDefaultAsync(c =>
-                c.StudentId == studentId && c.TeacherId == teacherId);
+                (c.StudentId == studentId && c.TeacherId == teacherId)
+                || (c.StudentId == teacherId && c.TeacherId == studentId));
     }
 
     public async Task<Chat> CreateAsync(Chat chat)

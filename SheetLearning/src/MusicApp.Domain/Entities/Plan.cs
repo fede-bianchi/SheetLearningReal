@@ -6,4 +6,5 @@ public class Plan
     public string Nome { get; set; } = string.Empty;
     public string? Descrizione { get; set; }
     public decimal PrezzoMensile { get; set; }
+    public int NumeroLezioni { get; set; }
 }

@@ -63,7 +63,7 @@ public class BundleExpiryJob : BackgroundService
             {
                 await notificationService.SendBundleInScadenzaAsync(
                     purchase.UserId,
-                    purchase.Bundle.Nome,
+                    purchase.Bundle?.Nome ?? string.Empty,
                     purchase.LezioniTotali - purchase.LezioniUsate,
                     DateOnly.FromDateTime(purchase.ExpiresAt!.Value),
                     purchase.Id);

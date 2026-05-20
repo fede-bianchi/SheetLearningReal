@@ -1,0 +1,1 @@
+Start-Process -FilePath 'dotnet' -ArgumentList 'run','--project','C:\Users\bianc\Sheetlearning_Project\SheetLearning\SheetLearning\src\MusicApp.Web\MusicApp.Web.csproj','--launch-profile','http' -WorkingDirectory 'C:\Users\bianc\Sheetlearning_Project\SheetLearning\SheetLearning' -WindowStyle Normal

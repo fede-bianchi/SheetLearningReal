@@ -60,4 +60,17 @@ public class StripeService : IStripeService
             signature,
             _stripeOptions.Value.WebhookSecret);
     }
+
+    public async Task<Stripe.Checkout.Session?> GetSessionAsync(string sessionId)
+    {
+        var service = new SessionService();
+        try
+        {
+            return await service.GetAsync(sessionId);
+        }
+        catch
+        {
+            return null;
+        }
+    }
 }

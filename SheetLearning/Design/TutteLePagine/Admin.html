@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<title>Admin - SheetLearning</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+</head>
+<body class="bg-background text-on-surface font-body-md">
+}
+
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+  <div>
+    <h1 class="font-headline-md text-headline-md text-on-surface">Pannello di Amministrazione</h1>
+    <p class="font-body-md text-body-md text-on-surface-variant mt-1">Panoramica delle metriche chiave della piattaforma.</p>
+  </div>
+</div>
+
+<div id="loading" class="text-center py-12 text-on-surface-variant">
+  <span class="material-symbols-outlined animate-spin text-[28px] mb-2 block">progress_activity</span>
+  Caricamento dati amministrativi...
+</div>
+
+<div id="error-message" class="hidden mb-6 p-4 bg-error-container/30 border border-error/30 rounded-lg text-on-error-container font-body-md text-body-md"></div>
+
+<div id="admin-content" class="hidden">
+
+  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8" id="kpi-grid"></div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm flex flex-col overflow-hidden">
+      <div class="p-6 border-b border-outline-variant">
+        <h2 class="font-headline-sm text-headline-sm text-on-surface">Attivita Recente</h2>
+      </div>
+      <div id="recent-activity" class="p-6 text-on-surface-variant font-body-md text-body-md">
+        Caricamento...
+      </div>
+    </div>
+
+    <div class="lg:col-span-4 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm flex flex-col p-6">
+      <h2 class="font-headline-sm text-headline-sm text-on-surface mb-6">Dettaglio Piattaforma</h2>
+      <div class="space-y-4" id="platform-detail"></div>
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!SheetAuth.isAuthenticated()) { SheetAuth.redirectToLogin(); return; }
+
+    var role = SheetAuth.getUser() ? SheetAuth.getUser().role : '';
+    if (role !== 'Admin') {
+      document.getElementById('loading').classList.add('hidden');
+      document.getElementById('error-message').textContent = 'Accesso riservato agli amministratori.';
+      document.getElementById('error-message').classList.remove('hidden');
+      return;
+    }
+
+    loadOverview();
+    loadRevenue();
+  });
+
+  function loadOverview() {
+    SheetAuth.apiFetch('/api/admin/stats/overview')
+      .then(function (r) { if (!r.ok) throw new Error('Errore'); return r.json(); })
+      .then(function (stats) {
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('admin-content').classList.remove('hidden');
+        renderKPIs(stats);
+        renderPlatformDetail(stats);
+      })
+      .catch(function (err) {
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('error-message').textContent = 'Errore nel caricamento: ' + err.message;
+        document.getElementById('error-message').classList.remove('hidden');
+      });
+  }
+
+  function loadRevenue() {
+    SheetAuth.apiFetch('/api/admin/stats/revenue')
+      .then(function (r) { if (!r.ok) return; return r.json(); })
+      .then(function (data) {
+        if (data) {
+          var revEl = document.getElementById('kpi-revenue');
+          if (revEl) revEl.textContent = formatMoney(data.entrateMeseCorrente || 0);
+        }
+      })
+      .catch(function () {});
+  }
+
+  function renderKPIs(stats) {
+    var grid = document.getElementById('kpi-grid');
+    grid.innerHTML =
+      buildKpi('Utenti Attivi', stats.totaleUtentiAttivi, 'group', 'secondary', stats.totaleIscrizioniAttive + ' iscritti', 'trending_up') +
+      buildKpi('Entrate Mensili', formatMoney(stats.entrateUltimoMese || 0), 'payments', 'tertiary', stats.totaleUtentiPro + ' utenti Pro', 'arrow_upward') +
+      buildKpi('Insegnanti', stats.totaleInsegnanti, 'school', 'primary', stats.totalePrenotazioni + ' prenotazioni', 'event_available') +
+      buildKpi('Attivita', stats.totaleTentativi, 'analytics', 'surface', stats.totalePost + ' post, ' + stats.totaleCommenti + ' commenti', 'forum');
+
+    var revEl = document.createElement('span');
+    revEl.id = 'kpi-revenue';
+    revEl.style.display = 'none';
+    grid.appendChild(revEl);
+  }
+
+  function buildKpi(label, value, icon, iconBg, sub, trendIcon) {
+    var bgClass = iconBg === 'secondary' ? 'bg-secondary-fixed/20' : iconBg === 'tertiary' ? 'bg-tertiary-fixed/20' : iconBg === 'surface' ? 'bg-surface-variant' : 'bg-primary-fixed/20';
+    var textClass = iconBg === 'secondary' ? 'text-secondary' : iconBg === 'tertiary' ? 'text-tertiary' : 'text-primary';
+    return '<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 shadow-sm">' +
+      '<div class="flex justify-between items-start mb-4">' +
+        '<div class="p-2 ' + bgClass + ' rounded-lg ' + textClass + '">' +
+          '<span class="material-symbols-outlined">' + icon + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<p class="font-body-md text-body-md text-on-surface-variant mb-1">' + label + '</p>' +
+      '<h3 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface tracking-tight">' + formatNum(value) + '</h3>' +
+      '<div class="flex items-center gap-1.5 mt-2 text-on-surface-variant font-label-md text-label-md">' +
+        '<span class="material-symbols-outlined text-[14px]">' + trendIcon + '</span>' +
+        '<span>' + sub + '</span>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderPlatformDetail(stats) {
+    var el = document.getElementById('platform-detail');
+    el.innerHTML =
+      '<div class="flex justify-between items-center"><span class="font-body-md text-body-md text-on-surface-variant">Utenti Bannati</span><span class="font-body-md text-body-md text-on-surface font-semibold">' + (stats.totaleUtentiBannati || 0) + '</span></div>' +
+      '<div class="flex justify-between items-center"><span class="font-body-md text-body-md text-on-surface-variant">Utenti Pro</span><span class="font-body-md text-body-md text-on-surface font-semibold">' + (stats.totaleUtentiPro || 0) + '</span></div>' +
+      '<div class="flex justify-between items-center"><span class="font-body-md text-body-md text-on-surface-variant">Iscrizioni Attive</span><span class="font-body-md text-body-md text-on-surface font-semibold">' + (stats.totaleIscrizioniAttive || 0) + '</span></div>' +
+      '<div class="flex justify-between items-center"><span class="font-body-md text-body-md text-on-surface-variant">Post Forum</span><span class="font-body-md text-body-md text-on-surface font-semibold">' + (stats.totalePost || 0) + '</span></div>' +
+      '<div class="flex justify-between items-center"><span class="font-body-md text-body-md text-on-surface-variant">Commenti</span><span class="font-body-md text-body-md text-on-surface font-semibold">' + (stats.totaleCommenti || 0) + '</span></div>' +
+      '<div class="flex justify-between items-center"><span class="font-body-md text-body-md text-on-surface-variant">Prenotazioni</span><span class="font-body-md text-body-md text-on-surface font-semibold">' + (stats.totalePrenotazioni || 0) + '</span></div>' +
+      '<div class="flex justify-between items-center"><span class="font-body-md text-body-md text-on-surface-variant">Tentativi Esercizi</span><span class="font-body-md text-body-md text-on-surface font-semibold">' + (stats.totaleTentativi || 0) + '</span></div>';
+  }
+
+  function formatNum(n) {
+    if (n == null) return '--';
+    if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+    if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
+    return n.toString();
+  }
+
+  function formatMoney(n) {
+    return '\u20AC' + (n || 0).toLocaleString('it-IT', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  }
+</script>
+}
+</body>
+</html>

@@ -28,5 +28,10 @@ public class PlanConfiguration : IEntityTypeConfiguration<Plan>
             .HasColumnName("prezzo_mensile")
             .HasColumnType("DECIMAL(10,2)")
             .IsRequired();
+
+        builder.Property(e => e.NumeroLezioni)
+            .HasColumnName("numero_lezioni")
+            .HasDefaultValue(0)
+            .IsRequired();
     }
 }

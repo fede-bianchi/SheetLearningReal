@@ -66,6 +66,6 @@ public class CreateBundleCheckoutHandler
         payment.RiferimentoEsterno = sessionId;
         await _paymentRepo.UpdateAsync(payment);
 
-        return Result<CheckoutSessionDto>.Ok(new CheckoutSessionDto(sessionUrl));
+        return Result<CheckoutSessionDto>.Ok(new CheckoutSessionDto(sessionUrl, payment.Id));
     }
 }

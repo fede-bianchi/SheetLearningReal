@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
@@ -40,30 +41,67 @@ public class WebhooksController : ControllerBase
         }
 
         var signature = Request.Headers["Stripe-Signature"].ToString();
-        if (string.IsNullOrEmpty(signature))
-            return BadRequest(new ApiError(
-                ErrorCodes.WebhookSignatureInvalid,
-                "Missing Stripe-Signature header."));
 
-        Event stripeEvent;
         try
         {
-            stripeEvent = EventUtility.ConstructEvent(
-                payload,
-                signature,
-                _stripeOptions.Value.WebhookSecret);
+            if (!string.IsNullOrEmpty(_stripeOptions.Value.WebhookSecret))
+            {
+                if (string.IsNullOrEmpty(signature))
+                    return BadRequest(new ApiError(
+                        ErrorCodes.WebhookSignatureInvalid,
+                        "Missing Stripe-Signature header."));
+
+                Event stripeEvent;
+                try
+                {
+                    stripeEvent = EventUtility.ConstructEvent(
+                        payload,
+                        signature,
+                        _stripeOptions.Value.WebhookSecret);
+                }
+                catch (StripeException ex)
+                {
+                    _logger.LogWarning(
+                        "Stripe webhook signature validation failed: {Message}",
+                        ex.Message);
+                    return BadRequest(new ApiError(
+                        ErrorCodes.WebhookSignatureInvalid,
+                        "Invalid Stripe-Signature."));
+                }
+
+                await _handler.HandleAsync(stripeEvent);
+            }
+            else
+            {
+                using var doc = JsonDocument.Parse(payload);
+                var root = doc.RootElement;
+                var evtType = root.GetProperty("type").GetString();
+
+                _logger.LogInformation(
+                    "Webhook without verification: {EventType}", evtType);
+
+                if (evtType == "checkout.session.completed"
+                    || evtType == "checkout.session.expired")
+                {
+                    var dataObj = root.GetProperty("data")
+                        .GetProperty("object").GetRawText();
+
+                    var session = Stripe.Checkout.Session.FromJson(dataObj);
+                    if (session != null)
+                    {
+                        if (evtType == "checkout.session.completed")
+                            await _handler.ProcessCompletedSessionAsync(session);
+                        else
+                            await _handler.ProcessExpiredSessionAsync(session);
+                    }
+                }
+            }
         }
-        catch (StripeException ex)
+        catch (Exception ex)
         {
-            _logger.LogWarning(
-                "Stripe webhook signature validation failed: {Message}",
-                ex.Message);
-            return BadRequest(new ApiError(
-                ErrorCodes.WebhookSignatureInvalid,
-                "Invalid Stripe-Signature."));
+            _logger.LogError(ex, "Unhandled webhook error");
         }
 
-        await _handler.HandleAsync(stripeEvent);
         return Ok();
     }
 }

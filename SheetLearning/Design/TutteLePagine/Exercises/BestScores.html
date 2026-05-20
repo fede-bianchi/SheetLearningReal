@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<title>Exercises/BestScores - SheetLearning</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+</head>
+<body class="bg-background text-on-surface font-body-md">
+}
+
+<div class="max-w-4xl mx-auto">
+  <header class="flex items-center gap-4 mb-8">
+    <a href="/exercises" class="p-2 rounded-full hover:bg-surface-variant transition-colors text-on-surface-variant">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </a>
+    <h2 class="font-headline-md text-headline-md text-on-surface">Migliori Punteggi</h2>
+  </header>
+
+  <div id="error-message" class="hidden mb-6 p-4 bg-error-container/30 border border-error/30 rounded-lg text-on-error-container font-body-md text-body-md"></div>
+  <div id="loading" class="text-center py-16 text-on-surface-variant font-body-md text-body-md">
+    <span class="material-symbols-outlined animate-spin text-[28px] mb-3 block">progress_activity</span> Caricamento...
+  </div>
+  <div id="content" class="hidden space-y-8"></div>
+</div>
+
+@section Scripts {
+  <script>
+    var typeNames={1:'Lettura Note',2:'Lettura Accordi',3:'Ritmo'};
+    var typeIcons={1:'music_note',2:'piano',3:'routine'};
+    var levelDescs={
+      note:{1:'Base',2:'+Fa Sol',3:'Scala',4:'+Fa♯',5:'+Do♯ Re♯',6:'Tutti ♯',7:'1♯ (G)',8:'1♭ (F)',9:'1♯/1♭',10:'2♯ (D)',11:'2♭ (B♭)',12:'2alt +♮',13:'3♯ (A)',14:'3♭ (E♭)',15:'3alt +acc',16:'4♯ chroma',17:'4♭ chroma',18:'4alt chroma',19:'5alt chroma',20:'Max',21:'+inv',22:'+inv2',23:'+7e+inv',24:'5♯',25:'Master'},
+      chord:{1:'DoM/FaM/SolM + min',2:'+Lam/Rem/Mim',3:'Tutte triadi',4:'Via etichette',5:'Triadi M+m',6:'M+m base',7:'Tutte+m+dim',8:'+Aumentati',9:'Dim+min',10:'Tutte triadi',11:'+maj7',12:'+dom7',13:'7e mix',14:'Tutti 7e',15:'Mix M+m+7e',16:'Tutti M+m+7e',17:'+Rivolti',18:'Rivolti+misto',19:'Riv.+7e+triadi',20:'Completo',21:'+inv2',22:'+inv3',23:'+inv4',24:'Master',25:'Legend'},
+      rhythm:{1:'4/4 base',2:'+pause',3:'+crome',4:'+semicrome',5:'3/4',6:'6/8',7:'Legature',8:'Sincopi',9:'Mix',10:'Master',11:'3/4+crome',12:'6/8+crome',13:'Mix+leg',14:'Mix+sinc',15:'4/4 compl',16:'3/4 compl',17:'6/8 compl',18:'Mix',19:'Master',20:'Legend'}
+    };
+
+    document.addEventListener('DOMContentLoaded',loadAll);
+
+    async function loadAll(){
+      var loading=document.getElementById('loading'),content=document.getElementById('content'),errorEl=document.getElementById('error-message');
+      try{
+        var headers={};var token=SheetAuth.getToken();if(token)headers['Authorization']='Bearer '+token;
+        var typesRes=await fetch('/api/exercise-types',{headers:headers});
+        if(!typesRes.ok)throw new Error('Errore nel caricamento');
+        var types=await typesRes.json();
+        loading.classList.add('hidden');content.classList.remove('hidden');
+
+        for(var ti=0;ti<types.length;ti++){
+          var t=types[ti];
+          var section=document.createElement('div');
+          var h3=document.createElement('h3');
+          h3.className='font-headline-sm text-headline-sm text-on-surface mb-4 flex items-center gap-2';
+          h3.innerHTML='<span class="material-symbols-outlined text-[22px]">'+(typeIcons[t.id]||'exercise')+'</span>'+t.nome;
+          section.appendChild(h3);
+
+          try{
+            var res=await fetch('/api/users/me/attempts?exerciseTypeId='+t.id,{headers:headers});
+            if(!res.ok)continue;
+            var attempts=await res.json();
+            var byLevel={};
+            attempts.forEach(function(a){var lv=a.difficolta||1;if(!byLevel[lv])byLevel[lv]=[];byLevel[lv].push(a);});
+            var maxLv=t.nome==='Lettura Accordi'?25:30;
+            var typeKey=t.nome==='Lettura Note'?'note':t.nome==='Lettura Accordi'?'chord':'rhythm';
+            var maxScore=t.nome==='Lettura Accordi'?10:t.nome==='Ritmo'?100:30;
+            var hasAny=false;
+
+            for(var lv=1;lv<=maxLv;lv++){
+              var atts=byLevel[lv]||[];
+              if(atts.length===0)continue;hasAny=true;
+              var best=null,totalC=0,totalA=0;
+              atts.forEach(function(a){totalA++;totalC+=a.punteggio||0;if(!best||a.punteggio>best.punteggio)best=a;});
+              var acc=totalA>0?Math.round((totalC/(totalA*maxScore))*100):0;
+              var isPerfect=best&&best.punteggio>=maxScore;
+
+              var card=document.createElement('div');
+              card.className=(isPerfect?'bg-gradient-to-r from-yellow-50 to-amber-50 border-2 border-yellow-400':'bg-surface-container-lowest border border-outline-variant')+' rounded-xl p-4 mb-2 flex items-center justify-between gap-4';
+
+              var left=document.createElement('div');
+              left.className='flex-1';
+              var lvlSpan=document.createElement('span');
+              lvlSpan.className='font-label-md text-label-md text-on-surface';lvlSpan.textContent='Livello '+lv;
+              left.appendChild(lvlSpan);
+              var descSpan=document.createElement('span');
+              descSpan.className='font-body-md text-body-md text-on-surface-variant ml-2';
+              descSpan.textContent=(levelDescs[typeKey]||{})[lv]||'';
+              left.appendChild(descSpan);
+              card.appendChild(left);
+
+              if(isPerfect){var badge=document.createElement('span');badge.className='px-2 py-1 rounded-full bg-yellow-400 text-yellow-900 font-label-md text-label-md flex items-center gap-1 text-[11px]';badge.innerHTML='<span class="material-symbols-outlined text-[14px]">emoji_events</span> '+best.punteggio+'/'+maxScore;card.appendChild(badge);}
+              else{var scoreBadge=document.createElement('span');scoreBadge.className='font-mono font-label-md text-label-md';scoreBadge.style.color=acc>=90?'#10b981':acc>=70?'#f59e0b':'var(--color-on-surface-variant)';scoreBadge.textContent=best?best.punteggio+'/'+maxScore:'--';card.appendChild(scoreBadge);}
+
+              section.appendChild(card);
+            }
+            if(!hasAny){section.appendChild(document.createElement('p')).className='font-body-md text-body-md text-on-surface-variant';section.querySelector('p').textContent='Nessun tentativo ancora. Inizia a fare esercizi!';}
+          }catch(e){}
+          content.appendChild(section);
+        }
+      }catch(err){loading.classList.add('hidden');errorEl.textContent=err.message;errorEl.classList.remove('hidden');}
+    }
+  </script>
+}
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8"/>
+<title>Shared/_TopBarPartial - SheetLearning</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+</head>
+<body class="bg-background text-on-surface font-body-md">
+var initial = nickname.Length > 0 ? nickname[0].ToString().ToUpper() : "?";
+}
+
+<header class="bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center h-16 px-margin-mobile md:px-margin-desktop sticky top-0 z-40">
+  <div class="flex items-center gap-4 flex-1">
+    <button class="md:hidden text-on-surface-variant hover:text-primary transition-colors p-1" onclick="document.getElementById('mobile-sidebar')?.classList.toggle('hidden')">
+      <span class="material-symbols-outlined">menu</span>
+    </button>
+    <div class="relative w-64 hidden sm:block">
+      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+      <input class="w-full bg-surface-container-low border-none rounded-full py-2 pl-10 pr-4 font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary-container focus:bg-surface-container-lowest transition-all placeholder:text-on-surface-variant/70" placeholder="Search..." type="text" />
+    </div>
+  </div>
+  <div class="flex items-center gap-2">
+    <button id="notif-bell" class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary-container hover:bg-surface-container-low transition-colors relative" onclick="toggleNotifDropdown()">
+      <span class="material-symbols-outlined">notifications</span>
+      <span id="notif-badge" class="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] bg-error text-white text-[10px] font-bold rounded-full flex items-center justify-center border-2 border-surface-container-lowest px-1 hidden"></span>
+    </button>
+
+    <div id="notif-dropdown" class="hidden absolute right-4 top-14 w-[360px] max-w-[calc(100vw-32px)] bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-2xl z-50 overflow-hidden">
+      <div class="flex items-center justify-between p-4 border-b border-outline-variant">
+        <h3 class="font-headline-sm text-headline-sm text-on-surface">Notifiche</h3>
+        <button id="notif-mark-all" class="font-label-md text-label-md text-primary-container hover:text-primary transition-colors">Segna tutte come lette</button>
+      </div>
+      <div id="notif-list" class="max-h-[400px] overflow-y-auto custom-scrollbar">
+        <div class="p-6 text-center text-on-surface-variant">
+          <span class="material-symbols-outlined animate-spin text-[20px] mb-1 block">progress_activity</span>
+          Caricamento...
+        </div>
+      </div>
+      <div id="notif-empty" class="hidden p-8 text-center text-on-surface-variant">
+        <span class="material-symbols-outlined text-[40px] mb-2 block text-outline-variant">notifications_off</span>
+        <p class="font-body-md text-body-md">Nessuna notifica</p>
+      </div>
+    </div>
+
+    <a href="/settings" class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:text-primary-container hover:bg-surface-container-low transition-colors">
+      <span class="material-symbols-outlined">settings</span>
+    </a>
+    <div class="relative group">
+      <button class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container overflow-hidden border border-outline-variant cursor-pointer flex items-center justify-center font-label-md font-bold hover:ring-2 hover:ring-primary-container transition-all">
+        @initial
+      </button>
+      <div class="absolute right-0 top-12 w-48 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-lg py-2 hidden group-hover:block hover:block z-50">
+        <div class="px-4 py-2 border-b border-outline-variant/30">
+          <p class="font-body-md text-body-md text-on-surface font-semibold">@nickname</p>
+          <p class="font-label-md text-label-md text-on-surface-variant">...?.Value ?? "")</p>
+        </div>
+        <a href="/profile" class="flex items-center gap-2 px-4 py-2 font-body-md text-body-md text-on-surface-variant hover:bg-surface-container-low transition-colors">
+          <span class="material-symbols-outlined text-[18px]">person</span> Profile
+        </a>
+        <a href="/settings" class="flex items-center gap-2 px-4 py-2 font-body-md text-body-md text-on-surface-variant hover:bg-surface-container-low transition-colors">
+          <span class="material-symbols-outlined text-[18px]">settings</span> Impostazioni
+        </a>
+        <button onclick="SheetAuth.logout()" class="w-full flex items-center gap-2 px-4 py-2 font-body-md text-body-md text-error hover:bg-error-container/20 transition-colors">
+          <span class="material-symbols-outlined text-[18px]">logout</span> Logout
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+(function() {
+  if (typeof window.__notifInit !== 'undefined') return;
+  window.__notifInit = true;
+
+  var notifHub = null;
+  var notifications = [];
+
+  function initNotif() {
+    if (!SheetAuth || !SheetAuth.getToken()) return;
+    loadUnreadCount();
+    loadNotifications();
+    setupNotifHub();
+  }
+
+  function loadUnreadCount() {
+    SheetAuth.apiFetch('/api/notifications/unread-count')
+      .then(function(r) { if (r.ok) return r.json(); throw new Error('err'); })
+      .then(function(count) {
+        var badge = document.getElementById('notif-badge');
+        if (count > 0) {
+          badge.textContent = count > 99 ? '99+' : count;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      })
+      .catch(function() {});
+  }
+
+  function loadNotifications() {
+    SheetAuth.apiFetch('/api/notifications?Page=1&PageSize=20')
+      .then(function(r) { if (r.ok) return r.json(); throw new Error('err'); })
+      .then(function(data) {
+        notifications = data.items || [];
+        renderNotifList(notifications);
+      })
+      .catch(function() {
+        var list = document.getElementById('notif-list');
+        list.innerHTML = '<div class="p-6 text-center text-on-surface-variant">Errore nel caricamento</div>';
+      });
+  }
+
+  function renderNotifList(items) {
+    var list = document.getElementById('notif-list');
+    var empty = document.getElementById('notif-empty');
+
+    if (!items || items.length === 0) {
+      list.innerHTML = '';
+      empty.classList.remove('hidden');
+      return;
+    }
+
+    empty.classList.add('hidden');
+    list.innerHTML = '';
+
+    items.forEach(function(n) {
+      var icon = getNotifIcon(n.tipo);
+      var timeStr = timeAgo(n.createdAt);
+
+      var item = document.createElement('div');
+      item.className = 'flex items-start gap-3 p-4 border-b border-outline-variant/30 hover:bg-surface-container-low transition-colors cursor-pointer' + (n.isRead ? '' : ' bg-primary-container/5');
+      item.setAttribute('data-notif-id', n.id);
+      item.innerHTML =
+        '<div class="w-10 h-10 rounded-full ' + (n.isRead ? 'bg-surface-variant' : 'bg-primary-container/20') + ' flex items-center justify-center shrink-0 mt-0.5">' +
+          '<span class="material-symbols-outlined text-[20px] ' + (n.isRead ? 'text-on-surface-variant' : 'text-primary-container') + '">' + icon + '</span>' +
+        '</div>' +
+        '<div class="flex-1 min-w-0">' +
+          '<p class="font-body-md text-body-md text-on-surface ' + (n.isRead ? '' : 'font-semibold') + ' line-clamp-2">' + escapeHtml(n.titolo) + '</p>' +
+          (n.corpo ? '<p class="font-label-md text-label-md text-on-surface-variant mt-0.5 line-clamp-1">' + escapeHtml(n.corpo) + '</p>' : '') +
+          '<p class="font-label-md text-[10px] text-on-surface-variant mt-1">' + timeStr + '</p>' +
+        '</div>' +
+        (!n.isRead ? '<span class="w-2 h-2 bg-primary-container rounded-full shrink-0 mt-2"></span>' : '');
+
+      item.addEventListener('click', function(e) {
+        e.stopPropagation();
+        if (!n.isRead) markRead(n.id);
+        if (n.targetType && n.targetId) navigateToTarget(n.targetType, n.targetId);
+      });
+
+      list.appendChild(item);
+    });
+  }
+
+  function toggleNotifDropdown() {
+    var dropdown = document.getElementById('notif-dropdown');
+    var isOpen = !dropdown.classList.contains('hidden');
+
+    var userDropdown = document.querySelector('.group .absolute');
+    if (userDropdown) userDropdown.classList.add('hidden');
+
+    if (isOpen) {
+      dropdown.classList.add('hidden');
+    } else {
+      dropdown.classList.remove('hidden');
+      loadUnreadCount();
+      loadNotifications();
+    }
+  }
+
+  function markRead(id) {
+    SheetAuth.apiFetch('/api/notifications/' + id + '/read', { method: 'POST' })
+      .then(function() {
+        loadUnreadCount();
+        var item = document.querySelector('[data-notif-id="' + id + '"]');
+        if (item) {
+          item.classList.remove('bg-primary-container/5');
+          var dot = item.querySelector('.w-2.h-2');
+          if (dot) dot.remove();
+          var iconDiv = item.querySelector('.w-10.h-10');
+          if (iconDiv) {
+            iconDiv.className = iconDiv.className.replace('bg-primary-container/20', 'bg-surface-variant');
+            var span = iconDiv.querySelector('span');
+            if (span) span.className = span.className.replace('text-primary-container', 'text-on-surface-variant');
+          }
+        }
+      })
+      .catch(function() {});
+  }
+
+  function navigateToTarget(type, id) {
+    var map = {
+      'chat': '/chat',
+      'post': '/forum/' + id,
+      'booking': '/lessons',
+      'lesson': '/lessons',
+      'comment': '/forum/' + id,
+      'message': '/chat'
+    };
+    var url = map[type] || '/';
+    if (url) window.location.href = url;
+  }
+
+  function markAllRead() {
+    SheetAuth.apiFetch('/api/notifications/read-all', { method: 'POST' })
+      .then(function() {
+        loadUnreadCount();
+        loadNotifications();
+      })
+      .catch(function() {});
+  }
+
+  function getNotifIcon(tipo) {
+    var map = {
+      'messaggio_ricevuto': 'chat',
+      'prenotazione_proposta': 'event_available',
+      'prenotazione_confermata': 'check_circle',
+      'prenotazione_cancellata': 'event_busy',
+      'prenotazione_completata': 'task_alt',
+      'comment': 'comment',
+      'like': 'favorite',
+      'reply': 'reply',
+      'new_post': 'post_add',
+      'rating': 'star'
+    };
+    return map[tipo] || 'notifications';
+  }
+
+  function timeAgo(dateStr) {
+    if (!dateStr) return '';
+    var now = new Date();
+    var d = new Date(dateStr);
+    var diff = (now - d) / 1000;
+    if (diff < 60) return 'Ora';
+    if (diff < 3600) return Math.floor(diff / 60) + ' min fa';
+    if (diff < 86400) return Math.floor(diff / 3600) + ' ore fa';
+    if (diff < 604800) return Math.floor(diff / 86400) + ' gg fa';
+    return d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    var div = document.createElement('div');
+    div.appendChild(document.createTextNode(str));
+    return div.innerHTML;
+  }
+
+  function setupNotifHub() {
+    if (notifHub) return;
+    notifHub = new signalR.HubConnectionBuilder()
+      .withUrl('/hubs/notifications', { accessTokenFactory: function() { return SheetAuth.getToken(); } })
+      .withAutomaticReconnect()
+      .build();
+
+    notifHub.on('ReceiveNotification', function(notif) {
+      loadUnreadCount();
+      var dropdown = document.getElementById('notif-dropdown');
+      if (!dropdown.classList.contains('hidden')) loadNotifications();
+    });
+
+    notifHub.start().catch(function(err) { console.error('NotifHub:', err); });
+  }
+
+  document.addEventListener('click', function(e) {
+    var dropdown = document.getElementById('notif-dropdown');
+    var bell = document.getElementById('notif-bell');
+    if (!dropdown.classList.contains('hidden') && !dropdown.contains(e.target) && e.target !== bell && !bell.contains(e.target)) {
+      dropdown.classList.add('hidden');
+    }
+  });
+
+  document.getElementById('notif-mark-all').addEventListener('click', function(e) {
+    e.stopPropagation();
+    markAllRead();
+  });
+
+  document.getElementById('notif-dropdown').addEventListener('click', function(e) {
+    e.stopPropagation();
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initNotif);
+  } else {
+    initNotif();
+  }
+})();
+</script>
+</body>
+</html>

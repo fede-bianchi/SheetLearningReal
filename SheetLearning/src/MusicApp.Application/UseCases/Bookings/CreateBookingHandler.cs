@@ -69,13 +69,33 @@ public class CreateBookingHandler
                 return Result<LessonBookingDto>.Fail(
                     ErrorCodes.BundleExpired, "Bundle scaduto.");
         }
+        else
+        {
+            var studentUser = await _userRepository.GetByIdAsync(studentId);
+            if (studentUser is null)
+                return Result<LessonBookingDto>.Fail(
+                    ErrorCodes.UserNotFound, "Utente non trovato.");
+
+            if (studentUser.PlanId < 2)
+                return Result<LessonBookingDto>.Fail(
+                    ErrorCodes.NoActivePlan,
+                    "Devi attivare un piano Pro o Ultra per prenotare lezioni.");
+
+            purchase = await _bundlePurchaseRepository
+                .GetFirstActiveWithRemainingAsync(studentId);
+
+            if (purchase is null)
+                return Result<LessonBookingDto>.Fail(
+                    ErrorCodes.NoRemainingLessons,
+                    "Non hai lezioni rimanenti. Acquista un piano Pro o Ultra.");
+        }
 
         var booking = new LessonBooking
         {
             StudentId = studentId,
             TeacherId = slot.TeacherId,
             SlotId = slot.Id,
-            BundlePurchaseId = request.BundlePurchaseId,
+            BundlePurchaseId = purchase?.Id,
             Stato = "proposta",
             NoteStudente = request.NoteStudente,
             CreatedAt = DateTime.UtcNow,
@@ -86,12 +106,6 @@ public class CreateBookingHandler
 
         slot.IsAvailable = false;
         await _slotRepository.UpdateAsync(slot);
-
-        if (purchase != null)
-        {
-            purchase.LezioniUsate += 1;
-            await _bundlePurchaseRepository.UpdateAsync(purchase);
-        }
 
         var reloaded = await _bookingRepository.GetByIdAsync(booking.Id);
 

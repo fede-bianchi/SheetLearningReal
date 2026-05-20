@@ -29,6 +29,7 @@ using Stripe;
 using ApplicationJwtOptions = MusicApp.Application.Options.JwtOptions;
 using ApplicationPlansOptions = MusicApp.Application.Options.PlansOptions;
 using ApplicationStripeOptions = MusicApp.Application.Options.StripeOptions;
+using ApplicationEmailOptions = MusicApp.Application.Options.EmailOptions;
 using WebJwtOptions = MusicApp.Web.Options.JwtOptions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -51,6 +52,10 @@ builder.Services.Configure<ApplicationStripeOptions>(
     builder.Configuration.GetSection(ApplicationStripeOptions.SectionName));
 builder.Services.Configure<ApplicationPlansOptions>(
     builder.Configuration.GetSection(ApplicationPlansOptions.SectionName));
+
+// Email
+builder.Services.Configure<ApplicationEmailOptions>(
+    builder.Configuration.GetSection(ApplicationEmailOptions.SectionName));
 
 // Phase 5 — Stripe SDK initialization
 var stripeConfig = builder.Configuration

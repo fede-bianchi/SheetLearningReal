@@ -2,7 +2,7 @@ namespace MusicApp.Application.DTOs;
 
 public record BundlePurchaseDto(
     int       Id,
-    int       BundleId,
+    int?      BundleId,
     string    NomeBundle,
     int       LezioniTotali,
     int       LezioniUsate,

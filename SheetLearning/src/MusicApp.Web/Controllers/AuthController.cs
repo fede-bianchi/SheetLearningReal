@@ -78,6 +78,9 @@ public class AuthController : ControllerBase
                 ErrorCodes.UnderAge => StatusCode(
                     StatusCodes.Status422UnprocessableEntity,
                     new ApiError(result.ErrorCode!, result.ErrorMessage!)),
+                ErrorCodes.InvalidEmailDomain => StatusCode(
+                    StatusCodes.Status400BadRequest,
+                    new ApiError(result.ErrorCode!, result.ErrorMessage!)),
                 _ => StatusCode(
                     StatusCodes.Status400BadRequest,
                     new ApiError(result.ErrorCode ?? "BAD_REQUEST", result.ErrorMessage ?? "Richiesta non valida."))
@@ -126,6 +129,19 @@ public class AuthController : ControllerBase
         return Challenge(properties, "Microsoft");
     }
 
+    [HttpGet("register-microsoft")]
+    [AllowAnonymous]
+    public IActionResult RegisterMicrosoft([FromQuery] string role = "Studente")
+    {
+        if (role != "Studente" && role != "Insegnante")
+            role = "Studente";
+
+        var redirectUrl = Url.Action("ExternalLoginCallback", "Auth");
+        var properties = new AuthenticationProperties { RedirectUri = redirectUrl };
+        properties.Items["register_role"] = role;
+        return Challenge(properties, "Microsoft");
+    }
+
     [HttpGet("external-login-callback")]
     [AllowAnonymous]
     public async Task<IActionResult> ExternalLoginCallback()
@@ -141,6 +157,9 @@ public class AuthController : ControllerBase
         if (string.IsNullOrEmpty(email))
             return Redirect("/login?error=no_email");
 
+        string? registerRole = null;
+        result.Properties?.Items.TryGetValue("register_role", out registerRole);
+
         await HttpContext.SignOutAsync("External");
 
         var user = await _userRepository.GetByEmailAsync(email);
@@ -152,6 +171,8 @@ public class AuthController : ControllerBase
                 counter = (counter == "" ? 1 : int.Parse(counter) + 1).ToString();
             nickname += counter;
 
+            var roleId = registerRole == "Insegnante" ? 2 : 4;
+
             user = await _userRepository.CreateAsync(new User
             {
                 Nome = givenName,
@@ -160,7 +181,7 @@ public class AuthController : ControllerBase
                 Email = email,
                 PasswordHash = _passwordHasher.Hash(Guid.NewGuid().ToString()),
                 DataNascita = new DateOnly(2000, 1, 1),
-                RoleId = 4,
+                RoleId = roleId,
                 PlanId = 1,
                 IsActive = true,
                 CreatedAt = DateTime.UtcNow,
@@ -210,8 +231,8 @@ public class AuthController : ControllerBase
                 user.Cognome,
                 user.Nickname,
                 user.Email,
-                user.Role?.Nome ?? (user.RoleId switch { 1 => "Admin", 2 => "Insegnante", 3 => "Utente Pro", _ => "Utente" }),
-                user.Plan?.Nome ?? (user.PlanId == 2 ? "Pro" : "Standard"),
+                user.Role?.Nome ?? (user.RoleId switch { 1 => "Admin", 2 => "Insegnante", 3 => "Utente Pro", 5 => "Utente Ultra", _ => "Utente" }),
+                user.Plan?.Nome ?? (user.PlanId == 2 ? "Pro" : user.PlanId == 3 ? "Ultra" : "Standard"),
                 user.IsActive,
                 user.Strumento
             )
