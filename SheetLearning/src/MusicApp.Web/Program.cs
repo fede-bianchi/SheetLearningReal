@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
 using MusicApp.Application;
 using MusicApp.Application.Authorization;
 using MusicApp.Application.Caching;
@@ -260,6 +261,43 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AllowAnonymousToPage("/Privacy");
 });
 builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title       = "SheetLearning API",
+        Version     = "v1",
+        Description = "API per la piattaforma di apprendimento musicale SheetLearning.\n\n" +
+                      "**Autenticazione**: fai login con `POST /api/auth/login`, copia l'accessToken, " +
+                      "clicca sul lucchetto in alto e inserisci `Bearer {token}`."
+    });
+
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name         = "Authorization",
+        Type         = SecuritySchemeType.Http,
+        Scheme       = "bearer",
+        BearerFormat = "JWT",
+        In           = ParameterLocation.Header,
+        Description  = "Inserisci il token JWT nel formato: Bearer {token}"
+    });
+
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id   = "Bearer"
+                }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
 
 // Phase 6 — SignalR
 var redisConnection = builder.Configuration["Redis:ConnectionString"];
@@ -330,6 +368,13 @@ builder.Services.AddHealthChecks()
     .AddCheck("self", () => HealthCheckResult.Healthy());
 
 var app = builder.Build();
+
+app.UseSwagger();
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "SheetLearning API v1");
+    options.RoutePrefix = "swagger";
+});
 
 // Phase 9 — Global exception handler (must be first)
 app.UseExceptionHandler();
